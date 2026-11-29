@@ -2,8 +2,6 @@ tap "teamookla/speedtest"
 tap "yqrashawn/goku"
 # Interpreted, interactive, object-oriented programming language
 brew "python@3.15"
-# Music library manager and tagger
-brew "beets"
 # Secrets scanner built for configurability and speed
 brew "betterleaks"
 # Resource monitor. C++ version and continuation of bashtop and bpytop
@@ -224,3 +222,4 @@ vscode "ms-toolsai.vscode-jupyter-slideshow"
 vscode "ms-vscode-remote.remote-containers"
 vscode "taptic.live-word-count"
 vscode "vscodevim.vim"
+uv "beets[discogs,embedart,fetchart,lastgenre,titlecase,web]"

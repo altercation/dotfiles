@@ -17,7 +17,7 @@ if [[ -r $ENV ]]; then source "$ENV"; fi
 export PATH="
 :$HOME/bin
 :$HOME/Documents/ark/bin
-:$HOME/arkon/mda/audio/scripts
+:$HOME/dat/mda/audio/scripts
 :$HOME/signal-proc/scripts
 :$HOME/.local/bin
 :$PATH
