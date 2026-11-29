@@ -649,6 +649,7 @@
 
         {:des "OPSMODE-WM-WSPRESETS: Jump and launch apps for workspace."
          :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+                 [:!SSCC5 [:omniwm-workspace-preset "5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"]]
                  [:!SSCC7 [:omniwm-workspace-preset "7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333"]]
                  [:!SSCC8 [:omniwm-workspace-preset "8 com.apple.Mail com.apple.MobileSMS com.hnc.Discord"]]
                  ;;

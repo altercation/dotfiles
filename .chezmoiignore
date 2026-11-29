@@ -1,9 +1,10 @@
 **/.DS_Store
 
 # zsh state files in ZDOTDIR (~/.config/zsh); never add these
-.config/zsh/.zsh_history
-.config/zsh/.zcompdump*
-.config/zsh/.zsh_sessions
+.config/shell/.zsh_history
+.config/shell/.zcompdump*
+.config/shell/.zsh_sessions
+.config/shell/.zcompcache
 
 # Repo docs, not a home-folder file
 README.md

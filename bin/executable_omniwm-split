@@ -5,7 +5,7 @@
 # neighbor: the focused column gets <percent>, the neighbor gets the rest.
 # Focus doesn't move.
 #
-# With no argument, cycle the focused column through CYCLE below:
+# With no argument, cycle the focused column through cycle below:
 # 50 -> 66.667 -> 33.333 -> 50 ... The current step is read from the two
 # columns' widths; if they aren't near any step, start at the first one.
 #
@@ -58,7 +58,8 @@ read -r me other share <<<$(jq -r --argjson ds "$displays" --argjson seen $SEEN 
 [[ -n $me ]] || exit 0   # no focused tiled window
 
 if [[ $other == - ]]; then
-  omniwmctl command cycle-size backward >/dev/null 2>&1
+  # omniwmctl command cycle-size backward >/dev/null 2>&1
+  omniwmctl command cycle-size forward >/dev/null 2>&1
   exit 0
 fi
 

@@ -3,9 +3,9 @@
 
 # https://zsh.sourceforge.io/Intro/intro_3.html
 
-# ZSHDOTDIR -----------------------------------------------------------
-
-export ZDOTDIR="$HOME/.config/zsh"
+# ZDOTDIR -------------------------------------------------------------
+# a consolidated shell files directory under XDG_CONFIG_HOME
+export ZDOTDIR="$HOME/.config/shell"
 
 # SHARED SHELL STARTUP ------------------------------------------------
 # ~/.config/shell/init.sh: shared by zsh, bash and sh (loads DOTPRIVATE_* values).
