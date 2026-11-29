@@ -3,6 +3,7 @@
 # https://zsh.sourceforge.io/Intro/intro_3.html
 
 # PROMPT --------------------------------------------------------------
+export STARSHIP_CONFIG="$HOME/.config/shell/starship.toml"
 eval "$(starship init zsh)"
 
 # EDITORS -------------------------------------------------------------

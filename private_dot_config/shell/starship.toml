@@ -1,0 +1,19 @@
+[username]
+style_user = "yellow"
+style_root = "red bold"
+format = "[$user]($style)"
+disabled = false
+show_always = true
+
+[hostname]
+ssh_only = false
+format = "[@](white)[$hostname](bold blue)"
+trim_at = "."
+disabled = false
+
+[directory]
+style = "cyan"
+format = "[ $path ]($style)"
+truncation_length = 10
+truncation_symbol = "…/"
+read_only = " "
