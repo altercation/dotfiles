@@ -369,7 +369,7 @@ Check that iCloud Drive's Desktop & Documents Folders option is OFF
   print
 
   # (N) skips any folder that doesn't exist on this Mac.
-  chflags hidden "$HOME"/(Applications|Desktop|Documents|Downloads|Library|Movies|Music|Pictures|Public)(N)
+  chflags -h hidden "$HOME"/(Applications|Desktop|Documents|Downloads|Library|Movies|Music|Pictures|Public)(N)
 
   date > "$STATE/$STEP"
 fi
