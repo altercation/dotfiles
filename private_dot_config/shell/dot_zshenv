@@ -38,8 +38,8 @@ export PATH="
 export SSH_AUTH_SOCK=~/.1password/agent.sock
 
 # SPECIAL PATHS -------------------------------------------------------
-export BEETSDIR="$HOME/arkon/mda/audio/data/beets"
-export PODCAST_ARCHIVER_CONFIG="$HOME/arkon/mda/audio/data/podcast-archiver/config.yaml"
+export BEETSDIR="$HOME/dat/mda/audio/data/beets"
+export PODCAST_ARCHIVER_CONFIG="$HOME/dat/mda/audio/data/podcast-archiver/config.yaml"
 export GOKU_EDN_CONFIG_FILE="$HOME/.config/karabiner/karabiner.edn"
 
 # ~/Library/Mobile Documents/com~apple~CloudDocs/ark/bin
