@@ -1,5 +1,9 @@
 #!/bin/zsh
-# omniwm-workspace-preset <workspace> [bundle-id[:percent] ...]
+# omniwm-workspace-preset [--if-empty] <workspace> [bundle-id[:percent] ...]
+#
+# --if-empty: switch, then apply the preset only if the workspace has no
+# tiled or floating windows (scratchpad windows don't count); otherwise
+# just switch.
 #
 # Jump to a themed workspace and make sure its apps are there. For each
 # bundle ID with no window on the workspace:
@@ -23,8 +27,10 @@
 PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
 WAIT=10   # seconds to wait for opened apps' windows to arrive
 
+if_empty=0
+[[ $1 == --if-empty ]] && { if_empty=1; shift }
 if [[ -z $1 ]]; then
-  print -u2 "usage: ${0:t} <workspace> [bundle-id[:percent] ...]"; exit 3
+  print -u2 "usage: ${0:t} [--if-empty] <workspace> [bundle-id[:percent] ...]"; exit 3
 fi
 ws=$1; shift
 
@@ -37,6 +43,13 @@ wins_of() {
 here_id() { wins_of "$1" | awk -v ws="$ws" '$1 == ws {print $2; exit}' }
 
 omniwmctl command switch-workspace "$ws" >/dev/null 2>&1
+
+# --if-empty: stop here unless the workspace has no tiled or floating windows
+if (( if_empty )); then
+  n=$(omniwmctl query workspaces --workspace "$ws" --fields window-counts --json 2>/dev/null |
+      jq '.result.payload.workspaces[0].counts | .tiled + .floating')
+  [[ $n == 0 ]] || exit 0   # a failed query also just switches
+fi
 
 # 1. Make sure each app is here.
 for arg in "$@"; do

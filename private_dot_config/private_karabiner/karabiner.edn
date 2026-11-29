@@ -335,6 +335,10 @@
              :omniwm-swap-workspaces "$HOME/bin/omniwm-swap-workspaces"
              :omniwm-split "$HOME/bin/omniwm-split %1$s" 
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
+             ;; workspace presets: %1$s = "--if-empty" (fill only if empty) or "" (always re-apply)
+             :ws-dev "$HOME/bin/omniwm-workspace-preset %1$s 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
+             :ws-org "$HOME/bin/omniwm-workspace-preset %1$s 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333"
+             :ws-com "$HOME/bin/omniwm-workspace-preset %1$s 8 com.apple.Mail com.apple.MobileSMS com.hnc.Discord"
              ;; keymap help overlay (see HELP-MODE); the [p] keeps pkill from matching its own shell
              :keymap-help "$HOME/bin/keymap-help"
              :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"
@@ -343,7 +347,7 @@
 
  :main [;; primary rule blocks (each shows as named entry in the Karabiner GUI)
 
-        ;; {:des "TEST: y = say test phrase" :rules [[:!CTOSy [:test2]]]}
+        {:des "TEST: y = say test phrase" :rules [[:!CTOSy [:test2]]]}
 
         ;; OPMODE <- CAPSLOCK (Operations Mode)
         ;; (combined with WMMODE)
@@ -379,8 +383,13 @@
         ;; ## lets any other modifiers be held first (shift+caps still enters the layer)
         ;; tap=esc / release=leave layer
         ;;
-        {:des "OPSMODE-KEY (capslock): Activation key for OPSMODE. Hold caps lock = operations layer (tap = esc)"
-         :rules [[:##caps_lock [["opsmode" 1] ["wmmode" 1]] nil {:alone :escape :afterup [["opsmode" 0] ["wmmode" 0]]}]]}
+                {:des "OPSMODE-KEY (capslock): Activation key for OPSMODE. Hold caps lock = operations layer (tap = esc)"
+         :rules [;;
+                 ;; In Screens.app? hold = cmd+ctrl+opt, modifiers sent to remote server
+                 ;; (shift held with it passes through, via ##).
+                 ;; Otherwise normal opsmode
+                 [:##caps_lock :!CTleft_option :screens-5 {:alone :escape}]
+                 [:##caps_lock [["opsmode" 1] ["wmmode" 1]] nil {:alone :escape :afterup [["opsmode" 0] ["wmmode" 0]]}]]}
 
         ;; WN-MODE <- TAB
         ;;
@@ -590,11 +599,18 @@
                  [:2 [:omniwm-cli "switch-workspace 2"]]
                  [:3 [:omniwm-cli "switch-workspace 3"]]
                  [:4 [:omniwm-cli "switch-workspace 4"]]
-                 [:5 [:omniwm-cli "switch-workspace 5"]]
+                 ;;[:5 [:omniwm-cli "switch-workspace 5"]]
+                 [:5 [:ws-dev "--if-empty"]]
                  [:6 [:omniwm-cli "switch-workspace 6"]]
-                 [:7 [:omniwm-cli "switch-workspace 7"]]
-                 [:8 [:omniwm-cli "switch-workspace 8"]]
+                 [:7 [:ws-org "--if-empty"]]
+                 ;;[:7 [:omniwm-cli "switch-workspace 7"]]
+                 ;;[:8 [:omniwm-cli "switch-workspace 8"]]
+                 [:8 [:ws-com "--if-empty"]]
                  [:9 [:omniwm-cli "switch-workspace 9"]]
+
+                 [:!SSCC5 [:ws-dev ""]]
+                 [:!SSCC7 [:ws-org ""]]
+                 [:!SSCC8 [:ws-com ""]]
                  ;; 0-9+Shift = MOVE window to workspace
                  [:!SS1 [:omniwm-cli "move-to-workspace 1"]]
                  [:!SS2 [:omniwm-cli "move-to-workspace 2"]]
@@ -649,9 +665,6 @@
 
         {:des "OPSMODE-WM-WSPRESETS: Jump and launch apps for workspace."
          :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
-                 [:!SSCC5 [:omniwm-workspace-preset "5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"]]
-                 [:!SSCC7 [:omniwm-workspace-preset "7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333"]]
-                 [:!SSCC8 [:omniwm-workspace-preset "8 com.apple.Mail com.apple.MobileSMS com.hnc.Discord"]]
                  ;;
                  ] 
          }
