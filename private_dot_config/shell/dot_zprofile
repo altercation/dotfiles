@@ -1,3 +1,7 @@
 # .zprofile: login shells only, read after .zshenv.
-# Puts Homebrew in front of /usr/bin (path_helper in /etc/zprofile adds it last).
+# Puts Homebrew in front of /usr/bin (path_helper in /etc/zprofile adds it last),
+# and sets HOMEBREW_PREFIX, MANPATH, INFOPATH.
 eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+# path_helper also moved my folders behind the system ones. Put my_path
+# (defined in .zshenv) back in front; typeset -U there removes the duplicates.
+path=($my_path $path)

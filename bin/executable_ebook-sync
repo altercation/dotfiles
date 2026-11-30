@@ -11,17 +11,30 @@
 : ${DOTPRIVATE_BOOKS_URL:?not set; see ~/.config/shell/env.private}
 
 CONTAINER="calibre-web"
-LOCAL_LIBRARY="$HOME/arkon/mda/books/library"
+LOCAL_LIBRARY="$HOME/dat/mda/books/library"
+
+# One-way push: local library is canonical; nothing below writes locally.
+# With --delete, an empty/wrong source would wipe the NAS, so require a real library.
+[[ -f "$LOCAL_LIBRARY/metadata.db" ]] || { echo "No metadata.db in $LOCAL_LIBRARY; aborting." >&2; exit 1; }
 
 echo "Shutting down docker container..."
-ssh "$DOTPRIVATE_NAS_HOST" "$DOTPRIVATE_NAS_DOCKER stop $CONTAINER"
+ssh "$DOTPRIVATE_NAS_HOST" "$DOTPRIVATE_NAS_DOCKER stop $CONTAINER" || { echo "Could not stop $CONTAINER; aborting." >&2; exit 1; }
 echo -e "Shutdown complete. Syncing...\n"
 sleep 1
-rsync --recursive --times --verbose --verbose --delete --human-readable --copy-links "$LOCAL_LIBRARY"/* "$DOTPRIVATE_NAS_HOST:$DOTPRIVATE_NAS_BOOKS_DIR"
-echo -e "\nSync complete\n"
+# Trailing slash = sync the directory's *contents* as one source, so --delete
+# also removes top-level entries (e.g. author dirs) gone from the local library,
+# and dot-dirs (.calnotes, .caltrash) are included. A /* glob did neither.
+rsync --recursive --times --verbose --delete --human-readable --copy-links "$LOCAL_LIBRARY/" "$DOTPRIVATE_NAS_HOST:$DOTPRIVATE_NAS_BOOKS_DIR"
+rsync_status=$?
+if (( rsync_status )); then
+  echo -e "\nSync FAILED (rsync exit $rsync_status)\n" >&2
+else
+  echo -e "\nSync complete\n"
+fi
 sleep 1
 echo "Starting up docker container..."
 ssh "$DOTPRIVATE_NAS_HOST" "$DOTPRIVATE_NAS_DOCKER start $CONTAINER"
 echo "Startup complete"
+(( rsync_status )) && exit $rsync_status
 sleep 45
 open "$DOTPRIVATE_BOOKS_URL"

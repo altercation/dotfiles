@@ -14,21 +14,29 @@ export ENV="$HOME/.config/shell/init.sh"   # interactive sh reads $ENV
 if [[ -r $ENV ]]; then source "$ENV"; fi
 
 # PATH ----------------------------------------------------------------
-export PATH="
-:$HOME/bin
-:$HOME/Documents/ark/bin
-:$HOME/dat/mda/audio/scripts
-:$HOME/signal-proc/scripts
-:$HOME/.local/bin
-:$PATH
-"
-
-# BREW ----------------------------------------------------------------
-# redundant with .zprofile call of homebrew shellev but being safe here
-export PATH="
-:/opt/homebrew/bin:/opt/homebrew/sbin:
-:$PATH
-"
+# Use zsh's $path array (kept in sync with $PATH). Inside ( ) a newline only
+# separates items, so the list stays readable without leaving stray
+# characters in the entries. Do NOT go back to a multi-line
+# export PATH="..." string: that put a newline on the end of every entry,
+# so none of those folders actually worked.
+# -U = no duplicates, keep the first one, so re-adding a folder moves it
+# to the front. .zprofile re-adds my_path after macOS path_helper
+# (/etc/zprofile, login shells only) moves the system folders first.
+# Order: mine > Homebrew > system > inherited.
+typeset -U path PATH
+my_path=(
+  $HOME/bin
+  $HOME/ark/bin
+  $HOME/dat/mda/audio/scripts
+  $HOME/dat/sec/signal/scripts
+  $HOME/.local/bin     # uv tools (beet, ...). Already covered here, so
+                       # `uv tool update-shell` should report it's on PATH
+                       # and change nothing. If it appends an
+                       # `export PATH=` line to this file anyway, delete it.
+  /opt/homebrew/bin
+  /opt/homebrew/sbin
+)
+path=($my_path $path)
 
 # SSH CONFIG (1PASSWORD) ----------------------------------------------
 # following requires a symlink to:

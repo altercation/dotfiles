@@ -422,6 +422,20 @@ axSubrole = "AXStandardWindow"
 bundleId = "com.hnc.Discord"
 id = "84E77176-2378-44CB-86EB-8B85A1713B58"
 
+[[appRules]]
+assignToWorkspace = "8"
+axRole = "AXWindow"
+axSubrole = "AXStandardWindow"
+bundleId = "org.whispersystems.signal-desktop"
+id = "09789F0D-92D7-4589-92D2-D20D57A18644"
+
+[[appRules]]
+assignToWorkspace = "8"
+axRole = "AXWindow"
+axSubrole = "AXStandardWindow"
+bundleId = "org.whispersystems.signal-desktop-beta"
+id = "FC7D553C-7F5A-4092-A0EB-6A494924DF63"
+
 [[hotkeys]]
 binding = "Hyper+Keypad 1"
 id = "toggleScratchpad.1"
@@ -771,19 +785,19 @@ binding = "Unassigned"
 id = "moveColumnToWorkspace.8"
 
 [[hotkeys]]
-binding = "Hyper+Shift+Left Arrow"
+binding = "Hyper+Shift+H"
 id = "move.left"
 
 [[hotkeys]]
-binding = "Hyper+Shift+Down Arrow"
+binding = "Hyper+Shift+J"
 id = "move.down"
 
 [[hotkeys]]
-binding = "Hyper+Shift+Up Arrow"
+binding = "Hyper+Shift+K"
 id = "move.up"
 
 [[hotkeys]]
-binding = "Hyper+Shift+Right Arrow"
+binding = "Hyper+Shift+L"
 id = "move.right"
 
 [[hotkeys]]
@@ -855,11 +869,11 @@ binding = "Unassigned"
 id = "moveWindowToMonitor.down"
 
 [[hotkeys]]
-binding = "Hyper+Backslash"
+binding = "Unassigned"
 id = "toggleFullscreen"
 
 [[hotkeys]]
-binding = "Hyper+Shift+Backslash"
+binding = "Hyper+Shift+F"
 id = "toggleNativeFullscreen"
 
 [[hotkeys]]
@@ -1031,7 +1045,7 @@ binding = "Unassigned"
 id = "cycleWindowSecondarySpanBackward"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Hyper+F"
 id = "toggleContainerFullPrimarySpan"
 
 [[hotkeys]]
@@ -1203,7 +1217,7 @@ binding = "Unassigned"
 id = "openCommandPalette.files"
 
 [[hotkeys]]
-binding = "Hyper+Shift+F"
+binding = "Hyper+Shift+G"
 id = "raiseAllFloatingWindows"
 
 [[hotkeys]]
@@ -1211,11 +1225,11 @@ binding = "Unassigned"
 id = "toggleFloatingFocus"
 
 [[hotkeys]]
-binding = "Control+Shift+Command+F"
+binding = "Unassigned"
 id = "rescueOffscreenWindows"
 
 [[hotkeys]]
-binding = "Hyper+F"
+binding = "Hyper+G"
 id = "toggleFocusedWindowFloating"
 
 [[hotkeys]]
@@ -1243,7 +1257,7 @@ binding = "Unassigned"
 id = "toggleHiddenBarPanel"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Hyper+Return"
 id = "toggleQuakeTerminal"
 
 [[hotkeys]]
