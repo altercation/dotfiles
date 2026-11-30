@@ -1,7 +1,5 @@
 tap "teamookla/speedtest"
 tap "yqrashawn/goku"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.15"
 # Secrets scanner built for configurability and speed
 brew "betterleaks"
 # Resource monitor. C++ version and continuation of bashtop and bpytop
@@ -16,6 +14,8 @@ brew "eza"
 brew "fd"
 # Play, record, convert, and stream many audio and video codecs
 brew "ffmpeg-full", link: true
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.15"
 # Command-line management for Google Workspace
 brew "gam"
 # GitHub command-line tool
@@ -34,6 +34,8 @@ brew "jq"
 brew "mas"
 # Port scanning utility for large networks
 brew "nmap"
+# Renders an animated, color, ANSI-text loop of the Poptart Cat
+brew "nyancat"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Show ps output as a tree
@@ -44,6 +46,8 @@ brew "ripgrep"
 brew "ripgrep-all"
 # Utility that provides fast incremental file transfer
 brew "rsync"
+# CLI and dbus interface for WhisperSystems/libsignal-service-java
+brew "signal-cli"
 # Cross-shell prompt for astronauts
 brew "starship"
 # User interface to the TELNET protocol
@@ -92,6 +96,8 @@ cask "claude"
 cask "claude-code"
 # Ghostty-based terminal with vertical tabs and notifications for AI coding agents
 cask "cmux"
+# API documentation browser and code snippet manager
+cask "dash"
 # Collect, organise, edit and annotate documents
 cask "devonthink"
 # Voice and text chat software
@@ -132,6 +138,10 @@ cask "openin"
 cask "parallels"
 # Thumbnails, static previews, cover art and metadata for video files
 cask "quicklook-video"
+# Instant messaging application focusing on security
+cask "signal"
+# Instant messaging application focusing on security
+cask "signal@beta"
 # Monitor computer's sleeping habits
 cask "sleep-aid"
 # Sound and audio controller
