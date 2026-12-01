@@ -334,7 +334,9 @@ if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " 
   print "==> $STEP"
 
   BREWFILE="$HOME/.homebrew/Brewfile"
-  brew bundle check --file "$BREWFILE" || brew bundle install --file "$BREWFILE"
+  # --verbose shows each install's output as it runs (brew bundle hides it
+  # otherwise, until something fails), so a long install doesn't look stalled
+  brew bundle check --file "$BREWFILE" || brew bundle install --verbose --file "$BREWFILE"
 
   # The Brewfile also installs VS Code extensions (its `vscode` lines, through
   # the `code` command the visual-studio-code cask adds).

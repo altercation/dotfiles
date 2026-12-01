@@ -1,0 +1,35 @@
+# Brewfile.core: things I never want to lose, on any Mac.
+# Hand-written, never dumped, so the comments stay. system-update warns when
+# any of these is missing here, and reminds me to review this list once the
+# date below is more than a year old.
+# reviewed: 2026-12-01
+
+# Dotfiles, secrets, repo tooling
+brew "chezmoi"                      # dotfiles
+cask "1password"                    # passwords, SSH agent
+cask "1password-cli"                # op: chezmoi .private templates
+brew "betterleaks"                  # git pre-commit leak check
+brew "gh"                           # GitHub
+brew "mas"                          # App Store lines in Brewfiles
+brew "uv"                           # uv tools (beets)
+
+# ~/bin scripts depend on these
+brew "dockutil"                     # system-defaults (Dock)
+brew "jq"                           # omniwm-* scripts
+brew "rsync"                        # ebook-sync, music-sync
+brew "ffmpeg-full", link: true      # video-* scripts, beets
+uv "beets[discogs,embedart,fetchart,lastgenre,titlecase,web]"   # music-sync
+
+# Shell and terminal
+brew "starship"                     # prompt (.zshrc)
+cask "ghostty"
+
+# Keyboard and windows
+tap "yqrashawn/goku"
+brew "yqrashawn/goku/goku", trusted: true   # karabiner.edn -> Karabiner
+cask "karabiner-elements"
+cask "keyboard-maestro"
+cask "omniwm"
+
+# Backups
+cask "carbon-copy-cloner"           # ccc-backup-* scripts
