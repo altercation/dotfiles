@@ -246,6 +246,12 @@ In the 1Password app:
   date > "$STATE/$STEP"
 fi
 
+# 1Password CLI: use my primary (personal) account. When the app is signed in
+# to more than one account, op stops with "multiple accounts found" instead of
+# picking one. chezmoi's .private templates (step 09) run op, so set it first.
+# New shells get it from ~/.config/shell/init.sh.
+export OP_ACCOUNT=my.1password.com
+
 
 # =============================================================================
 STEP=09-chezmoi-dotfiles
@@ -260,9 +266,16 @@ STEP=09-chezmoi-dotfiles
 if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " && [[ $REPLY == [Yy]* ]]; }; then
   print "==> $STEP"
 
+  # Not required (any op command asks the app to authorize), but this makes
+  # the prompt, and any error, visible before chezmoi calls op. Idempotent,
+  # and uses $OP_ACCOUNT, so there's no account picker.
+  op signin || true
+
   # chezmoi's .private templates read 1Password: make sure the CLI can (step 08)
   if ! op vault get DEV &>/dev/null; then
-    print "1Password CLI can't read the DEV vault. Check step 08 (sign in, CLI integration), then run again."
+    print "1Password CLI can't read the DEV vault in $OP_ACCOUNT. Accounts op can see:"
+    op account list || true
+    print "Check step 08 (sign in to $OP_ACCOUNT, Developer > CLI integration), then run again."
     exit 1
   fi
 
