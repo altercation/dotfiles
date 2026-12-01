@@ -1319,10 +1319,6 @@ id = "toggleShellWidget.wifi"
 binding = "Unassigned"
 id = "toggleShellWidget.workspaces"
 
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.world-clock"
-
 [[workspaces]]
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
 layoutType = "niri"

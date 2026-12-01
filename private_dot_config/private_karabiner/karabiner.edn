@@ -757,6 +757,7 @@
                  [:sidebar-toggle-alt [:!Cu] :discord]       ; toggle channel user list (duplicate functionality)
                  [:sidebar-toggle [:!COs] :fantastical]      ; toggle calendar sidebar
                  [:sidebar-toggle [:!CTs] :reminders]        ; toggle reminders list sidebar
+                 [:sidebar-toggle [:!CTs] :notes]            ; toggle reminders list sidebar
                  ;; not working... why? [:sidebar-toggle     [:!Oi]   :numbers-creator-studio] ; toggle inspector
                  ;;[:sidebar-toggle     [:!Cb]]                      ; old default: no-app-match = default cmd-b
 
