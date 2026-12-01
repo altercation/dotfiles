@@ -20,6 +20,8 @@
 # most stuff is safe but it will Make Changes potentially.
 #
 # Usage:
+#   zsh -c "$(curl -fsSL https://deploy.altercation.org)"
+#   that url is a redirect and if there are any issues with it:
 #   zsh -c "$(curl -fsSL https://raw.githubusercontent.com/altercation/dotfiles/main/bin/executable_system-deployment)"
 #                               first run on a new Mac, straight from the public repo
 #   system-deployment           run, or resume after an interruption (in ~/bin after step 09)
