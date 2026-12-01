@@ -4,16 +4,18 @@
 #
 # all in one system update & maintain on a regular schedule (manually run)
 #
-# sync dotfiles, update homebrew and app store, clean up, dump Brewfile back
-# to the dotfiles repo, then offer macOS updates (last due to poss. restart)
+# sync dotfiles, update homebrew and app store, clean up, save this Mac's
+# Brewfile snapshot to the dotfiles repo, then offer macOS updates (last due
+# to poss. restart)
 #
 # my other systems push to the same dotfiles repo, so order of operations is
 # important. todo: test this further
 # 1. PULL and apply remote changes first (chezmoi update)
-# 2. INSTALL anything remote Brewfile added, so the dump in step 5 doesn't
-#    drop it. TODO: this is potentially a sort of race condition if I don't
-#    keep things synchrously uninstalled manually... todo !
-# 3. DUMP brewfile, re-add, commit, then pull --rebase before pushing
+# 2. OFFER to install what the shared Brewfile lists but this Mac lacks, and
+#    to uninstall what this Mac has but the Brewfile doesn't
+# 3. DUMP this Mac's own Brewfile.<hostname>; replace the shared Brewfile
+#    only if I say yes after seeing the diff. then re-add, commit, and
+#    pull --rebase before pushing
 #
 # script stops at the first command that fails (ERR_EXIT).
 ###############################################################################
@@ -43,15 +45,16 @@ chezmoi update
 print "==> 2. Homebrew"
 brew update
 brew upgrade
+# brew upgrade skips uv tools (the Brewfile's `uv "..."` lines)
+if (( $+commands[uv] )); then uv tool upgrade --all; fi
 
 # anything in the Brewfile that isn't installed locally (usually added on other
-# system). if skipped, the dump in step 5 removes it from the Brewfile
-# todo: this is also sort of fragile if I am in a rush and forget that hey
-# maybe I wanted that app on the other system...
+# system). if skipped, the shared Brewfile keeps it, unless I choose to replace
+# the Brewfile in step 5 (its diff shows these as < lines)
 if ! brew bundle check --file "$BREWFILE" &>/dev/null; then
   print "The Brewfile lists items not installed on this Mac:"
   brew bundle check --file "$BREWFILE" --verbose || true
-  if read -q "?Install them now? (n = they will get removed by this system-update script's final brewfile dump) [y/n] "; then
+  if read -q "?Install them now? (n = skip; they stay in the shared Brewfile) [y/n] "; then
     print
     brew bundle install --file "$BREWFILE"
   else
@@ -60,12 +63,12 @@ if ! brew bundle check --file "$BREWFILE" &>/dev/null; then
 fi
 
 # Anything installed here but not in the Brewfile: usually removed on another
-# Mac (so the dump in step 5 would otherwise add it back), or installed here
-# without a dump yet. Covers formulae, casks and taps, not App Store apps.
+# Mac (replacing the Brewfile in step 5 would add it back), or installed here
+# and not yet added to the Brewfile. Covers formulae, casks and taps, not App Store apps.
 if [[ -n "$(brew bundle cleanup --file "$BREWFILE" 2>/dev/null)" ]]; then
   print "Installed on this Mac but not in the Brewfile:"
   brew bundle cleanup --file "$BREWFILE" || true   # the list (dry run); may exit 1 when items are found
-  if read -q "?Uninstall these? (n = keep them & final brewfile dump in this script will record them) [y/n] "; then
+  if read -q "?Uninstall these? (n = keep them; step 5 offers to add them to the Brewfile) [y/n] "; then
     print
     brew bundle cleanup --force --file "$BREWFILE"
   else
@@ -82,7 +85,7 @@ MAS_EXTRA=( ${MAS_HERE:|MAS_LISTED} )   # in MAS_HERE but not in MAS_LISTED
 if (( $#MAS_EXTRA )); then
   print "App Store apps installed on this Mac but not in the Brewfile:"
   for ID in $MAS_EXTRA; do mas list | awk -v id="$ID" '$1 == id'; done
-  if read -q "?Uninstall these? (n = keep them; final brewfile dump in this script will record them) [y/n] "; then
+  if read -q "?Uninstall these? (n = keep them; step 5 offers to add them to the Brewfile) [y/n] "; then
     print
     for ID in $MAS_EXTRA; do mas uninstall "$ID"; done
   else
@@ -110,18 +113,35 @@ brew doctor || true   # exits 1 for warnings, usually harmless
 # =============================================================================
 # 5. Brewfile: save what's installed here
 # =============================================================================
-# --describe keeps the comment above each entry, matching the current file
+# Each Mac dumps to its own snapshot, Brewfile.<hostname>, so a dump can't
+# drop another Mac's apps. Compare Macs: diff ~/.homebrew/Brewfile.*
+# The shared Brewfile changes only if you say yes after seeing the diff.
+# (dump adds description comments by default; hand-written comments are lost)
 print "==> 5. Brewfile dump"
-#brew bundle dump --force --describe --file "$BREWFILE"
-brew bundle dump --force --file "$BREWFILE"
+HOST_BREWFILE="$BREWFILE.$(scutil --get LocalHostName)"
+brew bundle dump --force --file "$HOST_BREWFILE"
+BREWFILE_DIFF=$(diff <(grep -v '^#' "$BREWFILE" | sort) <(grep -v '^#' "$HOST_BREWFILE" | sort) || true)
+if [[ -n $BREWFILE_DIFF ]]; then
+  print "Shared Brewfile vs this Mac (< only in Brewfile, > only installed here):"
+  print -r -- "$BREWFILE_DIFF"
+  if read -q "?Replace the shared Brewfile with this Mac's list? (n = leave it alone) [y/n] "; then
+    print
+    cp "$HOST_BREWFILE" "$BREWFILE"
+  else
+    print
+  fi
+fi
 
 
 # =============================================================================
 # 6. Dotfiles: save local changes and push
 # =============================================================================
 # re-add copies every managed file that changed here (the Brewfile, plus any
-# other edits) back into the chezmoi source. templates are skipped
+# other edits) back into the chezmoi source. templates are skipped.
+# add (not re-add) for this Mac's snapshot: re-add skips files chezmoi doesn't
+# manage yet, as on a Mac's first run
 print "==> 6. chezmoi re-add and push"
+chezmoi add "$HOST_BREWFILE"
 chezmoi re-add
 
 if [[ -n "$(chezmoi git -- status --porcelain)" ]]; then

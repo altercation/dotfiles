@@ -219,6 +219,10 @@ STEP=08-1password-signin
 # =============================================================================
 # manual: chezmoi (step 09) needs 1Password signed in, with CLI integration on:
 # the .private templates (env.private, ssh hosts, betterleaks rules) read from it
+# AutoFill: the 1Password switch can be set from the command line (untested):
+#   pluginkit -e use -i com.1password.1password.autofill-extension
+# (check: pluginkit -m -p com.apple.authentication-services-credential-provider-ui)
+# Apple's Passwords source has no defaults key or pluginkit entry: manual only.
 if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " && [[ $REPLY == [Yy]* ]]; }; then
   print "==> $STEP"
 
@@ -230,7 +234,9 @@ In the 1Password app:
   * Settings > Security: Preset > Balanced (or customize)
   * Settings > Browser: Connect with 1Password in the browser
   * Settings > Developer: turn everything on (SSH agent, CLI integration,
-    and Advanced > generate SSH config files with bookmarked hosts)"
+    and Advanced > generate SSH config files with bookmarked hosts)
+  * System Settings > General > AutoFill & Passwords: AutoFill from
+    1Password (passwords, passkeys, codes), and turn OFF Passwords (Apple's)"
   if ! read -q "?Done? [y = yes, n = stop, ask again next run] "; then
     print "\nStopping. Run system-deployment again to pick up here."
     exit 1
@@ -332,7 +338,8 @@ if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " 
 
   # The Brewfile also installs VS Code extensions (its `vscode` lines, through
   # the `code` command the visual-studio-code cask adds).
-  # TODO: uv tools. Maybe a chezmoi run_onchange_ script next to the list.
+  # uv tools come from the Brewfile too: `brew "uv"` installs uv, and its
+  # `uv "..."` lines install the tools (with their extras).
 
   date > "$STATE/$STEP"
 fi
