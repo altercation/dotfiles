@@ -436,6 +436,13 @@ axSubrole = "AXStandardWindow"
 bundleId = "org.whispersystems.signal-desktop-beta"
 id = "FC7D553C-7F5A-4092-A0EB-6A494924DF63"
 
+[[appRules]]
+assignToWorkspace = "7"
+axRole = "AXWindow"
+axSubrole = "AXStandardWindow"
+bundleId = "com.apple.Notes"
+id = "8BFC1C67-4462-42F3-BB69-0804F002D415"
+
 [[hotkeys]]
 binding = "Hyper+Keypad 1"
 id = "toggleScratchpad.1"

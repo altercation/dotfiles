@@ -296,13 +296,14 @@
   :wireshark ["^org\\.wireshark\\.Wireshark$"]
   :yubico-authenticator ["^com\\.yubico\\.yubioath$"]
   :zoom.us ["^us\\.zoom\\.xos$"]
-                ;; END AUTOUPDATED APPS
-                ;; anything below here will be retained on script run
-                :finder ["^com\\.apple\\.finder$"]
-                :vscode ["^com\\.microsoft\\.VSCode$"]
-                :messages ["^com\\.apple\\.MobileSMS$"]
-                :reminders ["^com\\.apple\\.reminders$"]
-                ;;
+  ;; END AUTOUPDATED APPS
+  ;; anything below here will be retained on script run
+  :finder ["^com\\.apple\\.finder$"]
+  :vscode ["^com\\.microsoft\\.VSCode$"]
+  :messages ["^com\\.apple\\.MobileSMS$"]
+  :reminders ["^com\\.apple\\.reminders$"]
+  :notes ["^com\\.apple\\.Notes$"]
+  ;;
 };applications
 
  :froms {:sidebar-toggle {:key :b}        ; wm-mode + b         (main/left sidebar)
@@ -340,7 +341,7 @@
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              ;; workspace presets: %1$s = "--if-empty" (fill only if empty) or "" (always re-apply)
              :ws-dev "$HOME/bin/omniwm-workspace-preset %1$s 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
-             :ws-org "$HOME/bin/omniwm-workspace-preset %1$s 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333"
+             :ws-org "$HOME/bin/omniwm-workspace-preset %1$s 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333 com.apple.Notes:50"
              :ws-com "$HOME/bin/omniwm-workspace-preset %1$s 8 com.apple.Mail com.apple.MobileSMS org.whispersystems.signal-desktop:33.333 org.whispersystems.signal-desktop-beta:33.333 com.hnc.Discord"
              ;; keymap help overlay (see HELP-MODE); the [p] keeps pkill from matching its own shell
              :keymap-help "$HOME/bin/keymap-help"
@@ -574,17 +575,17 @@
 
                  ;; vim direction keys + Shift = MOVE window
                  ;; note that this DOES cross monitor boundaries
-                 [:!SSh [:omniwm-cli "move left"]]
-                 [:!SSj [:omniwm-cli "move down"]]
-                 [:!SSk [:omniwm-cli "move up"]]
-                 [:!SSl [:omniwm-cli "move right"]]
+                 [:!CCh [:omniwm-cli "move left"]]
+                 [:!CCj [:omniwm-cli "move down"]]
+                 [:!CCk [:omniwm-cli "move up"]]
+                 [:!CCl [:omniwm-cli "move right"]]
 
                  ;; vim direction keys + Command = MOVE *column*
                  ;; note that this does NOT cross monitor boundaries
-                 [:!CC#SSh [:omniwm-cli "move-column left"]]
-                 [:!CC#SSj [:omniwm-cli "move-column down"]]
-                 [:!CC#SSk [:omniwm-cli "move-column up"]]
-                 [:!CC#SSl [:omniwm-cli "move-column right"]]
+                 [:!CCSSh [:omniwm-cli "move-column left"]]
+                 [:!CCSSj [:omniwm-cli "move-column down"]]
+                 [:!CCSSk [:omniwm-cli "move-column up"]]
+                 [:!CCSSl [:omniwm-cli "move-column right"]]
 
                  ;; vim direction keys + Option = NUDGE current window (if floating)
                  [:!OO#SSh [:nudge -40   0]] ; left
@@ -615,25 +616,25 @@
                  [:!SSCC7 [:ws-org ""]]
                  [:!SSCC8 [:ws-com ""]]
                  ;; 0-9+Shift = MOVE window to workspace
-                 [:!SS1 [:omniwm-cli "move-to-workspace 1"]]
-                 [:!SS2 [:omniwm-cli "move-to-workspace 2"]]
-                 [:!SS3 [:omniwm-cli "move-to-workspace 3"]]
-                 [:!SS4 [:omniwm-cli "move-to-workspace 4"]]
-                 [:!SS5 [:omniwm-cli "move-to-workspace 5"]]
-                 [:!SS6 [:omniwm-cli "move-to-workspace 6"]]
-                 [:!SS7 [:omniwm-cli "move-to-workspace 7"]]
-                 [:!SS8 [:omniwm-cli "move-to-workspace 8"]]
-                 [:!SS9 [:omniwm-cli "move-to-workspace 9"]]
+                 [:!CC1 [:omniwm-cli "move-to-workspace 1"]]
+                 [:!CC2 [:omniwm-cli "move-to-workspace 2"]]
+                 [:!CC3 [:omniwm-cli "move-to-workspace 3"]]
+                 [:!CC4 [:omniwm-cli "move-to-workspace 4"]]
+                 [:!CC5 [:omniwm-cli "move-to-workspace 5"]]
+                 [:!CC6 [:omniwm-cli "move-to-workspace 6"]]
+                 [:!CC7 [:omniwm-cli "move-to-workspace 7"]]
+                 [:!CC8 [:omniwm-cli "move-to-workspace 8"]]
+                 [:!CC9 [:omniwm-cli "move-to-workspace 9"]]
                  ;; 0-9+Command = MOVE COLUMN to workspace
-                 [:!CC1 [:omniwm-cli "move-column-to-workspace 1"]]
-                 [:!CC2 [:omniwm-cli "move-column-to-workspace 2"]]
-                 [:!CC3 [:omniwm-cli "move-column-to-workspace 3"]]
-                 [:!CC4 [:omniwm-cli "move-column-to-workspace 4"]]
-                 [:!CC5 [:omniwm-cli "move-column-to-workspace 5"]]
-                 [:!CC6 [:omniwm-cli "move-column-to-workspace 6"]]
-                 [:!CC7 [:omniwm-cli "move-column-to-workspace 7"]]
-                 [:!CC8 [:omniwm-cli "move-column-to-workspace 8"]]
-                 [:!CC9 [:omniwm-cli "move-column-to-workspace 9"]]
+                 [:!CCSS1 [:omniwm-cli "move-column-to-workspace 1"]]
+                 [:!CCSS2 [:omniwm-cli "move-column-to-workspace 2"]]
+                 [:!CCSS3 [:omniwm-cli "move-column-to-workspace 3"]]
+                 [:!CCSS4 [:omniwm-cli "move-column-to-workspace 4"]]
+                 [:!CCSS5 [:omniwm-cli "move-column-to-workspace 5"]]
+                 [:!CCSS6 [:omniwm-cli "move-column-to-workspace 6"]]
+                 [:!CCSS7 [:omniwm-cli "move-column-to-workspace 7"]]
+                 [:!CCSS8 [:omniwm-cli "move-column-to-workspace 8"]]
+                 [:!CCSS9 [:omniwm-cli "move-column-to-workspace 9"]]
                  ;; omniwm workspace related
                  [:p             [:omniwm-cli "switch-workspace back-and-forth"]] ;toggle between last two ws
                  [:y             [:omniwm-cli "toggle-overview"]]                 ; ws overview
