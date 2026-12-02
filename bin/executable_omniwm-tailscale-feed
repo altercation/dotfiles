@@ -32,6 +32,8 @@
 #
 #   install / start (new machine, or after a bootout):
 #     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.omniwm-tailscale-feed.plist
+#     "Bootstrap failed: 5: Input/output error" = it's already loaded:
+#     bootout first (below), then bootstrap again.
 #   after editing the plist (reload it):
 #     launchctl bootout gui/$(id -u)/local.omniwm-tailscale-feed
 #     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.omniwm-tailscale-feed.plist
