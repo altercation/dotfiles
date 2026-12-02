@@ -1,38 +1,104 @@
 #!/bin/zsh
 # omniwm-tailscale-feed
 #
-# Read Tailscale's state and push it to OmniWM's bar widgets with
-# `omniwmctl shell set`. Widgets read these as ctx.data.vars[...]:
+# Push Tailscale's state to OmniWM's bar widgets as it changes. Widgets read
+# these as ctx.data.vars[...]:
 #
 #   tailscale.state    connected | exit-node | disconnected | unavailable
 #   tailscale.exit     exit node host name (unset when not using one)
 #   tailscale.backend  Tailscale's raw BackendState (Running, Stopped,
 #                      NeedsLogin, Starting, ...) for a later, richer UI
 #
-# One-shot: run it on a timer (see local.omniwm-tailscale-feed.plist).
-# The values live only until OmniWM quits, so the timer also refills them
-# after an OmniWM restart.
+# Long-running (launch agent with KeepAlive). It keeps one stream open to
+# Tailscale's local API (watch-ipn-bus), which reports state and settings
+# changes within a fraction of a second, and calls omniwmctl only when
+# something changed. Nothing polls.
+#
+# - Tailscale's own app makes the stream carry an "Engine" stats message
+#   every 1-2 s that can't be filtered out; jq reads and drops them.
+# - OmniWM forgets pushed values when it restarts, so the current state is
+#   re-pushed every REFRESH seconds, timed off those Engine messages
+#   (no extra timer or wakeups), or off reconnect attempts while Tailscale
+#   is down.
+# - If Tailscale isn't running (or restarts, which changes the API port),
+#   retry after 3 s, doubling up to MAXWAIT s between attempts.
+#
+# The local API port and token come from /Library/Tailscale (the standalone
+# Tailscale build). The token goes to curl on stdin, never on its command line.
+#
+# Launch agent: ~/Library/LaunchAgents/local.omniwm-tailscale-feed.plist
+# (KeepAlive, RunAtLoad, ProcessType Background; it holds this script's
+# absolute path, since launchd doesn't expand ~ or $HOME).
+#
+#   install / start (new machine, or after a bootout):
+#     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.omniwm-tailscale-feed.plist
+#   after editing the plist (reload it):
+#     launchctl bootout gui/$(id -u)/local.omniwm-tailscale-feed
+#     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.omniwm-tailscale-feed.plist
+#   after editing this script (restart it; the running copy keeps the old code):
+#     launchctl kickstart -k gui/$(id -u)/local.omniwm-tailscale-feed
+#   status (look for "state = running" and "pid"):
+#     launchctl print gui/$(id -u)/local.omniwm-tailscale-feed | grep -E 'state|pid'
+#   stop / uninstall (the widget then shows its last values until OmniWM restarts):
+#     launchctl bootout gui/$(id -u)/local.omniwm-tailscale-feed
 PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-# /usr/local/bin/tailscale runs the app binary, which decides from the
-# environment whether to act as the CLI or open the app; force the CLI.
-export TAILSCALE_BE_CLI=1
+REFRESH=300   # seconds between re-pushes of unchanged state
+MAXWAIT=60    # longest wait between reconnect attempts
+STATES=(NoState InUseOtherUser NeedsLogin NeedsMachineAuth Stopped Starting Running)
 
-# "<state> <backend> [exit node name]"; empty if the CLI can't reach Tailscale.
-read -r state backend exit <<<$(tailscale status --json 2>/dev/null | jq -r '
-  (.BackendState // "Unknown") as $b
-  | ([.Peer[]? | select(.ExitNode) | .HostName][0] // "") as $x
-  | if $b != "Running" then "disconnected \($b)"
-    elif .ExitNodeStatus != null or $x != "" then "exit-node \($b) \(if $x == "" then "unknown" else $x end)"
-    else "connected \($b)" end')
-[[ -n $state ]] || { state=unavailable backend=None }
+last="" pushed=0 backend="" exitid="" exitname=""
 
-{
-  omniwmctl shell set tailscale.state "$state"
-  omniwmctl shell set tailscale.backend "$backend"
-  if [[ -n $exit ]]; then
-    omniwmctl shell set tailscale.exit "$exit"
-  else
-    omniwmctl shell unset tailscale.exit
-  fi
+push() {   # state backend [exit]: tell OmniWM, only if something changed
+  local now="$1 $2 $3"
+  [[ $now == "$last" ]] && return
+  last=$now pushed=$SECONDS
+  omniwmctl shell set tailscale.state "$1"
+  omniwmctl shell set tailscale.backend "$2"
+  if [[ -n $3 ]]; then omniwmctl shell set tailscale.exit "$3"
+  else omniwmctl shell unset tailscale.exit; fi
 } >/dev/null 2>&1
-exit 0
+
+update() {
+  if [[ $backend != Running ]]; then push disconnected "$backend"
+  elif [[ -n $exitid ]]; then push exit-node "$backend" "$exitname"
+  else push connected "$backend"; fi
+}
+
+api() {    # path: GET from the local API; streams for watch-ipn-bus
+  print -r -- "user = \":$tok\"" |
+    curl -sN --config - -H 'Host: local-tailscaled.sock' "http://127.0.0.1:$port/localapi/v0/$1" 2>/dev/null
+}
+
+wait=3
+while true; do
+  port=$(readlink /Library/Tailscale/ipnport 2>/dev/null)
+  tok=$(cat /Library/Tailscale/sameuserproof-$port 2>/dev/null)
+  if [[ -n $tok ]]; then
+    # mask 6 = initial State + Prefs. Lines out of jq: "<state> <exit id>"
+    # ("-" = not in this message), or "refresh" when REFRESH s have passed.
+    api "watch-ipn-bus?mask=6" |
+      jq -nr --unbuffered --argjson every $REFRESH '
+        foreach inputs as $m ({t: now};
+          if $m.State != null or $m.Prefs != null then
+            .out = "\($m.State // "-") \(if $m.Prefs then ($m.Prefs.ExitNodeID // "") else "-" end)" | .t = now
+          elif now - .t >= $every then .out = "refresh" | .t = now
+          else .out = null end;
+          .out // empty)' 2>/dev/null |
+      while read -r st ex; do
+        wait=3
+        if [[ $st == refresh ]]; then last=""; update; continue; fi
+        [[ $st != - ]] && backend=${STATES[st+1]:-Unknown}
+        if [[ $ex != - && $ex != "$exitid" ]]; then
+          exitid=$ex exitname=""
+          [[ -n $exitid ]] && exitname=$(api status |
+            jq -r --arg id "$exitid" '[.Peer[]? | select(.ID == $id) | .HostName][0] // "exit node"')
+        fi
+        update
+      done
+  fi
+  # No stream, or it ended: Tailscale isn't running or restarted.
+  (( SECONDS - pushed >= REFRESH )) && last=""   # re-push for an OmniWM restart
+  push unavailable None
+  sleep $wait
+  (( wait = wait * 2 > MAXWAIT ? MAXWAIT : wait * 2 ))
+done

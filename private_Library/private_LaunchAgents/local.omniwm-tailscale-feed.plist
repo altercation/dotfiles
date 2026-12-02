@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Runs omniwm-tailscale-feed every 10 seconds and at login.
+<!-- Keeps omniwm-tailscale-feed running (it listens for Tailscale changes;
+     it doesn't poll). Started at login and restarted if it ever exits.
+     ProcessType Background: low CPU/IO priority and timer coalescing, for battery.
      launchd does not expand ~ or $HOME, so the path is absolute.
      Install: copy to ~/Library/LaunchAgents/, then
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.omniwm-tailscale-feed.plist
+     After editing, reload:
+       launchctl bootout gui/$(id -u)/local.omniwm-tailscale-feed
        launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.omniwm-tailscale-feed.plist -->
 <plist version="1.0">
 <dict>
@@ -12,9 +17,11 @@
     <array>
         <string>/Users/es/bin/omniwm-tailscale-feed</string>
     </array>
-    <key>StartInterval</key>
-    <integer>10</integer>
     <key>RunAtLoad</key>
     <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Background</string>
 </dict>
 </plist>
