@@ -6,13 +6,15 @@
 MULLVAD_NODE="$DOTPRIVATE_TS_EXIT_NODE"
 
 osascript -e 'display notification "Changing exit node" with title "Tailscale Node"'
+#tscommand="/usr/local/bin/tailscale"
+tscommand="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 
 # cycle through exit states or just toggle exit on/off
-if /usr/local/bin/tailscale status | grep -qE 'mullvad.*active'; then
-	/usr/local/bin/tailscale set --exit-node=
+if $tscommand status | grep -qE 'mullvad.*active'; then
+	$tscommand set --exit-node=
 	current_node="none"
 else
-	/usr/local/bin/tailscale set --exit-node=$MULLVAD_NODE
+	$tscommand set --exit-node=$MULLVAD_NODE
 	current_node="${MULLVAD_NODE%%.*}"   # e.g. us-sea-wg-001
 fi
 
