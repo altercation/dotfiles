@@ -87,7 +87,7 @@ workspaceAutoBackAndForth = false
 adoptNativeMoveAcrossDisplays = false
 adoptNativeResize = false
 dwindleGroupDragAcrossDisplays = "group"
-fingerCount = 3
+fingerCount = 4
 invertDirection = true
 mouseMoveModifierKey = "controlOptionCommand"
 mouseResizeModifierKey = "controlOptionCommandShift"
@@ -95,7 +95,7 @@ mouseWheelSensitivity = 1.0
 overviewGestureEnabled = false
 overviewGestureFingerCount = 4
 resizePreviewStyle = "live"
-scrollEnabled = false
+scrollEnabled = true
 scrollModifierKey = "optionShift"
 scrollSensitivity = 5.0
 trackpadScrollStyle = "snap"
@@ -106,8 +106,8 @@ windowResizeEnabled = false
 windowResizeFingerCount = 3
 workspaceSwipeAxis = "vertical"
 workspaceSwipeEdgeBehavior = "cycle"
-workspaceSwipeEnabled = false
-workspaceSwipeFingerCount = 3
+workspaceSwipeEnabled = true
+workspaceSwipeFingerCount = 4
 
 [hiddenBar]
 enabled = true
@@ -1327,10 +1327,6 @@ id = "toggleShellWidget.wifi"
 [[hotkeys]]
 binding = "Unassigned"
 id = "toggleShellWidget.workspaces"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.world-clock"
 
 [[workspaces]]
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
