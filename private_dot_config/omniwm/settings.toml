@@ -195,12 +195,12 @@ autoHide = false
 backgroundBlurRadius = 0
 backgroundEffect = "standardBlur"
 enabled = true
-heightPercent = 50.0
+heightPercent = 70.0
 monitorMode = "focusedWindow"
 opacity = 1.0
 position = "center"
 provider = "ghostty"
-widthPercent = 50.0
+widthPercent = 70.0
 
 [routing]
 mode = "custom"
@@ -234,6 +234,15 @@ gridColumn = 0
 gridRow = 0
 monitorDisplayUUID = "AFD16560-8496-4644-8B50-6132ACA1F318"
 monitorName = "LU28R55 (2)"
+
+[[routing.arrangements]]
+id = "CFD07198-7B03-4950-863E-8CCD857E0351"
+
+[[routing.arrangements.monitors]]
+gridColumn = 0
+gridRow = 0
+monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+monitorName = "Built-in Retina Display"
 
 [scratchpads]
 
