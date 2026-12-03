@@ -493,7 +493,44 @@ fi
 
 
 # =============================================================================
-STEP=18-goku
+STEP=18-omniwm
+# =============================================================================
+# manual. OmniWM's config (~/.config/omniwm), the ~/bin/omniwm-* scripts and
+# the tailscale feed LaunchAgent come from chezmoi (step 09); the app from the
+# Brewfile (step 12).
+# gotcha: OmniWM works fine without Full Disk Access, but 1Password doesn't
+# work in its quake terminal without it, and OmniWM never asks for it.
+# Without Full Disk Access, macOS shows a separate switch instead, under
+# Files & Folders > OmniWM: "Data shared by 1Password Launcher and affiliated
+# apps". Turning on just that switch is the minimum fix. With Full Disk Access
+# on, that switch goes away because it's already covered.
+if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " && [[ $REPLY == [Yy]* ]]; }; then
+  print "==> $STEP"
+
+  open -a OmniWM
+  print "
+In OmniWM:
+  * Grant every permission it asks for
+  * Check it picked up its config from ~/.config/omniwm"
+  read "?Press Enter when that's done, to open Full Disk Access. "
+  open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
+  print "
+In System Settings > Privacy & Security > Full Disk Access:
+  * Turn ON OmniWM (if it isn't listed, use + to add /Applications/OmniWM.app)
+  * Quit and reopen OmniWM if macOS asks
+  OmniWM never asks for this, but 1Password needs it in the quake terminal."
+  if ! read -q "?Done? [y = yes, n = stop, ask again next run] "; then
+    print "\nStopping. Run system-deployment again to pick up here."
+    exit 1
+  fi
+  print
+
+  date > "$STATE/$STEP"
+fi
+
+
+# =============================================================================
+STEP=19-goku
 # =============================================================================
 # rebuilds the Karabiner config from the karabiner.edn that chezmoi pulled.
 # After this first run, chezmoi reruns goku whenever karabiner.edn changes
@@ -510,7 +547,7 @@ fi
 
 
 # =============================================================================
-STEP=19-system-defaults
+STEP=20-system-defaults
 # =============================================================================
 # macos settings live in their own script, which chezmoi puts in ~/bin (step 09).
 # it should ask before it executes
@@ -528,7 +565,7 @@ fi
 
 
 # =============================================================================
-STEP=20-finish
+STEP=21-finish
 # =============================================================================
 if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " && [[ $REPLY == [Yy]* ]]; }; then
   print "==> $STEP"
