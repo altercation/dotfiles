@@ -283,7 +283,7 @@ autoHideHideDelayMilliseconds = 0.0
 autoHideRevealDelayMilliseconds = 0.0
 backgroundOpacity = 0.1
 deduplicateAppIcons = false
-enabled = false
+enabled = true
 excludedBundleIDs = []
 fullWidth = false
 fullWidthNotchMode = "rightOfNotch"
@@ -1288,8 +1288,6 @@ id = "toggleOverview"
 binding = "Unassigned"
 id = "toggleSystemStats"
 
-<<<<<<< HEAD
-=======
 [[hotkeys]]
 binding = "Unassigned"
 id = "toggleShellWidget.battery-details"
@@ -1334,7 +1332,6 @@ id = "toggleShellWidget.workspaces"
 binding = "Unassigned"
 id = "toggleShellWidget.world-clock"
 
->>>>>>> 4ea9eed (Update .config/omniwm/settings.toml)
 [[workspaces]]
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
 layoutType = "niri"

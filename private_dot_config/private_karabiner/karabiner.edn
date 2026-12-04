@@ -149,6 +149,11 @@
 
  :simlayer-threshold 250 ; top level only; silently ignored inside :profiles
 
+ ;; DEVICES --------------------------------------------------------------------
+ :devices       {;; define devices
+                ;; vendor_id and product_id can be found in Karabiner EventViewer gui
+                :footswitch [{:vendor_id 13651 :product_id 45057}]}
+
  ;; LAYERS ---------------------------------------------------------------------
  ;; Goku supports two types of builtin layers: simlayers and layers.
  ;; * simlayers are fast, simultaneous press type layers
@@ -350,6 +355,18 @@
 };templates
 
  :main [;; primary rule blocks (each shows as named entry in the Karabiner GUI)
+
+        ;; FOOTSWITCH (device :footswitch, see :devices). Must stay first in :main:
+        ;; the first matching rule wins, so no layer rule can grab these keys.
+        ;; Every key from the device is consumed; the action runs once per key
+        ;; press (a shell command never repeats, unlike a key).
+        {:des "FOOTSWITCH: a = previous workspace, b = overview, c = next workspace (all its keys consumed)"
+         :rules [:footswitch
+                 ;; [:##a [:omniwm-cli "switch-workspace prev"]]
+                 [:##a [:omniwm-swap-workspaces]]
+                 [:##b [:omniwm-cli "toggle-overview"]]
+                 [:##c [:omniwm-cli "switch-workspace next"]]
+                 [{:any :key_code :modi {:optional :any}} :vk_none]]}   ; anything else it sends
 
         {:des "TEST: y = say test phrase" :rules [[:!CTOSy [:test2]]]}
 
