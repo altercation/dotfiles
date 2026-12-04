@@ -257,9 +257,9 @@ lyrics = true
 weather = true
 
 [statusBar]
-showAppNames = true
+showAppNames = false
 showIcon = true
-showWorkspaceName = true
+showWorkspaceName = false
 useWorkspaceId = true
 
 [statusMenu]
@@ -1290,27 +1290,7 @@ id = "toggleSystemStats"
 
 [[hotkeys]]
 binding = "Unassigned"
-id = "toggleShellWidget.battery-details"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.clock"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.control-center"
-
-[[hotkeys]]
-binding = "Unassigned"
 id = "toggleShellWidget.hidden-bar"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.media"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.notifications"
 
 [[hotkeys]]
 binding = "Unassigned"
@@ -1318,21 +1298,10 @@ id = "toggleShellWidget.system-stats"
 
 [[hotkeys]]
 binding = "Unassigned"
-id = "toggleShellWidget.volume"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.wifi"
-
-[[hotkeys]]
-binding = "Unassigned"
 id = "toggleShellWidget.workspaces"
 
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.world-clock"
-
 [[workspaces]]
+displayName = "1-GEN"
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
 layoutType = "niri"
 name = "1"
@@ -1341,6 +1310,7 @@ name = "1"
 type = "main"
 
 [[workspaces]]
+displayName = "2-TXT"
 id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F"
 layoutType = "niri"
 name = "2"
@@ -1349,6 +1319,7 @@ name = "2"
 type = "main"
 
 [[workspaces]]
+displayName = "3-RAD"
 id = "BEB842B5-E894-4791-9FD1-397C3CDD3538"
 layoutType = "niri"
 name = "3"
@@ -1357,12 +1328,13 @@ name = "3"
 type = "secondary"
 
 [[workspaces]]
+displayName = "4-RPG"
 id = "248AA883-2261-4D45-943C-79C0E46A232B"
 layoutType = "niri"
 name = "4"
 
 [workspaces.monitorAssignment]
-type = "secondary"
+type = "main"
 
 [[workspaces]]
 displayName = "5-DEV"
@@ -1374,6 +1346,7 @@ name = "5"
 type = "main"
 
 [[workspaces]]
+displayName = "6-WRK"
 id = "5953F2BF-A378-4266-91B2-287174C4FA4D"
 layoutType = "niri"
 name = "6"
@@ -1400,6 +1373,7 @@ name = "8"
 type = "main"
 
 [[workspaces]]
+displayName = "9-MDA"
 id = "1ABA22EA-ABE4-4921-9688-50FC15CFD5A2"
 layoutType = "default"
 name = "9"
