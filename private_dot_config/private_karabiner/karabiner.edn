@@ -344,6 +344,7 @@
              :omniwm-swap-workspaces "$HOME/bin/omniwm-swap-workspaces"
              :omniwm-split "$HOME/bin/omniwm-split %1$s" 
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
+             :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
              ;; workspace presets: %1$s = "--if-empty" (fill only if empty) or "" (always re-apply)
              ;; --include-assigned adds the apps OmniWM rules assign to the workspace, and rule widths
              :ws-dev "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
@@ -368,6 +369,17 @@
                  [:##b [:omniwm-cli "toggle-overview"]]
                  [:##c [:omniwm-cli "switch-workspace next"]]
                  [{:any :key_code :modi {:optional :any}} :vk_none]]}   ; anything else it sends
+
+        ;; MEDIA-KEYS: F7-F12 act as media keys on every keyboard. cmd/ctrl/opt/shift
+        ;; pass through (opt+shift+F11/F12 = fine volume steps); fn+F7..F12 is left
+        ;; alone, so it still sends the plain F key.
+        {:des "MEDIA-KEYS: f7 prev, f8 play/pause, f9 next, f10 mute, f11 vol down, f12 vol up"
+         :rules [[:#CCTTOOSSf7  :rewind]
+                 [:#CCTTOOSSf8  :play_or_pause]
+                 [:#CCTTOOSSf9  :fast_forward]
+                 [:#CCTTOOSSf10 :mute]
+                 [:#CCTTOOSSf11 :volume_decrement]
+                 [:#CCTTOOSSf12 :volume_increment]]}
 
         {:des "TEST: y = say test phrase" :rules [[:!CTOSy [:test2]]]}
 
@@ -622,12 +634,15 @@
                  [:3 [:omniwm-cli "switch-workspace 3"]]
                  [:4 [:omniwm-cli "switch-workspace 4"]]
                  ;;[:5 [:omniwm-cli "switch-workspace 5"]]
-                 [:5 [:ws-dev "--if-empty"]]
+                 ;;[:5 [:ws-dev "--if-empty"]]
+                 [:5 [:omniwm-workspace-launch-assigned "5"]]
                  [:6 [:omniwm-cli "switch-workspace 6"]]
-                 [:7 [:ws-org "--if-empty"]]
+                 ;;[:7 [:ws-org "--if-empty"]]
+                 [:7 [:omniwm-workspace-launch-assigned "7"]]
                  ;;[:7 [:omniwm-cli "switch-workspace 7"]]
                  ;;[:8 [:omniwm-cli "switch-workspace 8"]]
-                 [:8 [:ws-com "--if-empty"]]
+                 ;;[:8 [:ws-com "--if-empty"]]
+                 [:8 [:omniwm-workspace-launch-assigned "8"]]
                  [:9 [:omniwm-cli "switch-workspace 9"]]
 
                  [:!SSCC5 [:ws-dev ""]]
