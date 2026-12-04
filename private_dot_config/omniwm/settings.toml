@@ -606,6 +606,30 @@ id = "moveToWorkspace.8"
 
 [[hotkeys]]
 binding = "Unassigned"
+id = "switchWorkspace.9"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "moveToWorkspace.9"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "switchWorkspace.10"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "moveToWorkspace.10"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "switchWorkspace.11"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "moveToWorkspace.11"
+
+[[hotkeys]]
+binding = "Unassigned"
 id = "switchWorkspaceSlot.1"
 
 [[hotkeys]]
@@ -799,6 +823,18 @@ id = "moveColumnToWorkspace.7"
 [[hotkeys]]
 binding = "Unassigned"
 id = "moveColumnToWorkspace.8"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "moveColumnToWorkspace.9"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "moveColumnToWorkspace.10"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "moveColumnToWorkspace.11"
 
 [[hotkeys]]
 binding = "Hyper+Shift+H"
@@ -1377,6 +1413,33 @@ displayName = "9-MDA"
 id = "1ABA22EA-ABE4-4921-9688-50FC15CFD5A2"
 layoutType = "default"
 name = "9"
+
+[workspaces.monitorAssignment]
+type = "main"
+
+[[workspaces]]
+displayName = "10-PRO"
+id = "6EF3F411-1186-4E8E-A1B8-66A61A3E8988"
+layoutType = "default"
+name = "10"
+
+[workspaces.monitorAssignment]
+type = "main"
+
+[[workspaces]]
+displayName = "11-SIG"
+id = "FB74FA58-3572-477F-BC96-83AA75F6AD9E"
+layoutType = "default"
+name = "11"
+
+[workspaces.monitorAssignment]
+type = "main"
+
+[[workspaces]]
+displayName = "12-SOC"
+id = "85104A92-F2D1-4921-9C35-84BFE21DEE60"
+layoutType = "default"
+name = "12"
 
 [workspaces.monitorAssignment]
 type = "main"
