@@ -20,6 +20,7 @@ return {
                     compact = false,
                     indicator = "numbers",
                     occupiedBackground = true,
+                    showColumnGroups = false,
                 },
             },
             workspaceBar = {

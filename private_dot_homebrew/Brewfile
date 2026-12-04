@@ -1,3 +1,4 @@
+tap "jordond/tap"
 tap "teamookla/speedtest"
 tap "yqrashawn/goku"
 # Secrets scanner built for configurability and speed
@@ -68,6 +69,8 @@ brew "wget"
 brew "yt-dlp"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
+# Disk usage browser for the terminal
+brew "jordond/tap/dfdu", trusted: true
 # Ookla Speedtest
 brew "teamookla/speedtest/speedtest", trusted: true
 # karabiner configurator
@@ -100,6 +103,8 @@ cask "cmux"
 cask "dash"
 # Collect, organise, edit and annotate documents
 cask "devonthink"
+# Disk usage browser
+cask "jordond/tap/dfdu-gui", trusted: true
 # Voice and text chat software
 cask "discord"
 # Calendar software
@@ -177,6 +182,7 @@ cask "yubico-authenticator"
 # Video communication and virtual meeting platform
 cask "zoom"
 mas "1Blocker", id: 1365531024
+mas "1Password for Safari", id: 1569813296
 mas "Actions For Obsidian", id: 1659667937
 mas "Blackmagic Disk Speed Test", id: 425264550
 mas "Bluetooth Inspector", id: 1509085044

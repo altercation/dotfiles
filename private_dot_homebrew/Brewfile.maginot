@@ -69,6 +69,8 @@ brew "wget"
 brew "yt-dlp"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
+# Disk usage browser for the terminal
+brew "jordond/tap/dfdu", trusted: true
 # Ookla Speedtest
 brew "teamookla/speedtest/speedtest", trusted: true
 # karabiner configurator
@@ -101,6 +103,8 @@ cask "cmux"
 cask "dash"
 # Collect, organise, edit and annotate documents
 cask "devonthink"
+# Disk usage browser
+cask "jordond/tap/dfdu-gui", trusted: true
 # Voice and text chat software
 cask "discord"
 # Calendar software

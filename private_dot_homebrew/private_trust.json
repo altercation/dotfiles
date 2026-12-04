@@ -1,6 +1,10 @@
 {
   "trustedformulae": [
+    "jordond/tap/dfdu",
     "teamookla/speedtest/speedtest",
     "yqrashawn/goku/goku"
+  ],
+  "trustedcasks": [
+    "jordond/tap/dfdu-gui"
   ]
 }
