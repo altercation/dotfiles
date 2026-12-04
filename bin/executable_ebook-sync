@@ -23,8 +23,10 @@ echo -e "Shutdown complete. Syncing...\n"
 sleep 1
 # Trailing slash = sync the directory's *contents* as one source, so --delete
 # also removes top-level entries (e.g. author dirs) gone from the local library,
-# and dot-dirs (.calnotes, .caltrash) are included. A /* glob did neither.
-rsync --recursive --times --verbose --delete --human-readable --copy-links "$LOCAL_LIBRARY/" "$DOTPRIVATE_NAS_HOST:$DOTPRIVATE_NAS_BOOKS_DIR"
+# and dot-dirs (e.g. .calnotes) are included. A /* glob did neither.
+# .caltrash (desktop calibre's recycle bin) is excluded; --delete-excluded also
+# removes any copy already on the NAS.
+rsync --recursive --times --verbose --delete --delete-excluded --exclude='/.caltrash/' --human-readable --copy-links "$LOCAL_LIBRARY/" "$DOTPRIVATE_NAS_HOST:$DOTPRIVATE_NAS_BOOKS_DIR"
 rsync_status=$?
 if (( rsync_status )); then
   echo -e "\nSync FAILED (rsync exit $rsync_status)\n" >&2

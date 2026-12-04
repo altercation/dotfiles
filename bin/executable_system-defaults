@@ -231,7 +231,7 @@ defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 # ??? Probably want them as function keys and will reassign in karabiner?
 # or reassign the consumer keys is easier?
 # Use F1, F2, etc. as standard function keys. Default: false.
-defaults write NSGlobalDomain com.apple.keyboard.fnState -bool false
+defaults write NSGlobalDomain com.apple.keyboard.fnState -bool true
 
 # ??? which setting is useful for karabiner remapping?
 # Fn/Globe key: 0 nothing, 1 change input source, 2 emoji, 3 dictation. [REBOOT]

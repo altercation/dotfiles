@@ -345,9 +345,10 @@
              :omniwm-split "$HOME/bin/omniwm-split %1$s" 
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              ;; workspace presets: %1$s = "--if-empty" (fill only if empty) or "" (always re-apply)
-             :ws-dev "$HOME/bin/omniwm-workspace-preset %1$s 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
-             :ws-org "$HOME/bin/omniwm-workspace-preset %1$s 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333 com.apple.Notes:50"
-             :ws-com "$HOME/bin/omniwm-workspace-preset %1$s 8 com.apple.Mail com.apple.MobileSMS org.whispersystems.signal-desktop:33.333 org.whispersystems.signal-desktop-beta:33.333 com.hnc.Discord"
+             ;; --include-assigned adds the apps OmniWM rules assign to the workspace, and rule widths
+             :ws-dev "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
+             :ws-org "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333 com.apple.Notes:50"
+             :ws-com "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 8 com.apple.Mail com.apple.MobileSMS org.whispersystems.signal-desktop:33.333 org.whispersystems.signal-desktop-beta:33.333 com.hnc.Discord"
              ;; keymap help overlay (see HELP-MODE); the [p] keeps pkill from matching its own shell
              :keymap-help "$HOME/bin/keymap-help"
              :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"

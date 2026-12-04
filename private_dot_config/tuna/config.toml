@@ -57,12 +57,6 @@ sortOrders = []
         kind = 'none'
 
     [[catalogs.globalScopes]]
-    catalogIdentifier = 'tuna.commands'
-
-        [catalogs.globalScopes.scope]
-        kind = 'none'
-
-    [[catalogs.globalScopes]]
     catalogIdentifier = 'tuna.current-selection'
 
         [catalogs.globalScopes.scope]
@@ -76,12 +70,6 @@ sortOrders = []
 
     [[catalogs.globalScopes]]
     catalogIdentifier = 'tuna.dictation-history'
-
-        [catalogs.globalScopes.scope]
-        kind = 'none'
-
-    [[catalogs.globalScopes]]
-    catalogIdentifier = 'tuna.effects'
 
         [catalogs.globalScopes.scope]
         kind = 'none'
@@ -112,12 +100,6 @@ sortOrders = []
 
     [[catalogs.globalScopes]]
     catalogIdentifier = 'tuna.menu-items'
-
-        [catalogs.globalScopes.scope]
-        kind = 'none'
-
-    [[catalogs.globalScopes]]
-    catalogIdentifier = 'tuna.modes'
 
         [catalogs.globalScopes.scope]
         kind = 'none'
@@ -160,18 +142,6 @@ sortOrders = []
 
     [[catalogs.globalScopes]]
     catalogIdentifier = 'tuna.scripts'
-
-        [catalogs.globalScopes.scope]
-        kind = 'none'
-
-    [[catalogs.globalScopes]]
-    catalogIdentifier = 'tuna.settings'
-
-        [catalogs.globalScopes.scope]
-        kind = 'none'
-
-    [[catalogs.globalScopes]]
-    catalogIdentifier = 'tuna.shelf'
 
         [catalogs.globalScopes.scope]
         kind = 'none'

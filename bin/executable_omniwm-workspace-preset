@@ -1,9 +1,24 @@
 #!/bin/zsh
-# omniwm-workspace-preset [--if-empty] <workspace> [bundle-id[:percent] ...]
+# omniwm-workspace-preset [--if-empty] [--include-assigned] <workspace> [bundle-id[:percent] ...]
 #
 # --if-empty: switch, then apply the preset only if the workspace has no
 # tiled or floating windows (scratchpad windows don't count); otherwise
 # just switch.
+#
+# --include-assigned: after the apps given as arguments, also bring in
+# every app OmniWM's rules assign to this workspace (assignToWorkspace),
+# in the rules' order. Apps already named as arguments are not repeated,
+# so arguments set the first columns and their widths, and the rules fill
+# in the rest. With no app arguments, the rules alone make the preset.
+# Only rules that match on the bundle ID alone count (axRole/axSubrole are
+# fine); rules that also match a title or app name are skipped, since
+# opening the app won't satisfy them. Every assigned app gets launched, so
+# remove rules for apps you don't want here.
+# Widths also come from the rules then: an app given no :percent gets the
+# initial width (initialContainerPrimarySpan) of its rule, picked the way
+# OmniWM picks it (most specific rule, then the first in the list). Note
+# that a rule's initial width applies to every new window of that app, on
+# any workspace, not just here.
 #
 # Jump to a themed workspace and make sure its apps are there. For each
 # bundle ID with no window on the workspace:
@@ -12,10 +27,12 @@
 #     running with none), and OmniWM's assignToWorkspace rule for the app
 #     puts the new window here. Each app needs that rule.
 # A window whose app is hidden (cmd-H) counts as missing, so it's unhidden.
+# An app that can't be opened (not installed, mistyped ID) is skipped.
 #
 # Then, every run, the apps' columns are put in argument order from the
 # left (other columns end up to their right), and an app given a :percent
-# gets that column width, as a percent of the display's working width.
+# (or, with --include-assigned, a rule width) gets that column width, as a
+# percent of the display's working width. A :percent beats the rule.
 # Focus doesn't move.
 #
 # <workspace> is the number (raw name). It keeps working after a rename,
@@ -23,14 +40,22 @@
 #
 # Example (Karabiner):
 #   "$HOME/bin/omniwm-workspace-preset 7 com.flexibits.fantastical2.mac:60 com.apple.reminders"
+#   "$HOME/bin/omniwm-workspace-preset --include-assigned 8 com.apple.mail:40"
 # Karabiner runs shell commands with a minimal PATH, so set it here.
 PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
 WAIT=10   # seconds to wait for opened apps' windows to arrive
 
-if_empty=0
-[[ $1 == --if-empty ]] && { if_empty=1; shift }
+if_empty=0 assigned=0
+while [[ $1 == --* ]]; do
+  case $1 in
+    --if-empty)         if_empty=1 ;;
+    --include-assigned) assigned=1 ;;
+    *) print -u2 "${0:t}: unknown option $1"; exit 3 ;;
+  esac
+  shift
+done
 if [[ -z $1 ]]; then
-  print -u2 "usage: ${0:t} [--if-empty] <workspace> [bundle-id[:percent] ...]"; exit 3
+  print -u2 "usage: ${0:t} [--if-empty] [--include-assigned] <workspace> [bundle-id[:percent] ...]"; exit 3
 fi
 ws=$1; shift
 
@@ -51,7 +76,32 @@ if (( if_empty )); then
   [[ $n == 0 ]] || exit 0   # a failed query also just switches
 fi
 
+# --include-assigned: append the rule-assigned apps not already named.
+# Bundle IDs are compared ignoring case (OmniWM ignores it too).
+# Rules count only if valid and matching on the bundle ID alone.
+PLAIN='def plain: .isValid and .appNameSubstring == null and .titleSubstring == null and .titleRegex == null;'
+# rule_pct <bundle-id>: the app's rule width as a percent, or nothing
+rule_pct() {
+  print -r -- "$rules" | jq -r --arg b "${(L)1}" "$PLAIN"'
+    [.result.payload.rules[] | select(plain and (.bundleId | ascii_downcase) == $b
+       and .initialContainerPrimarySpan != null
+       and .initialContainerPrimarySpan >= 0.05 and .initialContainerPrimarySpan <= 1)]
+    | sort_by(-.specificity, .position) | first | .initialContainerPrimarySpan // empty | . * 100'
+}
+if (( assigned )); then
+  rules=$(omniwmctl query rules --json 2>/dev/null)
+  named=(${(L)@%%:*})   # the arguments' bundle IDs, lowercased
+  for bid in $(print -r -- "$rules" | jq -r --arg ws "$ws" "$PLAIN"'
+      .result.payload.rules | sort_by(.position)[]
+      | select(plain and .assignToWorkspace == $ws) | .bundleId'); do
+    (( ${named[(Ie)${(L)bid}]} )) && continue
+    named+=(${(L)bid})
+    set -- "$@" "$bid"
+  done
+fi
+
 # 1. Make sure each app is here.
+failed=()
 for arg in "$@"; do
   bid=${arg%%:*}
   wins=$(wins_of "$bid")
@@ -63,7 +113,8 @@ for arg in "$@"; do
     omniwmctl window move-to-workspace "$elsewhere" "$ws" >/dev/null 2>&1
     [[ $hidden == true ]] && open -b "$bid"     # unhide it
   else
-    open -b "$bid"                              # launch, reopen a window, or unhide
+    # launch, reopen a window, or unhide; if it can't open, don't wait for it
+    open -b "$bid" 2>/dev/null || failed+=("$bid")
   fi
 done
 
@@ -73,13 +124,17 @@ done
 col=1
 for arg in "$@"; do
   bid=${arg%%:*}
+  (( ${failed[(Ie)$bid]} )) && continue
   id=$(here_id "$bid")
   while [[ -z $id ]] && (( SECONDS < deadline )); do
     sleep 0.2; id=$(here_id "$bid")
   done
   [[ -n $id ]] || continue
   omniwmctl window move-column-to-index "$id" $col >/dev/null 2>&1
-  [[ $arg == *:* ]] && omniwmctl window set-container-primary-span "$id" "${arg#*:}%" >/dev/null 2>&1
+  pct=""
+  if [[ $arg == *:* ]]; then pct=${arg#*:}
+  elif (( assigned )); then pct=$(rule_pct "$bid"); fi
+  [[ -n $pct ]] && omniwmctl window set-container-primary-span "$id" "$pct%" >/dev/null 2>&1
   (( col++ ))
 done
 exit 0
