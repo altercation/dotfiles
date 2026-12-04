@@ -104,9 +104,13 @@ cask "devonthink"
 cask "discord"
 # Calendar software
 cask "fantastical"
+# Sans serif with distinct letterforms designed for readers with low vision
 cask "font-atkinson-hyperlegible"
+# Monospaced low-vision reading font with distinct letters and numerals
 cask "font-atkinson-hyperlegible-mono"
+# Expanded family of low-vision reading fonts with variable weights
 cask "font-atkinson-hyperlegible-next"
+# Iosevka Term patched with Nerd Fonts developer icons
 cask "font-iosevka-term-nerd-font"
 # Git client
 cask "fork"
@@ -206,6 +210,7 @@ mas "SDR-Control", id: 1592313285
 mas "Streaks", id: 963034692
 mas "Tot", id: 1491071483
 mas "UTC Time", id: 1538245904
+mas "Vimari", id: 1480933944
 mas "Web Archives for Safari", id: 1603181853
 vscode "betterthantomorrow.calva"
 vscode "betterthantomorrow.calva-spritz"
