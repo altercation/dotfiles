@@ -1557,7 +1557,7 @@ local settings: OmniWMSettings = {
             id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
             layoutType = "niri",
             monitorAssignment = {
-                type = "secondary",
+                type = "main",
             },
             name = "3",
         },
@@ -1584,7 +1584,7 @@ local settings: OmniWMSettings = {
             id = "5953F2BF-A378-4266-91B2-287174C4FA4D",
             layoutType = "niri",
             monitorAssignment = {
-                type = "secondary",
+                type = "main",
             },
             name = "6",
         },

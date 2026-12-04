@@ -353,6 +353,7 @@
              ;; keymap help overlay (see HELP-MODE); the [p] keeps pkill from matching its own shell
              :keymap-help "$HOME/bin/keymap-help"
              :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"
+             :ws-pick "$HOME/bin/omniwm-workspace-pick %1$s"   ; workspace picker (PICK-MODE)
              ;;
 };templates
 
@@ -495,6 +496,60 @@
          :rules [:help-mode ;; all rules in this block are for HELP-MODE
 
                  [{:any :key_code :modi {:optional :any}} [[:keymap-help-hide] ["help-mode" 0]]]
+
+                 ;;
+                 ]}
+
+        ;; PICK-MODE (workspace picker)
+        ;;
+        ;; SUMMARY
+        ;; "latched layer": entered by caps+p (see OPSMODE-WM-WORKSPACES), which also
+        ;; shows the workspace list overlay; caps+cmd+p is the same but the pick MOVES the
+        ;; focused window there. The next key picks; ~/bin/omniwm-workspace-pick
+        ;; does the matching, with the names read live from omniwmctl.
+        ;;   letter   = workspace whose name starts with it ("1-GEN" or "GEN" for g);
+        ;;              the same letter again goes to the next match (r: RAD, RPG)
+        ;;   1-9      = that workspace number
+        ;;   0, digit = 10-19 (0 0 = 10, 0 2 = 12)
+        ;;   space    = previous workspace (what caps+p used to do; nothing when moving)
+        ;;   pick keys work with modifiers still held (e.g. cmd from caps+cmd+p)
+        ;;   anything else cancels; the key is ingested and discarded.
+        ;; pick-mode = 1 waiting for a pick, 2 = waiting for the digit after 0.
+        ;;
+        ;; IMPORTANT POSITION NOTE
+        ;; Must stay above the OPSMODE-* blocks, same reason as QUIT-MODE.
+        ;;
+        {:des "OPSMODE-WS-PICK: caps lock + p, then a letter or number = go to workspace"
+         :rules [:pick-mode ;; all rules in this block are for PICK-MODE (= 1)
+
+                 [:##a [[:ws-pick "a"] ["pick-mode" 0]]] [:##b [[:ws-pick "b"] ["pick-mode" 0]]] [:##c [[:ws-pick "c"] ["pick-mode" 0]]]
+                 [:##d [[:ws-pick "d"] ["pick-mode" 0]]] [:##e [[:ws-pick "e"] ["pick-mode" 0]]] [:##f [[:ws-pick "f"] ["pick-mode" 0]]]
+                 [:##g [[:ws-pick "g"] ["pick-mode" 0]]] [:##h [[:ws-pick "h"] ["pick-mode" 0]]] [:##i [[:ws-pick "i"] ["pick-mode" 0]]]
+                 [:##j [[:ws-pick "j"] ["pick-mode" 0]]] [:##k [[:ws-pick "k"] ["pick-mode" 0]]] [:##l [[:ws-pick "l"] ["pick-mode" 0]]]
+                 [:##m [[:ws-pick "m"] ["pick-mode" 0]]] [:##n [[:ws-pick "n"] ["pick-mode" 0]]] [:##o [[:ws-pick "o"] ["pick-mode" 0]]]
+                 [:##p [[:ws-pick "p"] ["pick-mode" 0]]] [:##q [[:ws-pick "q"] ["pick-mode" 0]]] [:##r [[:ws-pick "r"] ["pick-mode" 0]]]
+                 [:##s [[:ws-pick "s"] ["pick-mode" 0]]] [:##t [[:ws-pick "t"] ["pick-mode" 0]]] [:##u [[:ws-pick "u"] ["pick-mode" 0]]]
+                 [:##v [[:ws-pick "v"] ["pick-mode" 0]]] [:##w [[:ws-pick "w"] ["pick-mode" 0]]] [:##x [[:ws-pick "x"] ["pick-mode" 0]]]
+                 [:##y [[:ws-pick "y"] ["pick-mode" 0]]] [:##z [[:ws-pick "z"] ["pick-mode" 0]]]
+                 [:##1 [[:ws-pick "1"] ["pick-mode" 0]]] [:##2 [[:ws-pick "2"] ["pick-mode" 0]]] [:##3 [[:ws-pick "3"] ["pick-mode" 0]]]
+                 [:##4 [[:ws-pick "4"] ["pick-mode" 0]]] [:##5 [[:ws-pick "5"] ["pick-mode" 0]]] [:##6 [[:ws-pick "6"] ["pick-mode" 0]]]
+                 [:##7 [[:ws-pick "7"] ["pick-mode" 0]]] [:##8 [[:ws-pick "8"] ["pick-mode" 0]]] [:##9 [[:ws-pick "9"] ["pick-mode" 0]]]
+                 [:##0 ["pick-mode" 2]]                                 ; tens: wait for the next digit
+                 [:##spacebar [[:ws-pick "prev"] ["pick-mode" 0]]]     ; previous workspace
+                 [{:any :key_code :modi {:optional :any}} [[:ws-pick "--hide"] ["pick-mode" 0]]]
+
+                 ;;
+                 ]}
+
+        {:des "OPSMODE-WS-PICK-TENS: after caps lock + p, 0: a digit = workspace 10-19"
+         :rules [;; every rule here has the condition ["pick-mode" 2] (after 0)
+
+                 [:##0 [[:ws-pick "10"] ["pick-mode" 0]] ["pick-mode" 2]] [:##1 [[:ws-pick "11"] ["pick-mode" 0]] ["pick-mode" 2]]
+                 [:##2 [[:ws-pick "12"] ["pick-mode" 0]] ["pick-mode" 2]] [:##3 [[:ws-pick "13"] ["pick-mode" 0]] ["pick-mode" 2]]
+                 [:##4 [[:ws-pick "14"] ["pick-mode" 0]] ["pick-mode" 2]] [:##5 [[:ws-pick "15"] ["pick-mode" 0]] ["pick-mode" 2]]
+                 [:##6 [[:ws-pick "16"] ["pick-mode" 0]] ["pick-mode" 2]] [:##7 [[:ws-pick "17"] ["pick-mode" 0]] ["pick-mode" 2]]
+                 [:##8 [[:ws-pick "18"] ["pick-mode" 0]] ["pick-mode" 2]] [:##9 [[:ws-pick "19"] ["pick-mode" 0]] ["pick-mode" 2]]
+                 [{:any :key_code :modi {:optional :any}} [[:ws-pick "--hide"] ["pick-mode" 0]] ["pick-mode" 2]]
 
                  ;;
                  ]}
@@ -669,7 +724,8 @@
                  [:!CCSS8 [:omniwm-cli "move-column-to-workspace 8"]]
                  [:!CCSS9 [:omniwm-cli "move-column-to-workspace 9"]]
                  ;; omniwm workspace related
-                 [:p             [:omniwm-cli "switch-workspace back-and-forth"]] ;toggle between last two ws
+                 [:p             [[:ws-pick "--show"] ["pick-mode" 1]]]          ; workspace picker (see PICK-MODE)
+                 [:!CCp          [[:ws-pick "--show move"] ["pick-mode" 1]]]     ; same, but moves the focused window
                  [:y             [:omniwm-cli "toggle-overview"]]                 ; ws overview
                  [:i             [:omniwm-cli "switch-workspace prev"]]           ; jump left a workspace
                  [:o             [:omniwm-cli "switch-workspace next"]]           ; jump right a workspace

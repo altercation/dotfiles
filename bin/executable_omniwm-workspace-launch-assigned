@@ -4,7 +4,7 @@
 # Fill an OmniWM workspace with the apps that OmniWM's app rules assign to
 # it ("Assign to workspace" in Settings > App Rules).
 #
-#   omniwm-workspace-launch-assigned       fill the focused workspace
+#   omniwm-workspace-launch-assigned       fill the current workspace
 #   omniwm-workspace-launch-assigned 7     switch to workspace 7, then fill it
 #                                          (a number or a workspace name)
 #
@@ -38,7 +38,8 @@ if [[ -n $1 ]]; then
   [[ -n $ws && $ws != null ]] || { print -u2 "${0:t}: no workspace '$1'"; exit 1 }
   omniwmctl command switch-workspace "$num" >/dev/null
 else
-  ws=$(omniwmctl query workspaces --focused --fields raw-name --json |
+  # --current, not --focused: --focused matches nothing on an empty workspace
+  ws=$(omniwmctl query workspaces --current --fields raw-name --json |
     jq -r '.result.payload.workspaces[0].rawName')
 fi
 
