@@ -559,7 +559,7 @@
                  ;; see OPSMODE-WM-APPS below for plain return quake term
                  [:!SSreturn_or_enter [:new-window "Ghostty" "new window"]]
                  [:delete_or_backspace [:new-window "Safari" "make new document"]]
-                 [:backslash [:new-window "Finder" "make new Finder window"]]
+                 [:backslash [:new-window "Finder" "make new Finder window to home"]]
 
                  ;; networking
                  [:e [:tailscale-exit-cycle]] ; cycle tailscale exit node
@@ -691,11 +691,11 @@
                  [:!SSquote [:omniwm-cli "balance-sizes"]]           ; 50/50
                  ;;[:!SSquote [:omniwm-cli "cycle-size backward"]]         ; shrink (loops)
                  ;;[:!SSg [:omniwm-split 66.667]]
-                 [:g [:omniwm-cli "toggle-focused-window-floating"]
+                 [:g [:omniwm-cli-multi "rescue-offscreen-windows"
+                         "raise-all-floating-windows"]]                   ; leeloo dallas multipass
+                 [:!SSg [:omniwm-cli "toggle-focused-window-floating"]
                   nil {:delayed {:invoked :!TFc :canceled :!TFc}
                        :params {:delay 150}}]                            ; toggle float
-                 [:!SSg [:omniwm-cli-multi "rescue-offscreen-windows"
-                         "raise-all-floating-windows"]]                   ; leeloo dallas multipass
                  [:!CCt [:omniwm-cli "toggle-column-tabbed"]]            ; toggle tabbed state of col
                  ;;
                  ]}
@@ -826,7 +826,7 @@
         ;; {:des "OPEN-MODE: caps lock + o, then (after letting go) one key = new window (or open app); any other key cancels"
         ;;  :rules [:open-mode   ; applies to every rule below
         ;;          [:s [[:new-window "Safari" "make new document"] ["open-mode" 0] [:noti :open]]]  ; safari
-        ;;          [:f [[:new-window "Finder" "make new Finder window"] ["open-mode" 0] [:noti :open]]]  ; finder
+        ;;          [:f [[:new-window "Finder" "make new Finder window to home"] ["open-mode" 0] [:noti :open]]]  ; finder
         ;;          [:r [{:softf {:open {:bundle_identifier "com.binarynights.ForkLift"}}} ["open-mode" 0] [:noti :open]]]  ; forklift
         ;;          [:g [[:new-window "Ghostty" "new window"] ["open-mode" 0] [:noti :open]]]  ; ghostty
         ;;          [:c [[:new-window "Google Chrome" "make new window"] ["open-mode" 0] [:noti :open]]]  ; chrome
