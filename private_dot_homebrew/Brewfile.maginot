@@ -147,6 +147,8 @@ cask "openin"
 cask "parallels"
 # Thumbnails, static previews, cover art and metadata for video files
 cask "quicklook-video"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # Instant messaging application focusing on security
 cask "signal"
 # Instant messaging application focusing on security
