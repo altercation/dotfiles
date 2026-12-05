@@ -93,7 +93,7 @@ local settings: OmniWMSettings = {
             id = "EA1A4645-E7F2-469F-8878-34BC71107032",
         },
         {
-            assignToWorkspace = "1",
+            assignToWorkspace = "2",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.mail",
@@ -108,21 +108,21 @@ local settings: OmniWMSettings = {
             scratchpad = 4,
         },
         {
-            assignToWorkspace = "1",
+            assignToWorkspace = "2",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "com.hnc.Discord",
             id = "84E77176-2378-44CB-86EB-8B85A1713B58",
         },
         {
-            assignToWorkspace = "1",
+            assignToWorkspace = "11",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "org.whispersystems.signal-desktop",
             id = "09789F0D-92D7-4589-92D2-D20D57A18644",
         },
         {
-            assignToWorkspace = "1",
+            assignToWorkspace = "11",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "org.whispersystems.signal-desktop-beta",
@@ -1545,26 +1545,26 @@ local settings: OmniWMSettings = {
     },
     workspaces = {
         {
-            displayName = "1-COM",
-            id = "3AB5D31A-E364-4073-8D21-1FBDABB7029A",
-            layoutType = "default",
+            displayName = "1-ALL",
+            id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0",
+            layoutType = "niri",
             monitorAssignment = {
                 type = "main",
             },
             name = "1",
         },
         {
-            displayName = "2-DEV",
-            id = "8B8C45D6-CE9E-41D9-BD50-BE4989D5E3DE",
-            layoutType = "niri",
+            displayName = "2-COM",
+            id = "3AB5D31A-E364-4073-8D21-1FBDABB7029A",
+            layoutType = "default",
             monitorAssignment = {
                 type = "main",
             },
             name = "2",
         },
         {
-            displayName = "3-GEN",
-            id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0",
+            displayName = "3-DEV",
+            id = "8B8C45D6-CE9E-41D9-BD50-BE4989D5E3DE",
             layoutType = "niri",
             monitorAssignment = {
                 type = "main",
