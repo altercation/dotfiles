@@ -74,13 +74,6 @@ local settings: OmniWMSettings = {
             minWidth = 930,
         },
         {
-            axRole = "AXWindow",
-            axSubrole = "AXStandardWindow",
-            bundleId = "com.apple.MobileSMS",
-            id = "03D361E0-EF21-4C6F-8528-31403C6ABC1C",
-            initialContainerPrimarySpan = 0.33333333000000004,
-        },
-        {
             bundleId = "com.binarynights.ForkLift",
             id = "D5085630-CCB0-4552-A0C8-286C015C5ACF",
             layout = "float",
@@ -107,11 +100,12 @@ local settings: OmniWMSettings = {
             id = "01C96BAB-FD43-4AD4-8D4C-73E95CBE3A26",
         },
         {
-            assignToWorkspace = "1",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.MobileSMS",
             id = "4963BAE7-980E-46DB-AA5E-6515361C4A9E",
+            initialContainerPrimarySpan = 0.33332999999999996,
+            scratchpad = 4,
         },
         {
             assignToWorkspace = "1",
