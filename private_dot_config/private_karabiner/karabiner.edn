@@ -347,6 +347,7 @@
              :omniwm-scratchpad "$HOME/bin/omniwm-scratchpad %1$s %2$s"   ; in :templates
              :omniwm-float-center "$HOME/bin/omniwm-float-center"
              :omniwm-swap-workspaces "$HOME/bin/omniwm-swap-workspaces"
+             :omniwm-move-workspace "$HOME/bin/omniwm-swap-workspaces --move"   ; current ws to the other display, no swap
              :omniwm-split "$HOME/bin/omniwm-split %1$s" 
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
@@ -742,6 +743,7 @@
                  [:!SSi          [:omniwm-cli "move-to-workspace up"]]            ; move left a workspace
                  [:!SSo          [:omniwm-cli "move-to-workspace down"]]          ; move right a workspace
                  [:u             [:omniwm-swap-workspaces]]                       ; custom swap up/down ws
+                 [:!CCu          [:omniwm-move-workspace]]                        ; move current ws to the other display (no swap)
                  ;;
                  ]}
         

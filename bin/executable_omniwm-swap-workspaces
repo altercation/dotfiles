@@ -1,9 +1,18 @@
 #!/bin/zsh
-# omniwm-swap-workspaces
+# omniwm-swap-workspaces [--move]
 #
 # Swap the visible workspaces of two stacked displays: the lower display's
 # workspace goes up, the upper one's comes down. Focus stays on the display
 # you were on (which now shows the other workspace).
+#
+# If one display has no workspace (all workspaces are homed on the other),
+# the other display's workspace just moves onto it, and OmniWM shows another
+# of its workspaces in the space left behind. Focus again stays on the
+# display you were on.
+#
+# --move: no swap. The workspace on the display you're on moves to the
+# other display, OmniWM shows another workspace in the space left behind,
+# and focus follows the moved workspace.
 #
 # Stand-in for `omniwmctl command swap-workspace-with-monitor`, which answers
 # "ignored" in 0.8.0. It uses `workspace move-to-monitor --force` twice; --force
@@ -15,6 +24,8 @@
 # fails, this unhides / un-fullscreens / tucks away those windows and retries
 # once; if it still fails, it undoes any half-done swap and posts a notification.
 PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
+move_only=0
+[[ $1 == --move ]] && move_only=1
 
 wm() { omniwmctl "$@" 2>/dev/null }
 
@@ -70,6 +81,37 @@ lines=("${(@f)$(wm query displays --fields frame,is-current,active-workspace --j
 (( ${#lines} == 2 )) || exit 1
 read -r lower lower_current <<<$lines[1]
 read -r upper upper_current <<<$lines[2]
+
+# --move: send the workspace on the display you're on to the other one.
+if (( move_only )); then
+  if [[ $lower_current == true ]]; then ws=$lower dir=up; else ws=$upper dir=down; fi
+  [[ $ws != null ]] || exit 0   # the display you're on shows no workspace
+  if ! move "$ws" "$dir"; then
+    notify "Unable to move: a window on workspace $ws is in a state OmniWM won't move."
+    exit 1
+  fi
+  wm workspace focus-name "$ws" >/dev/null
+  exit 0
+fi
+
+# One display empty ("null"): move the other display's workspace onto it.
+if [[ $lower == null || $upper == null ]]; then
+  [[ $lower == null && $upper == null ]] && exit 1
+  if [[ $upper == null ]]; then ws=$lower dir=up; else ws=$upper dir=down; fi
+  if ! move "$ws" "$dir"; then
+    notify "Unable to move: a window on workspace $ws is in a state OmniWM won't move."
+    exit 1
+  fi
+  # Stay on the display you were on: focus what it shows now (the moved
+  # workspace if you were on the empty one, else whatever OmniWM put there).
+  if [[ $lower_current == true ]]; then side=1; else side=2; fi
+  shown=$(wm query displays --fields frame,active-workspace --json |
+    jq -r --argjson i $side '.result.payload.displays | sort_by(.frame.y)[$i - 1].activeWorkspace.rawName')
+  [[ -n $shown && $shown != null ]] || shown=$ws
+  wm workspace focus-name "$shown" >/dev/null
+  exit 0
+fi
+
 # was = the focused workspace before; now = the one that lands on that display.
 if [[ $lower_current == true ]]; then was=$lower now=$upper; else was=$upper now=$lower; fi
 
