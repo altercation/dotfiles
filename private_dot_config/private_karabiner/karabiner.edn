@@ -802,15 +802,19 @@
                  [:right_shift :right_shift nil {:alone [:oid "chojubo.addReminder"]}]          ; otherwise: tap = open it
                  ;;[:right_shift :escape nil {:alone [:oid "chojubo.addReminder"]} :remind-me-faster]
 
+                 ;;
+                 ]}
+                 
+        {:des "OMNIWM-SCRATCHPADS: Scratchpad apps for quick access."
+         :rules [
                  ;; scratchpad function keys
                  [:f1 [:omniwm-cli "toggle-quake-terminal"]]
-                 ;;[:f2 [:omniwm-scratchpad 2 "com.binarynights.ForkLift"]]
                  [:f2 [:omniwm-scratchpad 2 "com.apple.Finder"]]
                  [:f3 [:omniwm-scratchpad 3 "com.iconfactory.Tot"]]
                  [:f4 [:omniwm-scratchpad 4 "com.apple.MobileSMS"]]
-
                  ;;
                  ]}
+
 
         {:des "2SHIFT=CAPSLOCK: both shifts together = caps lock toggle"
          :rules [;; top-level, no layer
