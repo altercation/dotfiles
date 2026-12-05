@@ -86,14 +86,14 @@ local settings: OmniWMSettings = {
             layout = "float",
         },
         {
-            assignToWorkspace = "5",
+            assignToWorkspace = "6",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "com.flexibits.fantastical2.mac",
             id = "63655343-0F74-44D4-880D-1160BA7CF1E8",
         },
         {
-            assignToWorkspace = "5",
+            assignToWorkspace = "6",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.reminders",
@@ -135,25 +135,25 @@ local settings: OmniWMSettings = {
             id = "FC7D553C-7F5A-4092-A0EB-6A494924DF63",
         },
         {
-            assignToWorkspace = "5",
+            assignToWorkspace = "6",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.Notes",
             id = "8BFC1C67-4462-42F3-BB69-0804F002D415",
         },
         {
-            assignToWorkspace = "4",
+            assignToWorkspace = "5",
             assignToWorkspaceForAllWindows = true,
             bundleId = "com.apple.music",
             id = "E73FE61B-C300-4268-82F7-1B038996AD6F",
         },
         {
-            assignToWorkspace = "4",
+            assignToWorkspace = "5",
             bundleId = "com.swinsian.swinsian",
             id = "5EBA8391-C10C-466E-B58F-23A39975B8FB",
         },
         {
-            assignToWorkspace = "11",
+            assignToWorkspace = "10",
             bundleId = "md.obsidian",
             id = "F3AD3827-DB41-4BAB-8073-F702ABDF39B8",
         },
@@ -1578,17 +1578,17 @@ local settings: OmniWMSettings = {
             name = "3",
         },
         {
-            displayName = "4-MDA",
-            id = "1ABA22EA-ABE4-4921-9688-50FC15CFD5A2",
-            layoutType = "default",
+            displayName = "4-HAM",
+            id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
+            layoutType = "niri",
             monitorAssignment = {
                 type = "main",
             },
             name = "4",
         },
         {
-            displayName = "5-ORG",
-            id = "4A3EFB32-53DF-4A7F-8FF5-CBEAA55B0842",
+            displayName = "5-MDA",
+            id = "1ABA22EA-ABE4-4921-9688-50FC15CFD5A2",
             layoutType = "default",
             monitorAssignment = {
                 type = "main",
@@ -1596,8 +1596,8 @@ local settings: OmniWMSettings = {
             name = "5",
         },
         {
-            displayName = "6-PRO",
-            id = "6EF3F411-1186-4E8E-A1B8-66A61A3E8988",
+            displayName = "6-ORG",
+            id = "4A3EFB32-53DF-4A7F-8FF5-CBEAA55B0842",
             layoutType = "default",
             monitorAssignment = {
                 type = "main",
@@ -1605,9 +1605,9 @@ local settings: OmniWMSettings = {
             name = "6",
         },
         {
-            displayName = "7-RAD",
-            id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
-            layoutType = "niri",
+            displayName = "7-PRO",
+            id = "6EF3F411-1186-4E8E-A1B8-66A61A3E8988",
+            layoutType = "default",
             monitorAssignment = {
                 type = "main",
             },
@@ -1623,8 +1623,8 @@ local settings: OmniWMSettings = {
             name = "8",
         },
         {
-            displayName = "9-SIG",
-            id = "FB74FA58-3572-477F-BC96-83AA75F6AD9E",
+            displayName = "9-SOC",
+            id = "85104A92-F2D1-4921-9C35-84BFE21DEE60",
             layoutType = "default",
             monitorAssignment = {
                 type = "main",
@@ -1632,18 +1632,18 @@ local settings: OmniWMSettings = {
             name = "9",
         },
         {
-            displayName = "10-SOC",
-            id = "85104A92-F2D1-4921-9C35-84BFE21DEE60",
-            layoutType = "default",
+            displayName = "10-TXT",
+            id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
+            layoutType = "niri",
             monitorAssignment = {
                 type = "main",
             },
             name = "10",
         },
         {
-            displayName = "11-TXT",
-            id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
-            layoutType = "niri",
+            displayName = "11-VOL",
+            id = "FB74FA58-3572-477F-BC96-83AA75F6AD9E",
+            layoutType = "default",
             monitorAssignment = {
                 type = "main",
             },
