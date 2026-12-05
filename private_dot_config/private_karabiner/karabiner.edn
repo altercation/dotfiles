@@ -207,6 +207,7 @@
   :adobe-creative-cloud-diagnostics ["^com\\.adobe\\.cc\\.Adobe-Creative-Cloud-Diagnostics$"]
   :adobe-illustrator ["^com\\.adobe\\.illustrator$"]
   :adobe-indesign-2027 ["^com\\.adobe\\.InDesign$"]
+  :adobe-lightroom ["^com\\.adobe\\.lightroomCC$"]
   :adobe-media-encoder-2027 ["^com\\.adobe\\.ame\\.application\\.27$"]
   :adobe-photoshop-2027 ["^com\\.adobe\\.Photoshop$"]
   :adobe-premiere-pro-2027 ["^com\\.adobe\\.PremierePro\\.27$"]
@@ -229,7 +230,9 @@
   :creative-cloud ["^com\\.adobe\\.acc\\.AdobeCreativeCloud$"]
   :creative-cloud-uninstaller ["^com\\.adobe\\.ACCC\\.Uninstaller$"]
   :cursor-pro ["^de\\.ixeau\\.CursorPro$"]
+  :dash ["^com\\.kapeli\\.dashdoc$"]
   :devonthink ["^com\\.devon-technologies\\.think$"]
+  :dfdu ["^app\\.dfdu$"]
   :discord ["^com\\.hnc\\.Discord$"]
   :fantastical ["^com\\.flexibits\\.fantastical2\\.mac$"]
   :flighty ["^com\\.flightyapp\\.flighty$"]
@@ -291,6 +294,7 @@
   :transmission ["^org\\.m0k\\.transmission$"]
   :tuna ["^com\\.brnbw\\.Tuna$"]
   :utc-time ["^com\\.sindresorhus\\.UTC-Time$"]
+  :vimari ["^net\\.televator\\.Vimari$"]
   :visual-studio-code ["^com\\.microsoft\\.VSCode$"]
   :vlc ["^org\\.videolan\\.vlc$"]
   :web-archives-for-safari ["^dev\\.armin\\.webarchives$"]
@@ -298,7 +302,7 @@
   :whatcable ["^uk\\.whatcable\\.whatcable$"]
   :whatsapp ["^net\\.whatsapp\\.WhatsApp$"]
   :wifi-explorer ["^wifiexplorer$"]
-  :wireshark ["^org\\.wireshark\\.Wireshark$"]
+  :wireshark ["^$"]
   :yubico-authenticator ["^com\\.yubico\\.yubioath$"]
   :zoom.us ["^us\\.zoom\\.xos$"]
   ;; END AUTOUPDATED APPS
@@ -308,6 +312,7 @@
   :messages ["^com\\.apple\\.MobileSMS$"]
   :reminders ["^com\\.apple\\.reminders$"]
   :notes ["^com\\.apple\\.Notes$"]
+  :music ["^com\\.apple\\.Music$"]
   ;;
 };applications
 
@@ -347,9 +352,9 @@
              :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
              ;; workspace presets: %1$s = "--if-empty" (fill only if empty) or "" (always re-apply)
              ;; --include-assigned adds the apps OmniWM rules assign to the workspace, and rule widths
-             :ws-dev "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
-             :ws-org "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333 com.apple.Notes:50"
-             :ws-com "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 8 com.apple.Mail com.apple.MobileSMS org.whispersystems.signal-desktop:33.333 org.whispersystems.signal-desktop-beta:33.333 com.hnc.Discord"
+             ;;:ws-dev "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
+             ;;:ws-org "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333 com.apple.Notes:50"
+             ;;:ws-com "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 8 com.apple.Mail com.apple.MobileSMS org.whispersystems.signal-desktop:33.333 org.whispersystems.signal-desktop-beta:33.333 com.hnc.Discord"
              ;; keymap help overlay (see HELP-MODE); the [p] keeps pkill from matching its own shell
              :keymap-help "$HOME/bin/keymap-help"
              :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"
@@ -424,6 +429,10 @@
                  ;; (shift held with it passes through, via ##).
                  ;; Otherwise normal opsmode
                  [:##caps_lock :!CTleft_option :screens-5 {:alone :escape}]
+                 ;; Workspace picker open (PICK-MODE)? caps closes it: a tap only closes it
+                 ;; (no esc reaches the app), a hold also enters opsmode as usual.
+                 [:##caps_lock [[:ws-pick "--hide"] ["pick-mode" 0] ["opsmode" 1] ["wmmode" 1]] :pick-mode {:afterup [["opsmode" 0] ["wmmode" 0]]}]
+                 [:##caps_lock [[:ws-pick "--hide"] ["pick-mode" 0] ["opsmode" 1] ["wmmode" 1]] ["pick-mode" 2] {:afterup [["opsmode" 0] ["wmmode" 0]]}]
                  [:##caps_lock [["opsmode" 1] ["wmmode" 1]] nil {:alone :escape :afterup [["opsmode" 0] ["wmmode" 0]]}]]}
 
         ;; WN-MODE <- TAB
@@ -513,7 +522,8 @@
         ;;   0, digit = 10-19 (0 0 = 10, 0 2 = 12)
         ;;   space    = previous workspace (what caps+p used to do; nothing when moving)
         ;;   pick keys work with modifiers still held (e.g. cmd from caps+cmd+p)
-        ;;   anything else cancels; the key is ingested and discarded.
+        ;;   anything else cancels (esc too); the key is ingested and discarded.
+        ;;   caps lock also cancels (see OPSMODE-KEY): tap = just close, hold = opsmode.
         ;; pick-mode = 1 waiting for a pick, 2 = waiting for the digit after 0.
         ;;
         ;; IMPORTANT POSITION NOTE
@@ -700,9 +710,9 @@
                  [:8 [:omniwm-workspace-launch-assigned "8"]]
                  [:9 [:omniwm-cli "switch-workspace 9"]]
 
-                 [:!SSCC5 [:ws-dev ""]]
-                 [:!SSCC7 [:ws-org ""]]
-                 [:!SSCC8 [:ws-com ""]]
+                 ;;[:!SSCC5 [:ws-dev ""]]
+                 ;;[:!SSCC7 [:ws-org ""]]
+                 ;;[:!SSCC8 [:ws-com ""]]
                  ;; 0-9+Shift = MOVE window to workspace
                  [:!CC1 [:omniwm-cli "move-to-workspace 1"]]
                  [:!CC2 [:omniwm-cli "move-to-workspace 2"]]

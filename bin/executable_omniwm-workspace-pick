@@ -7,7 +7,8 @@
 # no other change.
 #
 #   --show       show the workspace list overlay (until --hide or a pick);
-#                the picks that follow go to the workspace
+#                the picks that follow go to the workspace, and fill it with
+#                its assigned apps if it's empty (omniwm-workspace-launch-assigned)
 #   --show move  the same, but the picks that follow move the focused window
 #                there (like opsmode cmd+1..9)
 #   --hide       hide it (pick mode was cancelled)
@@ -60,6 +61,11 @@ esac
 if [[ $1 != --show ]]; then
   hide
   { sleep 0.5; hide } &!     # in case the overlay was still starting up
+  # Going to a workspace number: let omniwm-workspace-launch-assigned (next to
+  # this script) switch, then fill the workspace if it's empty.
+  if [[ $cmd[1] == switch-workspace && $cmd[2] == <-> ]]; then
+    exec ${0:A:h}/omniwm-workspace-launch-assigned $cmd[2]
+  fi
   (( $#cmd )) && omniwmctl command $cmd >/dev/null
   exit 0
 fi
