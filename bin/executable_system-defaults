@@ -854,7 +854,9 @@ defaults write com.apple.finder ShowMountedServersOnDesktop -bool false
 # ??? been using tmp a long time maybe reconsider
 # Save location. Default: ~/Desktop.
 mkdir -p "${HOME}/tmp"
-defaults write com.apple.screencapture location -string "${HOME}/tmp"
+defaults write com.apple.screencapture location -string "~/tmp"
+defaults write com.apple.screencapture location-screenrecording -string "~/tmp"
+defaults write com.apple.screencapture location-screenshot -string "~/tmp"
 
 # Format: png | jpg | pdf | tiff | gif | bmp. Default: png.
 defaults write com.apple.screencapture type -string "png"
