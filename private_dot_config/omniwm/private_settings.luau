@@ -1617,11 +1617,11 @@ local settings: OmniWMSettings = {
             name = "8",
         },
         {
-            displayName = "9-SOC",
+            displayName = "9-SYS",
             id = "85104A92-F2D1-4921-9C35-84BFE21DEE60",
             layoutType = "default",
             monitorAssignment = {
-                type = "main",
+                type = "secondary",
             },
             name = "9",
         },
