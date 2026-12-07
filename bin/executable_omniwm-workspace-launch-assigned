@@ -1,0 +1,122 @@
+#!/bin/zsh
+# omniwm-workspace-launch-assigned [--force] [workspace]
+#
+# Fill an OmniWM workspace with the apps that OmniWM's app rules assign to
+# it ("Assign to workspace" in Settings > App Rules), if it's empty.
+#
+#   omniwm-workspace-launch-assigned           fill the current workspace
+#   omniwm-workspace-launch-assigned 7         switch to workspace 7, then fill it
+#                                              (a number or a workspace name)
+#   omniwm-workspace-launch-assigned --force 7 fill it even if it isn't empty
+#
+# Without --force, a workspace that already has tiled or floating windows
+# is left as it is (scratchpad windows don't count); with a workspace
+# given, you still switch to it. With --force, the steps below run anyway:
+# missing apps are brought in and the columns are put back in rule order.
+#
+# For each assigned app, in the order the rules are listed:
+#   - a window already on the workspace is left alone;
+#   - a window on another workspace is moved here;
+#   - otherwise the app is opened (launched, given a new window, or
+#     unhidden), and its assign rule puts the new window here.
+# Then the apps' columns are put in rule order from the left, and an app
+# whose rule has an initial width ("initialContainerPrimarySpan") gets
+# that width.
+#
+# Only rules that match on the bundle ID alone count (AX role/subrole are
+# fine). A rule that also matches a window title or app name is skipped,
+# since opening the app wouldn't satisfy it.
+#
+# Needs: OmniWM (omniwmctl) and jq. Tested with OmniWM 0.8.0 and 0.9.0;
+# the rule JSON field names may change in later releases.
+#
+# Example Karabiner (goku) binding:
+#   [:!CTO7 "$HOME/bin/omniwm-workspace-launch-assigned 7"]
+#
+# Karabiner and other launchers run commands with a minimal PATH.
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+WAIT=10   # seconds to wait for opened apps' windows to arrive
+
+force=0
+[[ $1 == --force ]] && { force=1; shift }
+
+# 1. Find the workspace (switching to it if one was given).
+if [[ $1 == <-> ]]; then
+  # A number is also the workspace's raw name, so switch at once with no
+  # lookup first (the workspace picker relies on this to stay quick). A
+  # number with no workspace finds nothing to fill below.
+  ws=$1
+  omniwmctl command switch-workspace "$ws" >/dev/null
+elif [[ -n $1 ]]; then
+  read -r num ws < <(omniwmctl query workspaces --workspace "$1" --fields number,raw-name --json |
+    jq -r '.result.payload.workspaces[0] | "\(.number) \(.rawName)"')
+  [[ -n $ws && $ws != null ]] || { print -u2 "${0:t}: no workspace '$1'"; exit 1 }
+  omniwmctl command switch-workspace "$num" >/dev/null
+else
+  # --current, not --focused: --focused matches nothing on an empty workspace
+  ws=$(omniwmctl query workspaces --current --fields raw-name --json |
+    jq -r '.result.payload.workspaces[0].rawName')
+fi
+
+# Without --force, stop unless the workspace is empty (a failed query stops too).
+if (( ! force )); then
+  n=$(omniwmctl query workspaces --workspace "$ws" --fields window-counts --json |
+      jq '.result.payload.workspaces[0].counts | .tiled + .floating')
+  [[ $n == 0 ]] || exit 0
+fi
+
+# 2. The workspace's assigned apps, one "<bundle-id> <width % or ->" per
+#    line. OmniWM picks the width rule by most specific, then first listed.
+apps=() widths=()
+omniwmctl query rules --json | jq -r --arg ws "$ws" '
+  [.result.payload.rules[] | select(.isValid and .appNameSubstring == null
+      and .titleSubstring == null and .titleRegex == null)] as $rules
+  | [$rules | sort_by(.position)[] | select(.assignToWorkspace == $ws) | .bundleId]
+  | reduce .[] as $b ([]; if any(.[]; ascii_downcase == ($b | ascii_downcase)) then . else . + [$b] end)
+  | .[] as $b
+  | ([$rules[] | select((.bundleId | ascii_downcase) == ($b | ascii_downcase)
+        and (.initialContainerPrimarySpan // 0) >= 0.05 and .initialContainerPrimarySpan <= 1)]
+     | sort_by(-.specificity, .position) | first | .initialContainerPrimarySpan) as $span
+  | "\($b) \(if $span then $span * 100 else "-" end)"' |
+while read -r bid width; do apps+=($bid); widths+=($width); done
+(( $#apps )) || exit 0   # nothing assigned here
+
+# "<workspace> <window id> <app hidden>" for each window of an app
+wins_of() {
+  omniwmctl query windows --bundle-id "$1" --fields id,workspace,is-app-hidden --json |
+    jq -r '.result.payload.windows[] | "\(.workspace.rawName) \(.id) \(.isAppHidden)"'
+}
+
+# 3. Bring each app here.
+failed=()
+for bid in $apps; do
+  wins=$(wins_of "$bid")
+  print -r -- "$wins" | grep -q "^$ws .* false$" && continue       # already here
+  read -r elsewhere hidden < <(print -r -- "$wins" | awk -v ws="$ws" '$1 != ws && $1 != "null" {print $2, $3; exit}')
+  if [[ -n $elsewhere ]]; then
+    omniwmctl window move-to-workspace "$elsewhere" "$ws" >/dev/null
+    [[ $hidden == true ]] && open -b "$bid"                           # unhide it
+  else
+    open -b "$bid" 2>/dev/null || failed+=($bid)                      # not installed?
+  fi
+done
+
+# 4. Order the columns and set widths, waiting (up to WAIT s in all) for
+#    windows that are still opening.
+(( deadline = SECONDS + WAIT ))
+col=1
+for i in {1..$#apps}; do
+  bid=$apps[i]
+  (( ${failed[(Ie)$bid]} )) && continue
+  id=""
+  while true; do
+    id=$(wins_of "$bid" | awk -v ws="$ws" '$1 == ws {print $2; exit}')
+    [[ -n $id ]] || (( SECONDS >= deadline )) && break
+    sleep 0.2
+  done
+  [[ -n $id ]] || continue
+  omniwmctl window move-column-to-index "$id" $col >/dev/null
+  [[ $widths[i] != - ]] && omniwmctl window set-container-primary-span "$id" "$widths[i]%" >/dev/null
+  (( col++ ))
+done
+exit 0

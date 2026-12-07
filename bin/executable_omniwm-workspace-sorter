@@ -1,0 +1,191 @@
+#!/usr/bin/python3
+"""omniwm-workspace-sorter [--print | --apply]
+
+Sort OmniWM's workspaces alphabetically by name and renumber them to match:
+"8-COM" becomes "3-COM" if COM is third alphabetically. The old number (and
+whatever separator followed it) is ignored when sorting, so names with or
+without a number sort the same way.
+
+  (no option)  show the plan: old -> new for each workspace, the app rules
+               that change, and how many windows would move. Changes nothing.
+  --print      print the new settings.luau to stdout. Changes nothing.
+  --apply      do it (see below).
+
+What --apply does:
+  1. Copies settings.luau to settings.luau.before-sort (same folder).
+  2. Rewrites settings.luau: each workspace keeps its settings (monitor,
+     layout, id) but gets its new number ("name") and display name, and app
+     rules that assign apps to a workspace ("assignToWorkspace") follow it.
+     OmniWM notices the change and reloads the file by itself.
+  3. Moves the windows. OmniWM keeps windows by workspace number, so without
+     this COM's windows would stay on 8 under whichever name now has 8.
+     Each window goes to its workspace's new number, in column order.
+  4. Switches to the new number of the workspace you were on.
+
+Not covered: anything outside OmniWM that refers to a workspace by number,
+such as Karabiner bindings or scripts given a workspace number. Check those
+after a sort. Workspaces with no display name sort last and keep no name.
+
+Settings: SEP below. Tested with OmniWM 0.9.0; the settings.luau layout and
+omniwmctl's JSON may change in later releases.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+SEP = "-"   # goes between the number and the name: "3-COM"
+CONFIG = os.environ.get("OMNIWM_SETTINGS", os.path.expanduser("~/.config/omniwm/settings.luau"))
+CTL = os.environ.get("OMNIWM_CTL", "/opt/homebrew/bin/omniwmctl")   # env overrides are for testing
+RELOAD_WAIT = 5   # seconds to wait for OmniWM to reload the file
+
+
+def die(msg):
+    sys.exit(f"omniwm-workspace-sorter: {msg}")
+
+
+def ctl(*args):
+    """Run omniwmctl; return its parsed JSON for --json queries, else None."""
+    out = subprocess.run([CTL, *args], capture_output=True, text=True)
+    if out.returncode != 0:
+        raise RuntimeError(f"omniwmctl {' '.join(args)}: {out.stdout.strip() or out.stderr.strip()}")
+    return json.loads(out.stdout) if "--json" in args else None
+
+
+def base_name(display):
+    """The name without a leading number and separator: "8-COM" -> "COM"."""
+    return re.sub(r"^\d+[^0-9A-Za-z]+", "", display)
+
+
+# --- read the workspaces block of settings.luau -----------------------------
+# OmniWM writes this file itself, in a fixed layout: the block starts with
+# "    workspaces = {" and each workspace is a "        {" ... "        }," entry.
+text = open(CONFIG).read()
+block = re.search(r"^    workspaces = \{\n(.*?)^    \},\n", text, re.M | re.S)
+if not block:
+    die(f"no workspaces block found in {CONFIG}")
+entries = re.findall(r"^        \{\n.*?^        \},\n", block.group(1), re.M | re.S)
+if "".join(entries) != block.group(1):
+    die("the workspaces block has a layout this script doesn't know; nothing changed")
+
+workspaces = []
+for entry in entries:
+    name = re.search(r'^            name = "([^"\\]*)",$', entry, re.M)
+    display = re.search(r'^            displayName = "([^"\\]*)",$', entry, re.M)
+    if not name or not re.fullmatch(r"[1-9]\d*", name.group(1)):
+        die("found a workspace without a plain number as its name; nothing changed")
+    workspaces.append({
+        "entry": entry,
+        "old": name.group(1),
+        "old_display": display.group(1) if display else None,
+        "base": base_name(display.group(1)) if display else "",
+    })
+
+# --- the new order ------------------------------------------------------------
+# Alphabetical, ignoring case; unnamed last; ties keep their current order.
+workspaces.sort(key=lambda w: (w["base"] == "", w["base"].casefold(), int(w["old"])))
+for number, w in enumerate(workspaces, start=1):
+    w["new"] = str(number)
+    w["new_display"] = f"{number}{SEP}{w['base']}" if w["base"] else None
+    entry = re.sub(r'^(            name = ")[^"]*(",)$', rf'\g<1>{w["new"]}\2', w["entry"], flags=re.M)
+    if w["new_display"]:
+        entry = re.sub(r'^(            displayName = ")[^"]*(",)$',
+                       lambda m: m.group(1) + w["new_display"] + m.group(2), entry, flags=re.M)
+    w["new_entry"] = entry
+
+renumber = {w["old"]: w["new"] for w in workspaces}
+rename = {w["old_display"]: w["new_display"] for w in workspaces if w["old_display"]}
+
+# App rules may name a workspace by number or by display name.
+rule_changes = []
+def remap_rule(m):
+    old = m.group(2)
+    new = renumber.get(old) or rename.get(old) or old
+    if new != old:
+        rule_changes.append((old, new))
+    return m.group(1) + new + m.group(3)
+
+before, after = text[:block.start()], text[block.end():]
+before = re.sub(r'^(\s*assignToWorkspace = ")([^"]*)(",)$', remap_rule, before, flags=re.M)
+after = re.sub(r'^(\s*assignToWorkspace = ")([^"]*)(",)$', remap_rule, after, flags=re.M)
+new_text = before + "    workspaces = {\n" + "".join(w["new_entry"] for w in workspaces) + "    },\n" + after
+
+if "--print" in sys.argv:
+    sys.stdout.write(new_text)
+    sys.exit(0)
+
+# --- the plan -------------------------------------------------------------------
+running = subprocess.run([CTL, "ping"], capture_output=True).returncode == 0
+windows = []
+if running:
+    windows = [
+        w for w in ctl("query", "windows", "--fields", "id,workspace,column-index,is-scratchpad", "--json")
+        ["result"]["payload"]["windows"]
+        if w.get("workspace") and not w.get("isScratchpad")
+    ]
+moves = [w for w in windows if renumber.get(w["workspace"]["rawName"], w["workspace"]["rawName"])
+         != w["workspace"]["rawName"]]
+
+print("workspace                  new")
+for w in sorted(workspaces, key=lambda w: int(w["old"])):
+    mark = "" if (w["old"], w["old_display"]) != (w["new"], w["new_display"]) else "   (unchanged)"
+    print(f"  {w['old']:>2}  {w['old_display'] or '(no name)':<18} -> {w['new']:>2}  {w['new_display'] or '(no name)'}{mark}")
+print(f"app rules re-pointed: {len(rule_changes)}"
+      + (" (" + ", ".join(f"{o}->{n}" for o, n in rule_changes) + ")" if rule_changes else ""))
+print(f"windows to move: {len(moves)}" if running else "OmniWM isn't running: no windows to move")
+
+if new_text == text:
+    print("Already sorted; nothing to do.")
+    sys.exit(0)
+if "--apply" not in sys.argv:
+    print("Dry run; nothing changed. Run with --apply to do it.")
+    sys.exit(0)
+
+# --- apply ----------------------------------------------------------------------
+current = None
+if running:
+    cur = ctl("query", "workspaces", "--current", "--fields", "raw-name", "--json")["result"]["payload"]["workspaces"]
+    current = cur[0]["rawName"] if cur else None
+
+backup = CONFIG + ".before-sort"
+shutil.copy2(CONFIG, backup)
+# Write the way OmniWM does: a temporary file in the same folder, renamed over.
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(CONFIG), prefix=".settings.sort.")
+with os.fdopen(fd, "w") as f:
+    f.write(new_text)
+os.chmod(tmp, os.stat(CONFIG).st_mode & 0o777)
+os.replace(tmp, CONFIG)
+print(f"settings.luau rewritten (previous copy: {backup})")
+
+if not running:
+    sys.exit(0)
+
+# Wait for OmniWM to load the new names before moving anything.
+want = {w["new"]: w["new_display"] for w in workspaces if w["new_display"]}
+deadline = time.time() + RELOAD_WAIT
+while True:
+    live = ctl("query", "workspaces", "--fields", "raw-name,display-name", "--json")["result"]["payload"]["workspaces"]
+    if all(want.get(ws["rawName"], ws.get("displayName")) == ws.get("displayName") for ws in live):
+        break
+    if time.time() > deadline:
+        die("OmniWM didn't pick up the new settings (see its diagnostics); no windows moved. "
+            f"To undo, copy {backup} back over settings.luau.")
+    time.sleep(0.2)
+
+# Move each window to its workspace's new number, in column order.
+moves.sort(key=lambda w: (int(w["workspace"]["rawName"]), w.get("columnIndex") or 999))
+failed = 0
+for w in moves:
+    try:
+        ctl("window", "move-to-workspace", w["id"], renumber[w["workspace"]["rawName"]])
+    except RuntimeError as e:
+        failed += 1
+        print(e, file=sys.stderr)
+print(f"windows moved: {len(moves) - failed}" + (f" ({failed} failed)" if failed else ""))
+
+if current in renumber:
+    ctl("command", "switch-workspace", renumber[current])

@@ -1,0 +1,2 @@
+-- Rex configuration, migrated from ~/.config/ghostty/config.
+-- The Ghostty config had no key bindings with a Rex counterpart, so nothing is bound here yet.

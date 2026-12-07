@@ -1,0 +1,13 @@
+**/.DS_Store
+
+# zsh state files in ZDOTDIR (~/.config/zsh); never add these
+.config/shell/.zsh_history
+.config/shell/.zcompdump*
+.config/shell/.zsh_sessions
+.config/shell/.zcompcache
+
+# Repo docs, not a home-folder file
+README.md
+
+# Local-only ssh hosts (never managed or committed)
+.ssh/config.d/local.private

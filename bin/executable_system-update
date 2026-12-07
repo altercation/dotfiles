@@ -1,0 +1,248 @@
+#!/usr/bin/env zsh
+###############################################################################
+# system-update
+#
+# all in one system update & maintain on a regular schedule (manually run)
+#
+# pull dotfiles, sync installed apps with the global Brewfile, upgrade
+# everything (Homebrew, uv tools, App Store), clean up, push to the dotfiles
+# repo, then offer macOS updates (last due to poss. restart)
+#
+# my other systems push to the same dotfiles repo, so order of operations is
+# important:
+# 1. PULL and apply remote changes first (chezmoi update)
+# 3. SYNC apps with the Brewfile one entry at a time: whatever changed on any
+#    Mac (installed or removed) is suggested for every Mac. Before upgrading,
+#    so nothing gets upgraded just to be removed
+# 6. COMMIT the Brewfile and this Mac's Brewfile.<hostname>, pull --rebase,
+#    then push
+#
+# script stops at the first command that fails (ERR_EXIT).
+###############################################################################
+
+setopt ERR_EXIT PIPE_FAIL
+
+BREWFILE="$HOME/.homebrew/Brewfile"
+# Keeps the Brewfile-changed notice (.chezmoiscripts/run_onchange_after_brewfile-changed) quiet during this run.
+export SYSTEM_UPDATE_RUNNING=1
+
+# figlet fun
+header-print() {
+  (( $+commands[figlet] )) && figlet -f cybermedium -- "$*" || print -r -- "==> $*"
+}
+
+# admin password once, then keep sudo alive until done
+sudo -v
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+
+
+# =============================================================================
+# 1. Dotfiles: pull and apply changes from other Macs
+# =============================================================================
+# re-add first: it copies local edits into the chezmoi source, so update can't
+# overwrite them. update pulls with git pull --autostash --rebase, so those
+# edits survive the pull uncommitted; step 6 commits and pushes them. (No push
+# here: it would be rejected whenever another Mac has pushed since, stopping
+# the script.) A rebase conflict stops the script: fix it with `chezmoi cd`.
+header-print "chezmoi update"
+print "Re-add local edits, then pull and apply. Pay attention to issues and bail out to fix!"
+print
+chezmoi re-add
+chezmoi update
+
+
+# =============================================================================
+# 2. Homebrew update
+# =============================================================================
+# refresh Homebrew's package lists only, so step 3's installs get current
+# versions. Upgrades wait for step 4.
+header-print "Homebrew update"
+brew update
+
+
+# =============================================================================
+# 3. Brewfile sync: every Mac gets the same apps
+# =============================================================================
+# Three lists, compared package by package (type and name, e.g. cask "ghostty"):
+#   here    what's installed on this Mac now (brew bundle dump)
+#   global  ~/.homebrew/Brewfile, the list every Mac syncs to
+#   base    ~/.homebrew/Brewfile.<this Mac>: the global Brewfile as of this
+#           Mac's last sync. Only this Mac writes it.
+# Where here and global agree there's nothing to do. Otherwise each package
+# gets one question: Install (i: it belongs on every Mac) or Remove (r: on
+# none). Base shows which side changed since this Mac's last sync, and that
+# change is the default:
+#   in global, not here, not in base   added on another Mac     default i
+#   in global, not here, in base       removed on this Mac      default r
+#   here, not in global, in base       removed on another Mac   default r
+#   here, not in global, not in base   installed on this Mac    default i
+# No base file (this Mac's first sync) means no default: choose each one.
+# Once every package is settled this Mac matches the global Brewfile, so a
+# fresh dump becomes the new global Brewfile, and a copy of it becomes this
+# Mac's new base. Ctrl-C, or a failed install or uninstall, stops the script
+# before either file is written; whatever was already done won't come up again.
+header-print "Brewfile sync"
+HOST_BREWFILE="$BREWFILE.$(scutil --get LocalHostName)"
+typeset -A HERE GLOBAL BASE
+for LINE in ${(f)"$(brew bundle dump --file=-)"}; do
+  if [[ $LINE =~ '^[a-z]+ "[^"]*"' ]]; then HERE[$MATCH]=$LINE; fi
+done
+for LINE in ${(f)"$(<$BREWFILE)"}; do
+  if [[ $LINE =~ '^[a-z]+ "[^"]*"' ]]; then GLOBAL[$MATCH]=$LINE; fi
+done
+if [[ -r $HOST_BREWFILE ]]; then
+  for LINE in ${(f)"$(<$HOST_BREWFILE)"}; do
+    if [[ $LINE =~ '^[a-z]+ "[^"]*"' ]]; then BASE[$MATCH]=$LINE; fi
+  done
+fi
+
+KEYS=( ${(k)HERE} ${(k)GLOBAL} )
+DIFFS=()
+for KEY in ${(ou)KEYS}; do
+  if (( ${+HERE[$KEY]} != ${+GLOBAL[$KEY]} )); then DIFFS+=( $KEY ); fi
+done
+
+if (( $#DIFFS )); then
+  print "$#DIFFS packages differ from the global Brewfile. Choose Install or Remove for each;"
+  print "Enter takes the default in [brackets]. Ctrl-C stops: anything already"
+  print "installed or removed stays that way, the global Brewfile isn't changed, and"
+  print "the next ${0:t} asks about the rest."
+  N=0
+  for KEY in $DIFFS; do
+    (( ++N ))
+    TYPE=${KEY%% *} NAME=${${KEY#* \"}%\"}
+    # the latest commit that added or removed this package: its date, and the
+    # Mac named in its subject ("system-update on <Mac>, <date>")
+    LOG=$(chezmoi git -- log -1 --format='%as %s' -S"$KEY" -- private_dot_homebrew/Brewfile || true)
+    WHEN=${LOG%% *} WHERE="another Mac"
+    if [[ $LOG =~ ' system-update on ([^,]+),' ]]; then WHERE=$match[1]; fi
+    if [[ ! -r $HOST_BREWFILE ]]; then
+      if (( ${+GLOBAL[$KEY]} )); then WHY="Missing on this Mac"
+      else WHY="On this Mac but not in the global Brewfile"; fi
+      WHY+="; no record of its last sync, so no default" DEFAULT=
+    elif (( ${+GLOBAL[$KEY]} )); then   # in the global Brewfile, not here
+      if (( ${+BASE[$KEY]} )); then WHY="Removed on this Mac since its last sync" DEFAULT=r
+      else WHY="Added on $WHERE${WHEN:+ on $WHEN}" DEFAULT=i; fi
+    else                                # here, not in the global Brewfile
+      if (( ${+BASE[$KEY]} )); then WHY="Removed on $WHERE${WHEN:+ on $WHEN}" DEFAULT=r
+      else WHY="Installed on this Mac since its last sync" DEFAULT=i; fi
+    fi
+
+    TITLE="[$N/$#DIFFS] $KEY"
+    I=" i " R=" r "
+    if [[ $DEFAULT == i ]]; then I="[i]"; elif [[ $DEFAULT == r ]]; then R="[r]"; fi
+    print -rl -- "" "$TITLE" "${(l:$#TITLE::-:)}" "$WHY" \
+      "$I Install (for all systems)" "$R Remove (from all systems)"
+    ANSWER=
+    until [[ $ANSWER == [ir] ]]; do
+      read -k1 "ANSWER?> "
+      print
+      if [[ $ANSWER == $'\n' ]]; then ANSWER=$DEFAULT; fi
+    done
+
+    # i: install it here if it's only in the global Brewfile (the dump below
+    #    adds it to the global Brewfile if it's only here)
+    # r: uninstall it here if it's installed (the dump below drops it from the
+    #    global Brewfile if it's only there)
+    if [[ $ANSWER == i ]] && (( ${+GLOBAL[$KEY]} )); then
+      print -r -- $GLOBAL[$KEY] | brew bundle install --file=-
+    elif [[ $ANSWER == r ]] && (( ${+HERE[$KEY]} )); then
+      case $TYPE in
+        brew)   brew uninstall --formula "$NAME" ;;
+        cask)   brew uninstall --cask "$NAME" ;;
+        tap)    brew untap "$NAME" ;;
+        mas)    sudo mas uninstall "${HERE[$KEY]##*id: }" ;;   # mas needs root to uninstall
+        uv)     uv tool uninstall "${NAME%%\[*}" ;;
+        vscode) code --uninstall-extension "$NAME" ;;
+        *)      print "No uninstall command for $TYPE packages: remove it by hand."; exit 1 ;;
+      esac
+    fi
+  done
+
+  brew bundle dump --force --file "$BREWFILE"
+  NEW=( ${(f)"$(grep -oE '^[a-z]+ "[^"]*"' "$BREWFILE")"} )
+  OLD=( ${(k)GLOBAL} )
+  print "\nGlobal Brewfile changes (+ added, - removed):"
+  print -rl -- ${${(o)NEW:|OLD}/#/+ } ${${(o)OLD:|NEW}/#/- }
+fi
+cp "$BREWFILE" "$HOST_BREWFILE"
+
+
+# =============================================================================
+# 4. Upgrade: Homebrew, uv tools, App Store
+# =============================================================================
+header-print "Upgrade"
+brew upgrade
+# brew upgrade skips uv tools (the Brewfile's `uv "..."` lines)
+if (( $+commands[uv] )); then uv tool upgrade --all; fi
+mas outdated
+mas upgrade
+
+
+# =============================================================================
+# 5. Clean up
+# =============================================================================
+header-print "Clean up"
+print '`brew autoremove` and `brew cleanup`, followed by `brew doctor`'
+print 'Again, read carefully!'
+print
+# autoremove: formulae installed only as dependencies that nothing needs now
+# (e.g. after step 3 removed what needed them). Brewfile formulae count as
+# installed on request, so it never removes those.
+brew autoremove
+brew cleanup
+brew doctor || true   # exits 1 for warnings, usually harmless
+
+
+# =============================================================================
+# 6. Dotfiles: save local changes and push
+# =============================================================================
+# re-add copies every managed file that changed here (the Brewfile, plus any
+# other edits) back into the chezmoi source. templates are skipped.
+# add (not re-add) for this Mac's Brewfile.<hostname> (step 3): re-add skips
+# files chezmoi doesn't manage yet, as on a Mac's first run
+header-print "chezmoi re-add and push"
+chezmoi add "$HOST_BREWFILE"
+chezmoi re-add
+
+if [[ -n "$(chezmoi git -- status --porcelain)" ]]; then
+  chezmoi git -- status --short
+  chezmoi git -- diff --stat
+  if read -q "?Commit and push these changes to the dotfiles repo? [y/n] "; then
+    print
+    chezmoi git -- add -A
+    chezmoi git -- commit -m "system-update on $(scutil --get LocalHostName), $(date +%F)"
+    # Another Mac may have pushed since step 1. If the rebase hits a conflict,
+    # the script stops: fix it with `chezmoi cd`, then `git rebase --continue`
+    # and `git push`.
+    chezmoi git -- pull --rebase
+    chezmoi git -- push
+  else
+    print "\nNot pushed. The changes stay in the chezmoi source (chezmoi cd to see them)."
+  fi
+else
+  print "No dotfile changes to push."
+fi
+
+# Record the (possibly re-saved) Brewfile with chezmoi's scripts, so the
+# Brewfile-changed notice doesn't fire on this Mac's next chezmoi apply.
+chezmoi apply --include=scripts
+
+
+# =============================================================================
+# 7. macOS updates (last: installing restarts the Mac)
+# =============================================================================
+header-print "macOS updates"
+print "Checking for updates..."
+UPDATES=$(softwareupdate --list 2>&1 || true)
+print -r -- "$UPDATES"
+if [[ $UPDATES == *"No new software available"* ]]; then
+  print "macOS is up to date."
+elif read -q "?Install these now? The Mac will restart and unsaved work in open apps may be lost. [y/n] "; then
+  print
+  sudo softwareupdate --install --all --restart --force
+else
+  print "\nSkipping macOS updates for now."
+fi
+
+print "Maintenance finished."

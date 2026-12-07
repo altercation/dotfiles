@@ -1,0 +1,53 @@
+
+# .zshenv es@ethanschoonover.com
+
+# https://zsh.sourceforge.io/Intro/intro_3.html
+
+# ZDOTDIR -------------------------------------------------------------
+# a consolidated shell files directory under XDG_CONFIG_HOME
+export ZDOTDIR="$HOME/.config/shell"
+
+# SHARED SHELL STARTUP ------------------------------------------------
+# ~/.config/shell/init.sh: shared by zsh, bash and sh (loads DOTPRIVATE_* values).
+export ENV="$HOME/.config/shell/init.sh"   # interactive sh reads $ENV
+# No BASH_ENV: scripts source env.private themselves; ENV covers interactive sh.
+if [[ -r $ENV ]]; then source "$ENV"; fi
+
+# PATH ----------------------------------------------------------------
+# Use zsh's $path array (kept in sync with $PATH). Inside ( ) a newline only
+# separates items, so the list stays readable without leaving stray
+# characters in the entries. Do NOT go back to a multi-line
+# export PATH="..." string: that put a newline on the end of every entry,
+# so none of those folders actually worked.
+# -U = no duplicates, keep the first one, so re-adding a folder moves it
+# to the front. .zprofile re-adds my_path after macOS path_helper
+# (/etc/zprofile, login shells only) moves the system folders first.
+# Order: mine > Homebrew > system > inherited.
+typeset -U path PATH
+my_path=(
+  $HOME/bin
+  $HOME/ark/bin
+  $HOME/dat/mda/audio/scripts
+  $HOME/dat/sec/signal/scripts
+  $HOME/.local/bin     # uv tools (beet, ...). Already covered here, so
+                       # `uv tool update-shell` should report it's on PATH
+                       # and change nothing. If it appends an
+                       # `export PATH=` line to this file anyway, delete it.
+  /opt/homebrew/bin
+  /opt/homebrew/sbin
+)
+path=($my_path $path)
+
+# SSH CONFIG (1PASSWORD) ----------------------------------------------
+# following requires a symlink to:
+# ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
+# and a configured .config/1Password/ssh/agent.toml file
+# (see my new system deployment script)
+export SSH_AUTH_SOCK=~/.1password/agent.sock
+
+# SPECIAL PATHS -------------------------------------------------------
+export BEETSDIR="$HOME/dat/mda/audio/data/beets"
+export PODCAST_ARCHIVER_CONFIG="$HOME/dat/mda/audio/data/podcast-archiver/config.yaml"
+export GOKU_EDN_CONFIG_FILE="$HOME/.config/karabiner/karabiner.edn"
+
+# ~/Library/Mobile Documents/com~apple~CloudDocs/ark/bin
