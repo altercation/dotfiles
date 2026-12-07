@@ -199,11 +199,11 @@ custom = []
 
     [hotkeys.app.activate]
     carbonKeyCode = 49
-    carbonModifiers = 6400
+    carbonModifiers = 256
 
     [hotkeys.app.textMode]
     carbonKeyCode = 49
-    carbonModifiers = 6912
+    carbonModifiers = 2304
 
 [settings]
 includeShiftInHyperKey = false

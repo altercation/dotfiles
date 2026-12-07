@@ -24,7 +24,7 @@ return {
                 },
             },
             workspaceBar = {
-                backgroundOpacity = 0.0,
+                backgroundOpacity = 0.25,
                 deduplicateAppIcons = false,
                 fullWidth = false,
                 hideEmptyWorkspaces = false,
@@ -38,6 +38,7 @@ return {
                 systemStatsButton = true,
                 transparentBackground = true,
                 windowLevel = "normal",
+                inactiveIconOpacity = 0.5,
             },
         },
     },

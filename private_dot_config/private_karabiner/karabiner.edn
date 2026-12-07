@@ -611,7 +611,9 @@
                  [:s :!CTOf13]   ; soundsource window
 
                  ;; activate launcher of choice 
-                 [:spacebar :!CTOspacebar]
+                 ;;[:spacebar :!Cspacebar] ;; tuna
+                 [:spacebar      [[:ws-pick "--show"] ["pick-mode" 1]]]          ; workspace picker (see PICK-MODE)
+                 [:!CCspacebar   [[:ws-pick "--show move"] ["pick-mode" 1]]]     ; same, but moves the focused window
 
                  ;; / = show keymap help until the next key press (see HELP-MODE)
                  [:slash [[:keymap-help] ["help-mode" 1]]]
