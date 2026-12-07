@@ -4,3 +4,5 @@
 # Private files (e.g. a generated env.private). Never commit these anywhere.
 # Templates that produce them end in .tmpl, so they are not matched.
 *.private
+
+**/.claude/settings.local.json
