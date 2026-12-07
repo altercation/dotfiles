@@ -66,8 +66,6 @@ brew "vim"
 brew "watch"
 # Internet file retriever
 brew "wget"
-# Feature-rich command-line audio/video downloader
-brew "yt-dlp"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Ookla Speedtest
