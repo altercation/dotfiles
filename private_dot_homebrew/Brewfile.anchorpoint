@@ -124,6 +124,8 @@ cask "fujifilm-x-raw-studio"
 cask "ghostty"
 # Web browser
 cask "google-chrome"
+# Open-source video transcoder
+cask "handbrake-app"
 # System monitoring app
 cask "istat-menus"
 # Keyboard customiser
