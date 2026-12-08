@@ -34,6 +34,8 @@ brew "infat"
 brew "jq"
 # Mac App Store command-line interface
 brew "mas"
+# Deep clean and optimize your Mac
+brew "mole"
 # Port scanning utility for large networks
 brew "nmap"
 # Renders an animated, color, ANSI-text loop of the Poptart Cat
@@ -96,6 +98,8 @@ cask "carbon-copy-cloner"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code"
+# Image, video and clipboard optimiser
+cask "clop"
 # Ghostty-based terminal with vertical tabs and notifications for AI coding agents
 cask "cmux"
 # API documentation browser and code snippet manager
