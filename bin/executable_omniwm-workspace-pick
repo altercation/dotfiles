@@ -1,5 +1,5 @@
 #!/bin/zsh
-# omniwm-workspace-pick --show [move] | --hide | <letter> | <number> | prev
+# omniwm-workspace-pick --show [move] | --hide | [--move] <letter> | <number> | prev
 #
 # Workspace picker for Karabiner's PICK-MODE (opsmode p, or opsmode cmd+p to
 # move the focused window, then one key). Karabiner calls this once per key;
@@ -18,6 +18,8 @@
 #                one of them takes the next (r: 3-RAD, then 4-RPG, ...).
 #   <number>     that workspace number
 #   prev         go back to the previous workspace (does nothing when moving)
+#   --move <key> move the focused window to the <letter> or <number> workspace,
+#                with no overlay or note (Karabiner's held-tab WSMODE cmd keys)
 #
 # Karabiner passes only the key, so --show leaves a note for the picks that
 # follow when they should move rather than go. Every pick hides the overlay
@@ -32,12 +34,16 @@ hide() { pkill -f "JavaScript - $MARK" }
 # focused window, so it is false on an empty workspace)
 workspaces() { omniwmctl query workspaces --fields number,display-name,is-current --json }
 
+forcemove=0
+[[ $1 == --move ]] && { forcemove=1; shift }
+
 if [[ $1 == --show ]]; then
   if [[ $2 == move ]]; then : > $MOVENOTE; else rm -f $MOVENOTE; fi
 else
   verb=switch-workspace
   [[ -e $MOVENOTE ]] && verb=move-to-workspace
   rm -f $MOVENOTE
+  (( forcemove )) && verb=move-to-workspace
 fi
 
 case $1 in
@@ -55,7 +61,7 @@ case $1 in
         elif $i == null then .[0].number
         else .[($i + 1) % length].number end')
     [[ -n $n ]] && cmd=($verb $n) ;;
-  *) print -u2 "usage: ${0:t} --show [move] | --hide | <letter> | <number> | prev"; exit 3 ;;
+  *) print -u2 "usage: ${0:t} --show [move] | --hide | [--move] <letter> | <number> | prev"; exit 3 ;;
 esac
 
 if [[ $1 != --show ]]; then

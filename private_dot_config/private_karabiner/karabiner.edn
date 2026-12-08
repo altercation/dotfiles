@@ -453,8 +453,8 @@
         ;; REFERENCE
         ;; for ref (removed :held component of rule)
         ;; :held [:noti :wm "Window Movement Mode"] :params {:held 200} ; to avoid flashing on just tab
-        ;; {:des "OMNIWM-MODE-ACTIVATE (tab): Activation key for OMNIWM-MODE. Hold Tab = window management w/OmniWM"
-        ;;  :rules [[:#SStab [["wmmode" 1]] nil {:alone :tab :afterup [["wmmode" 0] [:noti :wm]]}]]}
+        {:des "OMNIWM-WSMODE-ACTIVATE (tab): Activation key for OMNIWM-WSMODE. Hold Tab = press key for ws"
+         :rules [[:#SStab [["wsmode" 1]] nil {:alone :tab :afterup [["wsmode" 0] ["ws-tens" 0]]}]]}
 
         ;; CURSOR-MODE (tab)
         ;; hjkl as cursor only movement
@@ -566,6 +566,119 @@
                  ;;
                  ]}
 
+        ;; WSMODE (hold tab): see OMNIWM-WSMODE-ACTIVATE. While tab is held, a letter
+        ;; or number goes to that workspace (omniwm-workspace-pick, as in PICK-MODE but
+        ;; with no overlay); with cmd it moves the focused window there instead.
+        ;; 0 then a digit = 10-19 (ws-tens; cleared when tab is released).
+        ;; No catch-all: other keys pass through, and cmd itself must reach the app.
+        ;; Press tab before cmd (cmd+tab is still the app switcher).
+        ;;
+        ;; IMPORTANT POSITION NOTE
+        ;; Below the PICK-MODE blocks (an open picker gets keys first), above OPSMODE-*.
+        ;;
+        {:des "OMNIWM-WSMODE: hold tab, then a letter or number = go to workspace (+cmd = move window there)"
+         :rules [:wsmode ;; all rules in this block are for wsmode
+
+                 ;; tens: after 0, a digit = workspace 10-19
+                 [:0 [[:ws-pick "10"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:1 [[:ws-pick "11"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:2 [[:ws-pick "12"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:3 [[:ws-pick "13"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:4 [[:ws-pick "14"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:5 [[:ws-pick "15"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:6 [[:ws-pick "16"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:7 [[:ws-pick "17"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:8 [[:ws-pick "18"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:9 [[:ws-pick "19"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC0 [[:ws-pick "--move 10"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC1 [[:ws-pick "--move 11"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC2 [[:ws-pick "--move 12"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC3 [[:ws-pick "--move 13"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC4 [[:ws-pick "--move 14"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC5 [[:ws-pick "--move 15"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC6 [[:ws-pick "--move 16"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC7 [[:ws-pick "--move 17"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC8 [[:ws-pick "--move 18"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:!CC9 [[:ws-pick "--move 19"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:#CC0 ["ws-tens" 1]]                    ; tens: wait for the next digit
+
+                 ;; go to workspace
+                 [:a [:ws-pick "a"]]
+                 [:b [:ws-pick "b"]]
+                 [:c [:ws-pick "c"]]
+                 [:d [:ws-pick "d"]]
+                 [:e [:ws-pick "e"]]
+                 [:f [:ws-pick "f"]]
+                 [:g [:ws-pick "g"]]
+                 [:h [:ws-pick "h"]]
+                 [:i [:ws-pick "i"]]
+                 [:j [:ws-pick "j"]]
+                 [:k [:ws-pick "k"]]
+                 [:l [:ws-pick "l"]]
+                 [:m [:ws-pick "m"]]
+                 [:n [:ws-pick "n"]]
+                 [:o [:ws-pick "o"]]
+                 [:p [:ws-pick "p"]]
+                 [:q [:ws-pick "q"]]
+                 [:r [:ws-pick "r"]]
+                 [:s [:ws-pick "s"]]
+                 [:t [:ws-pick "t"]]
+                 [:u [:ws-pick "u"]]
+                 [:v [:ws-pick "v"]]
+                 [:w [:ws-pick "w"]]
+                 [:x [:ws-pick "x"]]
+                 [:y [:ws-pick "y"]]
+                 [:z [:ws-pick "z"]]
+                 [:1 [:ws-pick "1"]]
+                 [:2 [:ws-pick "2"]]
+                 [:3 [:ws-pick "3"]]
+                 [:4 [:ws-pick "4"]]
+                 [:5 [:ws-pick "5"]]
+                 [:6 [:ws-pick "6"]]
+                 [:7 [:ws-pick "7"]]
+                 [:8 [:ws-pick "8"]]
+                 [:9 [:ws-pick "9"]]
+
+                 ;; cmd: move the focused window there
+                 [:!CCa [:ws-pick "--move a"]]
+                 [:!CCb [:ws-pick "--move b"]]
+                 [:!CCc [:ws-pick "--move c"]]
+                 [:!CCd [:ws-pick "--move d"]]
+                 [:!CCe [:ws-pick "--move e"]]
+                 [:!CCf [:ws-pick "--move f"]]
+                 [:!CCg [:ws-pick "--move g"]]
+                 [:!CCh [:ws-pick "--move h"]]
+                 [:!CCi [:ws-pick "--move i"]]
+                 [:!CCj [:ws-pick "--move j"]]
+                 [:!CCk [:ws-pick "--move k"]]
+                 [:!CCl [:ws-pick "--move l"]]
+                 [:!CCm [:ws-pick "--move m"]]
+                 [:!CCn [:ws-pick "--move n"]]
+                 [:!CCo [:ws-pick "--move o"]]
+                 [:!CCp [:ws-pick "--move p"]]
+                 [:!CCq [:ws-pick "--move q"]]
+                 [:!CCr [:ws-pick "--move r"]]
+                 [:!CCs [:ws-pick "--move s"]]
+                 [:!CCt [:ws-pick "--move t"]]
+                 [:!CCu [:ws-pick "--move u"]]
+                 [:!CCv [:ws-pick "--move v"]]
+                 [:!CCw [:ws-pick "--move w"]]
+                 [:!CCx [:ws-pick "--move x"]]
+                 [:!CCy [:ws-pick "--move y"]]
+                 [:!CCz [:ws-pick "--move z"]]
+                 [:!CC1 [:ws-pick "--move 1"]]
+                 [:!CC2 [:ws-pick "--move 2"]]
+                 [:!CC3 [:ws-pick "--move 3"]]
+                 [:!CC4 [:ws-pick "--move 4"]]
+                 [:!CC5 [:ws-pick "--move 5"]]
+                 [:!CC6 [:ws-pick "--move 6"]]
+                 [:!CC7 [:ws-pick "--move 7"]]
+                 [:!CC8 [:ws-pick "--move 8"]]
+                 [:!CC9 [:ws-pick "--move 9"]]
+                 
+                 ;;
+                 ]}
+
         ;; {:des "OPSMODE-CURSOR: Vimalike. HJKL in opsmode move the cursor."
         ;;  :rules [:opsmode ;; all rules in this block are for opsmode
         ;;          ;; vim direction keys as arrows
@@ -611,9 +724,9 @@
                  [:s :!CTOf13]   ; soundsource window
 
                  ;; activate launcher of choice 
-                 ;;[:spacebar :!Cspacebar] ;; tuna
-                 [:spacebar      [[:ws-pick "--show"] ["pick-mode" 1]]]          ; workspace picker (see PICK-MODE)
-                 [:!CCspacebar   [[:ws-pick "--show move"] ["pick-mode" 1]]]     ; same, but moves the focused window
+                 [:spacebar :!Cspacebar] ;; tuna
+                 ;;[:spacebar      [[:ws-pick "--show"] ["pick-mode" 1]]]          ; workspace picker (see PICK-MODE)
+                 ;;[:!CCspacebar   [[:ws-pick "--show move"] ["pick-mode" 1]]]     ; same, but moves the focused window
 
                  ;; / = show keymap help until the next key press (see HELP-MODE)
                  [:slash [[:keymap-help] ["help-mode" 1]]]
