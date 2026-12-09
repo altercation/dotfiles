@@ -361,6 +361,11 @@
              :keymap-help "$HOME/bin/keymap-help"
              :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"
              :ws-pick "$HOME/bin/omniwm-workspace-pick %1$s"   ; workspace picker (PICK-MODE)
+             ;; WSMODE indicator on the workspace bar (shell/widgets/wsmode): JUMP / MOVE
+             :wsmode-on "/opt/homebrew/bin/omniwmctl shell set wsmode 1"
+             :wsmode-off "/opt/homebrew/bin/omniwmctl shell unset wsmode; /opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"
+             :wsmode-cmd-on "/opt/homebrew/bin/omniwmctl shell set wsmode.cmd 1"
+             :wsmode-cmd-off "/opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"
              ;;
 };templates
 
@@ -425,7 +430,7 @@
         ;; ## lets any other modifiers be held first (shift+caps still enters the layer)
         ;; tap=esc / release=leave layer
         ;;
-                {:des "OPSMODE-KEY (capslock): Activation key for OPSMODE. Hold caps lock = operations layer (tap = esc)"
+        {:des "OPSMODE-KEY (capslock): Activation key for OPSMODE. Hold caps lock = operations layer (tap = esc)"
          :rules [;;
                  ;; In Screens.app? hold = cmd+ctrl+opt, modifiers sent to remote server
                  ;; (shift held with it passes through, via ##).
@@ -454,7 +459,8 @@
         ;; for ref (removed :held component of rule)
         ;; :held [:noti :wm "Window Movement Mode"] :params {:held 200} ; to avoid flashing on just tab
         {:des "OMNIWM-WSMODE-ACTIVATE (tab): Activation key for OMNIWM-WSMODE. Hold Tab = press key for ws"
-         :rules [[:#SStab [["wsmode" 1]] nil {:alone :tab :afterup [["wsmode" 0] ["ws-tens" 0]]}]]}
+         ;; :held shows the JUMP indicator only once tab is held 200 ms, so typing a tab doesn't flash it
+         :rules [[:#SStab [["wsmode" 1]] nil {:alone :tab :held [:wsmode-on] :params {:held 200} :afterup [["wsmode" 0] ["ws-tens" 0] [:wsmode-off]]}]]}
 
         ;; CURSOR-MODE (tab)
         ;; hjkl as cursor only movement
@@ -579,6 +585,10 @@
         {:des "OMNIWM-WSMODE: hold tab, then a letter or number = go to workspace (+cmd = move window there)"
          :rules [:wsmode ;; all rules in this block are for wsmode
 
+                 ;; cmd passes through, and switches the bar indicator to MOVE while held
+                 [:##left_command [:left_command [:wsmode-cmd-on]] nil {:afterup [:wsmode-cmd-off]}]
+                 [:##right_command [:right_command [:wsmode-cmd-on]] nil {:afterup [:wsmode-cmd-off]}]
+
                  ;; tens: after 0, a digit = workspace 10-19
                  [:0 [[:ws-pick "10"] ["ws-tens" 0]] ["ws-tens" 1]]
                  [:1 [[:ws-pick "11"] ["ws-tens" 0]] ["ws-tens" 1]]
@@ -675,7 +685,7 @@
                  [:!CC7 [:ws-pick "--move 7"]]
                  [:!CC8 [:ws-pick "--move 8"]]
                  [:!CC9 [:ws-pick "--move 9"]]
-                 
+
                  ;;
                  ]}
 
@@ -863,7 +873,7 @@
                  [:!CCu          [:omniwm-move-workspace]]                        ; move current ws to the other display (no swap)
                  ;;
                  ]}
-        
+
         {:des "OPSMODE-WM-WINDOWS: Window management within OmniWM."
          :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
                  ;; other omniwm window management commands 
@@ -877,7 +887,7 @@
                  ;;[:!SSquote [:omniwm-cli "cycle-size backward"]]         ; shrink (loops)
                  ;;[:!SSg [:omniwm-split 66.667]]
                  [:g [:omniwm-cli-multi "rescue-offscreen-windows"
-                         "raise-all-floating-windows"]]                   ; leeloo dallas multipass
+                      "raise-all-floating-windows"]]                   ; leeloo dallas multipass
                  [:!SSg [:omniwm-cli "toggle-focused-window-floating"]
                   nil {:delayed {:invoked :!TFc :canceled :!TFc}
                        :params {:delay 150}}]                            ; toggle float
@@ -888,8 +898,7 @@
         {:des "OPSMODE-WM-WSPRESETS: Jump and launch apps for workspace."
          :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
                  ;;
-                 ] 
-         }
+                 ]}
 
         {:des "OPSMODE-WM-MENUS: Access system icons and menus in OmniWM."
          :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
@@ -923,10 +932,9 @@
 
                  ;;
                  ]}
-                 
+
         {:des "OMNIWM-SCRATCHPADS: Scratchpad apps for quick access."
-         :rules [
-                 ;; scratchpad function keys
+         :rules [                 ;; scratchpad function keys
                  [:f1 [:omniwm-cli "toggle-quake-terminal"]]
                  [:f2 [:omniwm-scratchpad 2 "com.apple.Finder"]]
                  [:f3 [:omniwm-scratchpad 3 "com.iconfactory.Tot"]]

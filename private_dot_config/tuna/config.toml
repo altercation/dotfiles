@@ -9,12 +9,6 @@ sortOrders = []
         kind = 'none'
 
     [[catalogs.globalScopes]]
-    catalogIdentifier = 'tuna.applications'
-
-        [catalogs.globalScopes.scope]
-        kind = 'none'
-
-    [[catalogs.globalScopes]]
     catalogIdentifier = 'tuna.audio-input-devices'
 
         [catalogs.globalScopes.scope]

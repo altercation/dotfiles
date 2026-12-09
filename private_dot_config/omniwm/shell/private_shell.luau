@@ -6,6 +6,7 @@ return {
                 enabled = false,
             },
             leading = {
+                "wsmode",
                 "apple-menu",
                 "app-menu",
                 "workspaces",
