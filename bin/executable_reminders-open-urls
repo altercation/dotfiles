@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+"""reminders-open-urls: open the links saved in an Apple Reminders list.
+
+Reads one list through RemCTL (https://github.com/viticci/remctl), picks one
+URL per reminder, and hands each to macOS `open`, so it lands in its default
+app.
+
+Two kinds of links are handled differently:
+
+  * Browser links (most of them) open as tabs, in batches. Between batches
+    the script waits for Enter, so a long inbox doesn't open 150 tabs at once.
+  * Single-view links open one at a time, waiting for Enter between each.
+    The App Store, Music, Podcasts and TV apps show one page at a time, so
+    opening several at once leaves only the last one visible. This is the
+    case that breaks a plain "Open URLs" loop. Add hosts with --single-view.
+  * Apple News links (apple.news) are handed straight to the News app, which
+    opens each in its own window; they go in the same batches as browser
+    links, spaced --app-gap apart. Left to the default handler they open in
+    Safari as the publisher's web page, which is paywalled for News+
+    articles. --news-in-browser treats them as ordinary browser links.
+
+Each reminder whose links `open` accepted is marked complete once the
+opening is finished (or after you quit with q). Skipped, failed and unopened
+reminders stay as they are. --keep leaves every reminder unchanged;
+--move-to LIST also moves the completed ones to another list.
+
+Examples:
+  reminders-open-urls --dry-run              # show the plan, open nothing
+  reminders-open-urls                        # open every INBOX link
+  reminders-open-urls --host bsky.app        # only Bluesky links
+  reminders-open-urls --limit 20             # first 20 only
+  reminders-open-urls --keep                 # open, but don't complete
+  reminders-open-urls --move-to PROCESSED    # complete, then move
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from urllib.parse import urlsplit
+
+# Hosts whose default app shows a single page at a time. Opened one by one.
+SINGLE_VIEW_HOSTS = (
+    "apps.apple.com",
+    "itunes.apple.com",
+    "music.apple.com",
+    "podcasts.apple.com",
+    "tv.apple.com",
+    "books.apple.com",
+)
+# Hosts whose links go to a specific app instead of the default handler.
+# That app must keep every link it is given (a window or tab each).
+APP_ROUTES = {
+    "apple.news": "com.apple.news",
+}
+WEB_SCHEMES = ("http", "https")
+
+# scheme://... up to whitespace or a quote/angle bracket.
+URL_RE = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s<>\"']+", re.IGNORECASE)
+TRAILING = ".,;:!?)]}>'\""
+IGNORED_SCHEMES = ("x-apple-reminderkit",)
+EXTRA_SINGLE_VIEW: tuple[str, ...] = ()  # from --single-view
+ROUTES: dict[str, str] = dict(APP_ROUTES)  # minus apple.news with --news-in-browser
+
+
+def host_matches(host: str, pattern: str) -> bool:
+    return host == pattern or host.endswith("." + pattern)
+
+
+@dataclass
+class Item:
+    rid: int
+    title: str
+    url: str
+    extra: list[str] = field(default_factory=list)  # other URLs in the reminder
+
+    @property
+    def host(self) -> str:
+        return (urlsplit(self.url).hostname or "").lower().removeprefix("www.")
+
+    @property
+    def app(self) -> str | None:
+        """Bundle id to open this link with, or None for the default handler."""
+        for pattern, bundle in ROUTES.items():
+            if host_matches(self.host, pattern):
+                return bundle
+        return None
+
+    @property
+    def single_view(self) -> bool:
+        scheme = urlsplit(self.url).scheme.lower()
+        if scheme not in WEB_SCHEMES:
+            return True  # app scheme (obsidian://, itms-apps://, ...)
+        return any(host_matches(self.host, s) for s in SINGLE_VIEW_HOSTS + EXTRA_SINGLE_VIEW)
+
+
+def die(msg: str, code: int = 2) -> None:
+    print(f"reminders-open-urls: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def find_remctl() -> str:
+    candidates = [
+        os.environ.get("REMCTL"),
+        os.path.expanduser("~/bin/remctl"),
+        os.path.expanduser("~/.local/bin/remctl"),
+    ]
+    for c in candidates:
+        if c and os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    # A different program called remctl (a Kerberos client) also exists;
+    # only accept one that knows RemCTL's commands.
+    c = shutil.which("remctl")
+    if c:
+        probe = subprocess.run([c, "--help"], capture_output=True, text=True)
+        if "Reminders" in probe.stdout:
+            return c
+    die("RemCTL not found (looked in $REMCTL, ~/bin, ~/.local/bin, PATH)")
+    raise AssertionError
+
+
+def remctl_json(remctl: str, *args: str):
+    p = subprocess.run([remctl, "--format", "json", *args], capture_output=True, text=True)
+    if p.returncode != 0:
+        die(f"remctl {' '.join(args)} failed: {p.stderr.strip() or p.stdout.strip()}")
+    return json.loads(p.stdout)
+
+
+def clean(url: str) -> str:
+    url = url.rstrip(TRAILING)
+    # Drop an unbalanced trailing ')' left from "(see https://x.y/z)".
+    while url.endswith(")") and url.count("(") < url.count(")"):
+        url = url[:-1]
+    return url
+
+
+def urls_in(reminder: dict) -> list[str]:
+    """Every URL in a reminder, link field first, then notes, then title."""
+    found: list[str] = []
+    if reminder.get("url"):
+        found.append(reminder["url"].strip())
+    for text in (reminder.get("notes") or "", reminder.get("title") or ""):
+        found.extend(URL_RE.findall(text))
+    out: list[str] = []
+    for u in map(clean, found):
+        if urlsplit(u).scheme.lower() in IGNORED_SCHEMES:
+            continue
+        if u and u not in out:
+            out.append(u)
+    return out
+
+
+def collect(reminders: list[dict], host_filter: list[str], all_urls: bool) -> tuple[list[Item], int]:
+    items: list[Item] = []
+    seen: set[str] = set()
+    no_url = 0
+    for r in reminders:
+        if r.get("completed") or r.get("isSubtask"):
+            continue
+        us = urls_in(r)
+        if not us:
+            no_url += 1
+            continue
+        picked = us if all_urls else us[:1]
+        for i, u in enumerate(picked):
+            it = Item(rid=r["id"], title=r.get("title") or "", url=u,
+                      extra=us[1:] if (i == 0 and not all_urls) else [])
+            if host_filter and not any(host_matches(it.host, h) for h in host_filter):
+                continue
+            key = u.rstrip("/")
+            if key in seen:  # same link in two reminders: open once, credit both
+                items.append(Item(rid=it.rid, title=it.title, url="", extra=[u]))
+                continue
+            seen.add(key)
+            items.append(it)
+    return items, no_url
+
+
+def tty_input(prompt: str) -> str:
+    try:
+        with open("/dev/tty", "r+") as tty:
+            tty.write(prompt)
+            tty.flush()
+            return tty.readline().strip().lower()
+    except OSError:
+        return ""  # no terminal: behave as if Enter was pressed
+
+
+def short(s: str, n: int = 70) -> str:
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def open_url(url: str, app: str | None = None, bundle: str | None = None) -> bool:
+    if bundle:
+        cmd = ["open", "-b", bundle, url]
+    elif app:
+        cmd = ["open", "-a", app, url]
+    else:
+        cmd = ["open", url]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode != 0:
+        print(f"    ! open failed: {p.stderr.strip()}", file=sys.stderr)
+    return p.returncode == 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        prog="reminders-open-urls",
+        description="Open the links saved in a Reminders list in their default apps.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="Examples:" + __doc__.split("Examples:")[1],
+    )
+    ap.add_argument("--list", default="INBOX", help="Reminders list name (default: INBOX)")
+    ap.add_argument("--list-id", type=int, help="list by numeric id instead of name")
+    ap.add_argument("--host", action="append", default=[], metavar="HOST",
+                    help="only links on this host (repeatable), e.g. bsky.app")
+    ap.add_argument("--limit", type=int, help="open at most N reminders, in list order")
+    ap.add_argument("--all-urls", action="store_true",
+                    help="open every URL in a reminder, not just its link (or first URL)")
+    ap.add_argument("--single-view", action="append", default=[], metavar="HOST",
+                    help="also open this host's links one at a time (repeatable)")
+    ap.add_argument("--news-in-browser", action="store_true",
+                    help="open apple.news links in the browser instead of the News app")
+    ap.add_argument("--batch", type=int, default=15,
+                    help="browser tabs per batch before pausing (default 15; 0 = no pauses)")
+    ap.add_argument("--delay", type=float, default=0.4,
+                    help="seconds between browser opens (default 0.4)")
+    ap.add_argument("--app-gap", type=float, default=1.5,
+                    help="seconds after each link sent to an app such as News (default 1.5)")
+    ap.add_argument("--no-prompt", action="store_true",
+                    help="never wait for Enter: single-view links open "
+                         "--app-delay seconds apart (for Shortcuts/automation)")
+    ap.add_argument("--app-delay", type=float, default=6.0,
+                    help="seconds between single-view links with --no-prompt (default 6)")
+    ap.add_argument("--browser", metavar="APP",
+                    help="open web links in this app (e.g. Safari) instead of the default")
+    ap.add_argument("--keep", action="store_true",
+                    help="don't complete reminders after opening their links")
+    ap.add_argument("--done", action="store_true", help=argparse.SUPPRESS)  # old flag; now the default
+    ap.add_argument("--move-to", metavar="LIST", help="move reminders whose link opened to LIST")
+    ap.add_argument("-n", "--dry-run", action="store_true", help="print the plan; open and change nothing")
+    args = ap.parse_args()
+
+    global EXTRA_SINGLE_VIEW
+    EXTRA_SINGLE_VIEW = tuple(h.lower().removeprefix("www.") for h in args.single_view)
+    if args.news_in_browser:
+        ROUTES.pop("apple.news", None)
+    remctl = find_remctl()
+    show = ["show", "--list-id", str(args.list_id)] if args.list_id else ["show", args.list]
+    reminders = remctl_json(remctl, *show)
+    if isinstance(reminders, dict):
+        reminders = reminders.get("items", [])
+
+    items, no_url = collect(reminders, [h.lower().removeprefix("www.") for h in args.host], args.all_urls)
+    if args.limit is not None:
+        keep, ids = [], []
+        for it in items:
+            if it.rid not in ids:
+                if len(ids) >= args.limit:
+                    break
+                ids.append(it.rid)
+            keep.append(it)
+        items = keep
+
+    to_open = [it for it in items if it.url]
+    web = [it for it in to_open if not it.single_view]
+    single = [it for it in to_open if it.single_view]
+    reminder_ids = list(dict.fromkeys(it.rid for it in items))
+    list_label = f"list id {args.list_id}" if args.list_id else args.list
+
+    print(f"{list_label}: {len(reminders)} reminders, {len(reminder_ids)} selected with links, "
+          f"{no_url} without a link")
+    n_routed = sum(1 for it in web if it.app)
+    print(f"  {len(web)} batched links ({n_routed} to News), in batches of {args.batch or 'all'}, "
+          f"{len(single)} single-view links one at a time"
+          + (f", {len(items) - len(to_open)} repeat links skipped" if len(items) > len(to_open) else ""))
+    complete = not args.keep
+    after = [a for a, on in (("mark complete", complete), (f"move to {args.move_to}", args.move_to)) if on]
+    print(f"  afterwards: {', '.join(after) if after else 'leave reminders unchanged'}")
+
+    if args.dry_run:
+        for label, group in (("batched", web), ("single-view", single)):
+            if group:
+                print(f"\n{label}:")
+            for it in group:
+                more = f"  (+{len(it.extra)} more URL)" if it.extra else ""
+                via = f"  -> {it.app}" if it.app else ""
+                print(f"  [{it.rid}] {short(it.url, 90)}{more}{via}\n         {short(it.title)}")
+        return 0
+
+    opened: set[int] = set()
+    failed: set[int] = set()
+    quit_early = False
+
+    def record(it: Item, ok: bool) -> None:
+        (opened if ok else failed).add(it.rid)
+
+    # Browser links, in batches.
+    for i, it in enumerate(web, 1):
+        print(f"  [{i}/{len(web)}] {short(it.title, 60)}")
+        if it.app:
+            record(it, open_url(it.url, bundle=it.app))
+            time.sleep(args.app_gap)
+        else:
+            record(it, open_url(it.url, app=args.browser))
+            time.sleep(args.delay)
+        if args.batch and i % args.batch == 0 and i < len(web) and not args.no_prompt:
+            a = tty_input(f"-- {i} of {len(web)} opened. Enter for the next {args.batch}, q to stop: ")
+            if a == "q":
+                quit_early = True
+                break
+
+    # Single-view links, one at a time.
+    if single and not quit_early:
+        print(f"\n{len(single)} single-view links (App Store, TV, ...), one at a time:")
+        for i, it in enumerate(single, 1):
+            if args.no_prompt:
+                if i > 1:
+                    time.sleep(args.app_delay)
+            elif i > 1:
+                a = tty_input(f"-- Enter for next ({i}/{len(single)}), s to skip, q to stop: ")
+                if a == "q":
+                    quit_early = True
+                    break
+                if a == "s":
+                    continue
+            print(f"  [{i}/{len(single)}] {short(it.title, 60)}")
+            record(it, open_url(it.url, bundle=it.app))
+
+    # Repeat links count as opened when their first copy opened.
+    first_by_url = {it.url.rstrip("/"): it.rid for it in to_open}
+    for it in items:
+        if not it.url and first_by_url.get(it.extra[0].rstrip("/")) in opened:
+            opened.add(it.rid)
+
+    # Any URL of a reminder that failed keeps the whole reminder unprocessed.
+    processed = [rid for rid in reminder_ids if rid in opened and rid not in failed]
+    print(f"\nOpened links for {len(processed)} reminders"
+          + (f"; {len(failed)} failed" if failed else "")
+          + ("; stopped early" if quit_early else ""))
+
+    if processed and after:
+        completed, completion_failed = 0, False
+        for start in range(0, len(processed), 50):
+            chunk = [str(x) for x in processed[start:start + 50]]
+            # Complete first: a move can give a reminder a new id.
+            if complete:
+                p = subprocess.run([remctl, "done", "--batch", *chunk, "--json"],
+                                   capture_output=True, text=True)
+                try:
+                    res = json.loads(p.stdout)
+                    ok, bad = res.get("succeeded", []), res.get("failed", []) + res.get("uncertain", [])
+                    completed += len(ok)
+                    if bad or res.get("skipped"):
+                        print(f"  ! not completed: {bad + res.get('skipped', [])}", file=sys.stderr)
+                        completion_failed = True
+                except (json.JSONDecodeError, AttributeError):
+                    print(f"  ! completing failed: {p.stderr.strip() or p.stdout.strip()}", file=sys.stderr)
+                    completion_failed = True
+            if args.move_to:
+                for rid in chunk:
+                    p = subprocess.run([remctl, "edit", rid, "--list", args.move_to, "--json"],
+                                       capture_output=True, text=True)
+                    if p.returncode != 0:
+                        print(f"  ! move {rid} failed: {p.stderr.strip() or p.stdout.strip()}",
+                              file=sys.stderr)
+        if complete:
+            print(f"Marked {completed} of {len(processed)} reminders complete")
+        if args.move_to:
+            print(f"Moved to {args.move_to}")
+        if completion_failed:
+            return 1
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,55 @@
+#!/bin/zsh
+# omniwm-center [<window-id>]
+#
+# Center the focused window on its display.
+#   - Tiled: OmniWM's center-column, which runs first, so the common case is
+#     immediate.
+#   - Floating (center-column does nothing to these): center it in the
+#     display's usable area (below the menu bar and the workspace bar). A window
+#     bigger than that, less a MARGIN on each side, is shrunk to fit; windows
+#     are never made bigger.
+# With a window id (OmniWM's opaque id), center that window instead and skip
+# center-column: omniwm-scratchpad uses this for a newly launched app. The
+# helper still moves that app's focused window, which is the same window there.
+#
+# The frame is applied by ~/.config/karabiner/helpers/ax-window-frame (Swift,
+# Accessibility API). Needs Accessibility permission for the process that runs
+# it (Karabiner's console user server when started from a key).
+PATH=/opt/homebrew/bin:/usr/bin:/bin
+HELPER=$HOME/.config/karabiner/helpers/ax-window-frame
+MARGIN=0.07     # gap each side, as a fraction of the usable height (top/bottom)
+                # and width (left/right): ~100 px on a 1440 px tall display
+
+if [[ -n $1 ]]; then
+  sel=(--window $1)
+else
+  omniwmctl command center-column >/dev/null 2>&1
+  sel=(--focused)
+fi
+
+win=$(omniwmctl query windows $sel --fields pid,mode,frame,display --json 2>/dev/null)
+jq -e '.result.payload.windows[0].mode == "floating"' <<<$win >/dev/null || exit 0
+
+# OmniWM frames use macOS screen coordinates (origin at the bottom-left of the
+# main display, y up). Accessibility wants top-left, y down from the top of the
+# main display, so: top = mainHeight - (y + height).
+read -r pid x top w h < <(
+  omniwmctl query displays --fields id,is-main,frame,visible-frame,reserved-insets --json 2>/dev/null |
+  jq -r --argjson win "$win" --argjson m $MARGIN '
+    $win.result.payload.windows[0] as $f
+    | .result.payload.displays as $ds
+    | ($ds[] | select(.isMain) | .frame.height) as $mainH
+    | ($ds[] | select(.id == $f.display.id)) as $d
+    | ($d.reservedInsets // {}) as $r
+    | {x: ($d.visibleFrame.x + ($r.left // 0)),
+       y: ($d.visibleFrame.y + ($r.bottom // 0)),
+       w: ($d.visibleFrame.width  - ($r.left // 0) - ($r.right // 0)),
+       h: ($d.visibleFrame.height - ($r.top // 0) - ($r.bottom // 0))} as $u
+    | ([$f.frame.width,  $u.w * (1 - 2 * $m)] | min | floor) as $w
+    | ([$f.frame.height, $u.h * (1 - 2 * $m)] | min | floor) as $h
+    | ($u.x + ($u.w - $w) / 2 | floor) as $x
+    | ($u.y + ($u.h - $h) / 2 | floor) as $y
+    | "\($f.pid) \($x) \($mainH - ($y + $h)) \($w) \($h)"')
+[[ -n $h ]] || exit 1
+
+exec $HELPER $pid $x $top $w $h

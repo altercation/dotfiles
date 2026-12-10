@@ -347,6 +347,7 @@
              :omniwm-kill "$HOME/bin/omniwm-kill"
              :omniwm-scratchpad "$HOME/bin/omniwm-scratchpad %1$s %2$s"   ; in :templates
              :omniwm-float-center "$HOME/bin/omniwm-float-center"
+             :omniwm-center "$HOME/bin/omniwm-center"   ; center-column; a floating window: centered on its display
              :omniwm-swap-workspaces "$HOME/bin/omniwm-swap-workspaces"
              :omniwm-move-workspace "$HOME/bin/omniwm-swap-workspaces --move"   ; current ws to the other display, no swap
              :omniwm-split "$HOME/bin/omniwm-split %1$s" 
@@ -883,7 +884,7 @@
                  [:!SSf [:omniwm-cli "toggle-native-fullscreen"]]        ; native fullscreen
                  [:semicolon [:omniwm-split]]
                  [:!SSsemicolon [:omniwm-cli "cycle-size backward"]]             ; grow (loops)
-                 [:quote [:omniwm-cli "center-column"]]              ; center column on display
+                 [:quote [:omniwm-center]]                           ; center column on display (floating window: center it, shrink if too big)
                  ;;[:quote [:omniwm-cli "cycle-size forward"]]             ; grow (loops)
                  [:!SSquote [:omniwm-cli "balance-sizes"]]           ; 50/50
                  ;;[:!SSquote [:omniwm-cli "cycle-size backward"]]         ; shrink (loops)

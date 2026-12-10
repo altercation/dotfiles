@@ -2,25 +2,29 @@
 # omniwm-scratchpad <slot> <bundle-id>
 #
 # Toggle OmniWM scratchpad <slot>, then make sure an app's window is on it.
-# Stopgap until OmniWM app rules can assign apps to scratchpads.
+# Works with or without an OmniWM app rule that assigns the app to <slot>
+# (Tot has one; Finder doesn't, so only the windows this script assigns go).
 #
 #   1. Toggle the scratchpad right away (the fast path: app already assigned).
 #   2. If a window of <bundle-id> is already on <slot>: done.
-#   3. Otherwise launch the app if it has no window (wait up to ~5s for one),
-#      assign its most recently used window to <slot>, then wait (up to ~1s)
-#      for OmniWM to hide it and toggle once so the app appears.
-#   4. Only if step 3 had to launch the app (it wasn't running): once the
-#      window shows, shrink any axis over MAX of the display's usable area to
-#      SHRINK, then center it. One visible jump; OmniWM keeps the new frame
-#      for later toggles.
+#   3. Otherwise put a window on <slot>:
+#      a. Use the app's most recently used window; with none, launch or reopen
+#         the app and wait (up to ~5s) for one, repeating the reopen each second
+#         (Finder launches with no window, only the desktop).
+#      b. If an app rule already put it on <slot> (it arrives floating and
+#         shown), leave it; otherwise assign it to <slot>.
+#      c. Make sure it's showing: toggle while OmniWM reports it hidden on the
+#         scratchpad (one toggle can be lost while OmniWM is still hiding it),
+#         until it shows and its frame stops changing (up to ~2s).
+#   4. Size and center it with omniwm-center (next to this script), the same
+#      as caps + ' does. Only windows step 3 placed: OmniWM keeps the frame for
+#      later toggles, so a window you moved on the scratchpad stays put.
 #
 # Example (Karabiner): "$HOME/bin/omniwm-scratchpad 2 com.binarynights.ForkLift"
 # Step 4 needs Accessibility permission for the process that runs it
-# (Karabiner's console user server when started from a key).
+# (Karabiner's console user server when started from a key); see omniwm-center.
 # Karabiner runs shell commands with a minimal PATH, so set it here.
 PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
-MAX=0.9      # fraction of the display; an axis bigger than this gets shrunk
-SHRINK=0.7   # ...to this fraction
 
 slot=$1 bid=$2
 if [[ $slot != <1-10> || -z $bid ]]; then
@@ -47,66 +51,54 @@ wmc command scratchpad toggle "$slot"
 # 2. Already assigned: the toggle above was all we needed.
 [[ -n $(app_windows "$slot") ]] && exit 0
 
-# 3a. No managed window yet: launch (or reopen) the app and wait for one.
+# 3a. The app's most recently used window; with none, launch or reopen the
+# app and wait for one. A running app with no window opens one on reopen
+# (another open -b), so repeat that every second while waiting.
 win=${$(app_windows)[1]}
-launched=
 if [[ -z $win ]]; then
-  # Running but windowless just reopens; only a real launch gets step 4.
-  [[ $(osascript -e "application id \"$bid\" is running" 2>/dev/null) == true ]] || launched=1
   open -b "$bid" || exit 1
   for i in {1..25}; do
     sleep 0.2
     win=${$(app_windows)[1]}
     [[ -n $win ]] && break
+    (( i % 5 == 0 )) && open -b "$bid"
   done
   [[ -z $win ]] && exit 1
 fi
 
-# 3b. Assign it. assign-to-scratchpad toggles membership, which is why
-# step 2 makes sure the window isn't on this slot already.
-wmc window assign-to-scratchpad "$win" "$slot" || exit 1
+# 3b. An app rule may have put the new window on <slot> already: it arrives
+# floating, on the scratchpad and shown. assign-to-scratchpad toggles
+# membership, so assigning it again would take it back off (2026-12-10: Tot
+# launched floating, then dropped back to tiled). Leave such a window alone.
+state() {
+  wmq query windows --window "$win" --fields pid,frame,display,scratchpad-index,hidden-reason --json |
+    jq -c '.result.payload.windows[0] // empty'
+}
+assigned=
+if [[ $(jq -r '.scratchpadIndex // empty' <<<$(state)) != $slot ]]; then
+  wmc window assign-to-scratchpad "$win" "$slot" || exit 1
+  assigned=1
+fi
 
-# 3c. Assigning hides the window, but not always by the time we look.
-# Wait for the hide (up to ~1s), then toggle once so the app shows.
-for i in {1..10}; do
-  hidden=$(wmq query windows --window "$win" --fields hidden-reason --json |
-    jq -r '.result.payload.windows[0].hiddenReason // empty')
-  [[ $hidden == scratchpad ]] && { wmc command scratchpad toggle "$slot"; revealed=1; break }
+# 3c. Show it and let it settle (up to ~2s). Assigning hides the window, but
+# not always by the time we look, and a toggle sent while OmniWM is still
+# hiding it can be lost: so toggle only while it reads hidden on the
+# scratchpad, and give each toggle 0.3s. Done when it shows on <slot> with the
+# same frame twice in a row. After our own assign it reads shown for a moment
+# before OmniWM hides it, so then it only counts once we've toggled it back.
+prev= shown= toggled=
+for i in {1..20}; do
+  info=$(state)
+  if [[ $(jq -r '.hiddenReason // empty' <<<$info) == scratchpad ]]; then
+    wmc command scratchpad toggle "$slot"; toggled=1 prev=; sleep 0.3; continue
+  fi
+  if [[ -n $info && ( -z $assigned || -n $toggled ) && $(jq -r '"\(.scratchpadIndex)\(.hiddenReason)"' <<<$info) == ${slot}null ]]; then
+    [[ $info == $prev ]] && { shown=1; break }
+    prev=$info
+  fi
   sleep 0.1
 done
+[[ -n $shown ]] || exit 0
 
-# 4. First launch only: size and center the window once it's showing.
-[[ -n $launched && -n $revealed ]] || exit 0
-
-# Wait (up to ~1s) until it's visible and its frame stops changing.
-prev=
-for i in {1..10}; do
-  sleep 0.1
-  info=$(wmq query windows --window "$win" --fields pid,frame,display,hidden-reason --json |
-    jq -c '.result.payload.windows[0] // empty')
-  [[ -z $info || -n $(jq -r '.hiddenReason // empty' <<<$info) ]] && continue
-  [[ $info == $prev ]] && break      # same frame twice in a row = settled
-  prev=$info
-done
-[[ -n $info && -z $(jq -r '.hiddenReason // empty' <<<$info) ]] || exit 0
-
-# OmniWM frames use macOS screen coordinates (origin at the bottom-left of the
-# main display, y up). System Events wants top-left, y down from the top of
-# the main display, so: top = mainHeight - (y + height).
-read -r pid w h x top <<<$(wmq query displays --fields id,is-main,frame,visible-frame --json |
-  jq -r --argjson win "$info" --argjson max $MAX --argjson shrink $SHRINK '
-  .result.payload.displays as $ds
-  | ($ds[] | select(.isMain) | .frame.height) as $mainH
-  | ($ds[] | select(.id == $win.display.id) | .visibleFrame) as $v
-  | (if $win.frame.width  > $v.width  * $max then $v.width  * $shrink else $win.frame.width  end | floor) as $w
-  | (if $win.frame.height > $v.height * $max then $v.height * $shrink else $win.frame.height end | floor) as $h
-  | ($v.x + ($v.width  - $w) / 2 | floor) as $x
-  | ($v.y + ($v.height - $h) / 2) as $y
-  | "\($win.pid) \($w) \($h) \($x) \($mainH - ($y + $h) | floor)"')
-[[ -n $top ]] || exit 0
-
-osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $pid) to tell window 1
-  set size to {$w, $h}
-  set position to {$x, $top}
-end tell" >/dev/null 2>&1
-exit 0
+# 4. Same sizing and centering as caps + ' (Swift helper, about 50 ms).
+exec ${0:A:h}/omniwm-center $win

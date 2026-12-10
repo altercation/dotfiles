@@ -120,7 +120,12 @@ defaults write NSGlobalDomain AppleScrollerPagingBehavior -bool true
 defaults write NSGlobalDomain NSTableViewDefaultSizeMode -int 1
 
 # Prefer tabs when opening documents: manual | always | fullscreen. Default: fullscreen.
-defaults write NSGlobalDomain AppleWindowTabbingMode -string "always"
+# Not "always": with OmniWM it turns new windows into tabs of an existing
+# window, often a hidden scratchpad one (caps + \ "new Finder window" added a
+# tab to the Finder scratchpad window and brought it up). OmniWM tracks one
+# window per tab group, so tabs also drop out of its management. Set
+# 2026-12-10. Cmd-T still makes tabs on purpose.
+defaults write NSGlobalDomain AppleWindowTabbingMode -string "fullscreen"
 
 # Double-click a window title bar: Maximize (zoom/fill) | Minimize | None. Default: Maximize.
 defaults write NSGlobalDomain AppleActionOnDoubleClick -string "Maximize"

@@ -106,6 +106,7 @@ local settings: OmniWMSettings = {
             id = "4963BAE7-980E-46DB-AA5E-6515361C4A9E",
             initialContainerPrimarySpan = 0.33332999999999996,
             scratchpad = 4,
+            layout = "float",
         },
         {
             assignToWorkspace = "2",
@@ -150,6 +151,11 @@ local settings: OmniWMSettings = {
             assignToWorkspace = "10",
             bundleId = "md.obsidian",
             id = "F3AD3827-DB41-4BAB-8073-F702ABDF39B8",
+        },
+        {
+            bundleId = "com.iconfactory.Tot",
+            id = "7564C1BF-C05A-42D9-8BAB-C5F47C9F8925",
+            scratchpad = 3,
         },
     },
     appTheming = {
