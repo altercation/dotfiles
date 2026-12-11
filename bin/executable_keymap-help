@@ -13,7 +13,7 @@
 ObjC.import('Cocoa');
 
 const FILE = '/.config/karabiner/help.pdf'; // under $HOME; override with an argument
-const FIT = 0.66;                            // max fraction of the display, each axis
+const FIT = 0.76;                            // max fraction of the display, each axis
 
 function run(argv) {
   const path = argv[0] || $.NSHomeDirectory().js + FILE;
