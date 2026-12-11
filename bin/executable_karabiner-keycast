@@ -11,7 +11,8 @@
                               (see COMBOS)
     karabiner-keycast off     switch back to the profile you came from and
                               stop the overlay
-    karabiner-keycast status  which profile is selected; is the overlay running
+    karabiner-keycast status  which profile is selected; is the overlay running;
+                              warns if your profile changed (goku) since `on`
     karabiner-keycast labels  print each rule's labels (changes nothing);
                               --all lists every combo label too
     karabiner-keycast build FILE
@@ -36,6 +37,7 @@ Needs Karabiner-Elements 16.2 or later, and the Xcode command line tools for
 the overlay. Standard library only.
 """
 import copy
+import hashlib
 import json
 import os
 import subprocess
@@ -344,10 +346,36 @@ def read_state():
         return None
 
 
-def write_state(name):
+def write_state(name, fingerprint):
     os.makedirs(STATE, exist_ok=True)
     with open(os.path.join(STATE, "source-profile"), "w") as f:
         f.write(name + "\n")
+    with open(os.path.join(STATE, "source-fingerprint"), "w") as f:
+        f.write(fingerprint + "\n")
+
+
+def fingerprint(config, name):
+    """A hash of profile `name`'s settings (not its name or selection), to
+    tell whether it has changed since Keycast was built from it."""
+    p = next((p for p in config["profiles"] if p["name"] == name), None)
+    if p is None:
+        return ""
+    p = {k: v for k, v in p.items() if k not in ("name", "selected")}
+    return hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()
+
+
+def stale_warning(config):
+    """A warning if Keycast is selected but its source profile has changed
+    since `on` built it (e.g. goku recompiled it), else ''."""
+    source = read_state()
+    try:
+        built_from = open(os.path.join(STATE, "source-fingerprint")).read().strip()
+    except OSError:
+        return ""   # built before fingerprints were kept
+    if source and fingerprint(config, source) != built_from:
+        return (f"warning: {source} has changed since Keycast was built from it, so the active rules are"
+                f" out of date. Run `karabiner-keycast on` to rebuild, or `off` to go back to {source}.")
+    return ""
 
 
 def lint(profile):
@@ -437,7 +465,12 @@ def main(argv):
 
     if cmd == "status":
         pid = overlay_pid()
-        print(current_profile() + (f" (overlay running, pid {pid})" if pid else ""))
+        cur = current_profile()
+        print(cur + (f" (overlay running, pid {pid})" if pid else ""))
+        warning = stale_warning(config) if cur == PROFILE else ""
+        if warning:
+            print(warning, file=sys.stderr)
+            return 1
     elif cmd == "labels":
         _, source, keycast = build(config)
         print(f"# from profile {source}; [x] = a latched layer's own line, up until it's turned off")
@@ -479,7 +512,7 @@ def main(argv):
                 return 1
         else:
             overlay_stop()
-        write_state(source)
+        write_state(source, fingerprint(config, source))
         write_config(out)
         r = cli("--select-profile", PROFILE)
         print(f"Keycast on (from {source}, {DISPLAY})" if r.returncode == 0 else r.stderr.strip())

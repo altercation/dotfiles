@@ -201,150 +201,151 @@
  ;; Quick find of bundle id with: `osascript -e 'id of app "Application Name"'`
 
  :applications {;; BEGIN AUTOUPDATED APPS
-  :1blocker ["^com\\.khanov\\.BlockerX$"]
-  :1password ["^com\\.1password\\.1password$"]
-  :1password-for-safari ["^com\\.1password\\.safari$"]
-  :acrobat-distiller ["^com\\.adobe\\.distiller$"]
-  :actions-for-obsidian ["^co\\.zottmann\\.ActionsForObsidian$"]
-  :adobe-acrobat ["^com\\.adobe\\.Acrobat\\.Pro$"]
-  :adobe-audition-2027 ["^com\\.adobe\\.Audition$"]
-  :adobe-creative-cloud-diagnostics ["^com\\.adobe\\.cc\\.Adobe-Creative-Cloud-Diagnostics$"]
-  :adobe-illustrator ["^com\\.adobe\\.illustrator$"]
-  :adobe-indesign-2027 ["^com\\.adobe\\.InDesign$"]
-  :adobe-lightroom ["^com\\.adobe\\.lightroomCC$"]
-  :adobe-media-encoder-2027 ["^com\\.adobe\\.ame\\.application\\.27$"]
-  :adobe-photoshop-2027 ["^com\\.adobe\\.Photoshop$"]
-  :adobe-premiere-pro-2027 ["^com\\.adobe\\.PremierePro\\.27$"]
-  :agcontroller ["^com\\.yamaha\\.music\\.AGController$"]
-  :anki ["^net\\.ankiweb\\.anki$"]
-  :audio-hijack ["^com\\.rogueamoeba\\.audiohijack$"]
-  :basicclips ["^BasicAppleGuy\\.BasicClips$"]
-  :betterdisplay ["^pro\\.betterdisplay\\.BetterDisplay$"]
-  :blackmagic-disk-speed-test ["^com\\.blackmagic-design\\.DiskSpeedTest$"]
-  :bleunlock ["^jp\\.sone\\.BLEUnlock$"]
-  :bluetooth-inspector ["^com\\.georgegarside\\.bluetoothinspector$"]
-  :calibre ["^net\\.kovidgoyal\\.calibre$"]
-  :carbon-copy-cloner ["^com\\.bombich\\.ccc$"]
-  :ccxprocess ["^com\\.adobe\\.CCXProcess$"]
-  :cheatsheet ["^maccatalyst\\.com\\.overdesigned\\.Cheatsheet$"]
-  :claude ["^com\\.anthropic\\.claudefordesktop$"]
-  :clop ["^com\\.lowtechguys\\.Clop$"]
-  :cmux ["^com\\.cmuxterm\\.app$"]
-  :contact-sheets ["^com\\.apple\\.ScriptEditor\\.id\\.Contact-Sheets$"]
-  :controllerforhomekit ["^com\\.janandre\\.HomeKitTimers$"]
-  :core-sync ["^com\\.adobe\\.accmac$"]
-  :creative-cloud ["^com\\.adobe\\.acc\\.AdobeCreativeCloud$"]
-  :creative-cloud-uninstaller ["^com\\.adobe\\.ACCC\\.Uninstaller$"]
-  :cursor-pro ["^de\\.ixeau\\.CursorPro$"]
-  :dash ["^com\\.kapeli\\.dashdoc$"]
-  :devonthink ["^com\\.devon-technologies\\.think$"]
-  :discord ["^com\\.hnc\\.Discord$"]
-  :dymo-connect ["^com\\.dymo\\.dymo-connect$"]
-  :dymo-connect-support-tool ["^com\\.dymo\\.DYMO-Connect-Support-Tool$"]
-  :dymo.webapi.mac.host ["^com\\.dymo\\.DYMO-WebApi-Mac-Host$"]
-  :fantastical ["^com\\.flexibits\\.fantastical2\\.mac$"]
-  :finalist ["^ca\\.poco\\.Finalist$"]
-  :flighty ["^com\\.flightyapp\\.flighty$"]
-  :fork ["^com\\.DanPristupov\\.Fork$"]
-  :forklift ["^com\\.binarynights\\.ForkLift$"]
-  :fujifilm-x-raw-studio ["^com\\.fujifilm\\.denji\\.X-RAW-STUDIO$"]
-  :garageband ["^com\\.apple\\.garageband10$"]
-  :ghostty ["^com\\.mitchellh\\.ghostty$"]
-  :goodnotes ["^com\\.goodnotesapp\\.x$"]
-  :google-chrome ["^com\\.google\\.Chrome$"]
-  :ham-toolbox ["^de\\.roskosch\\.HAM-Toolbox$"]
-  :handbrake ["^fr\\.handbrake\\.HandBrake$"]
-  :homecam ["^com\\.aaronpearce\\.Homecam$"]
-  :imovie ["^com\\.apple\\.iMovieApp$"]
-  :infuse ["^com\\.firecore\\.infuse$"]
-  :istat-menus ["^com\\.bjango\\.istatmenus$"]
-  :just-press-record ["^com\\.openplanetsoftware\\.Just-Press-Record-for-iOS$"]
-  :kagi-for-safari ["^com\\.kagimacOS\\.Kagi-Search$"]
-  :kagi-news ["^com\\.kagi\\.news$"]
-  :karabiner-elements ["^org\\.pqrs\\.Karabiner-Elements\\.Settings$"]
-  :karabiner-eventviewer ["^org\\.pqrs\\.Karabiner-EventViewer$"]
-  :katalog ["^com\\.musickatalog\\.katalog$"]
-  :keyboard-maestro ["^com\\.stairways\\.keyboardmaestro\\.editor$"]
-  :keyboardcleantool ["^com\\.hegenberg\\.KeyboardCleanTool$"]
-  :keynote-creator-studio ["^com\\.apple\\.Keynote$"]
-  :keystroke-pro ["^de\\.ixeau\\.KeystrokePro2$"]
-  :lastbook ["^local\\.lastbook\\.desktop$"]
-  :little-snitch ["^at\\.obdev\\.littlesnitch$"]
-  :loopback ["^com\\.rogueamoeba\\.Loopback$"]
-  :macpacker ["^com\\.sarensx\\.MacPacker$"]
-  :macusb ["^com\\.kruszoneq\\.macUSB$"]
-  :macwhisper ["^com\\.goodsnooze\\.MacWhisper$"]
-  :make-calendar ["^com\\.apple\\.ScriptEditor\\.id\\.Make-Calendar$"]
-  :mela ["^recipes\\.mela\\.appkit$"]
-  :msgfiler-4 ["^com\\.atow\\.MsgFiler4$"]
-  :nitro ["^com\\.gentlemencoders\\.nitro$"]
-  :numbers-creator-studio ["^com\\.apple\\.Numbers$"]
-  :obsidian ["^md\\.obsidian$"]
-  :obsidian-web-clipper ["^md\\.obsidian\\.Obsidian-Web-Clipper$"]
-  :omniwm ["^com\\.barut\\.OmniWM$"]
-  :ooooo ["^build\\.bru\\.Ooooo$"]
-  :openin ["^app\\.loshadki\\.OpenIn$"]
-  :pages-creator-studio ["^com\\.apple\\.Pages$"]
-  :parallels-desktop ["^com\\.parallels\\.desktop\\.console$"]
-  :parcel ["^com\\.mr-brightside\\.myParcel$"]
-  :pdf-viewer ["^com\\.pspdfkit\\.viewer$"]
-  :pipifier ["^de\\.APPenzeller\\.PiPifier$"]
-  :prefab ["^ly\\.davidkel\\.Prefab$"]
-  :pull-bar-pro ["^com\\.pavelmakhov\\.pull-bar-pro$"]
-  :qr-factory ["^com\\.tunabelly\\.qrfactory3$"]
-  :quicklook-video ["^uk\\.org\\.marginal\\.qlvideo$"]
-  :remind-me-faster ["^chojubo\\.addReminder$"]
-  :rex ["^com\\.superlogical\\.rex$"]
-  :safari ["^com\\.apple\\.Safari$"]
-  :screens-5 ["^com\\.edovia\\.screens\\.5$"]
-  :sdr-control ["^de\\.roskosch\\.MacIcomApp$"]
-  :sf-symbols ["^com\\.apple\\.SFSymbols$"]
-  :signal ["^org\\.whispersystems\\.signal-desktop$"]
-  :signal-beta ["^org\\.whispersystems\\.signal-desktop-beta$"]
-  :simple-podcast-manager ["^com\\.steveneely\\.simple-podcast-manager$"]
-  :sleep-aid ["^com\\.ohanaware\\.sleepAidRG2$"]
-  :soundsource ["^com\\.rogueamoeba\\.soundsource$"]
-  :steam ["^com\\.valvesoftware\\.steam$"]
-  :streaks ["^com\\.streaksapp\\.streak$"]
-  :swinsian ["^com\\.swinsian\\.Swinsian$"]
-  :tableflip ["^de\\.christiantietze\\.TableFlip$"]
-  :tailscale ["^io\\.tailscale\\.ipn\\.macsys$"]
-  :textream ["^dev\\.fka\\.textream$"]
-  :tot ["^com\\.iconfactory\\.Tot$"]
-  :transmission ["^org\\.m0k\\.transmission$"]
-  :tuna ["^com\\.brnbw\\.Tuna$"]
-  :utc-time ["^com\\.sindresorhus\\.UTC-Time$"]
-  :vimari ["^net\\.televator\\.Vimari$"]
-  :visual-studio-code ["^com\\.microsoft\\.VSCode$"]
-  :vlc ["^org\\.videolan\\.vlc$"]
-  :web-archives-for-safari ["^dev\\.armin\\.webarchives$"]
-  :web-gallery ["^com\\.apple\\.ScriptEditor\\.id\\.Web-Gallery$"]
-  :whatcable ["^uk\\.whatcable\\.whatcable$"]
-  :whatsapp ["^net\\.whatsapp\\.WhatsApp$"]
-  :wifi-explorer ["^wifiexplorer$"]
-  :wireshark ["^$"]
-  :yubico-authenticator ["^com\\.yubico\\.yubioath$"]
-  :zoom.us ["^us\\.zoom\\.xos$"]
-                ;; END AUTOUPDATED APPS
-                ;; anything below here will be retained on script run
+                :1blocker ["^com\\.khanov\\.BlockerX$"]
+                :1password ["^com\\.1password\\.1password$"]
+                :1password-for-safari ["^com\\.1password\\.safari$"]
+                :acrobat-distiller ["^com\\.adobe\\.distiller$"]
+                :actions-for-obsidian ["^co\\.zottmann\\.ActionsForObsidian$"]
+                :adobe-acrobat ["^com\\.adobe\\.Acrobat\\.Pro$"]
+                :adobe-audition-2027 ["^com\\.adobe\\.Audition$"]
+                :adobe-creative-cloud-diagnostics ["^com\\.adobe\\.cc\\.Adobe-Creative-Cloud-Diagnostics$"]
+                :adobe-illustrator ["^com\\.adobe\\.illustrator$"]
+                :adobe-indesign-2027 ["^com\\.adobe\\.InDesign$"]
+                :adobe-lightroom ["^com\\.adobe\\.lightroomCC$"]
+                :adobe-media-encoder-2027 ["^com\\.adobe\\.ame\\.application\\.27$"]
+                :adobe-photoshop-2027 ["^com\\.adobe\\.Photoshop$"]
+                :adobe-premiere-pro-2027 ["^com\\.adobe\\.PremierePro\\.27$"]
+                :agcontroller ["^com\\.yamaha\\.music\\.AGController$"]
+                :anki ["^net\\.ankiweb\\.anki$"]
+                :audio-hijack ["^com\\.rogueamoeba\\.audiohijack$"]
+                :basicclips ["^BasicAppleGuy\\.BasicClips$"]
+                :betterdisplay ["^pro\\.betterdisplay\\.BetterDisplay$"]
+                :blackmagic-disk-speed-test ["^com\\.blackmagic-design\\.DiskSpeedTest$"]
+                :bleunlock ["^jp\\.sone\\.BLEUnlock$"]
+                :bluetooth-inspector ["^com\\.georgegarside\\.bluetoothinspector$"]
+                :calibre ["^net\\.kovidgoyal\\.calibre$"]
+                :carbon-copy-cloner ["^com\\.bombich\\.ccc$"]
+                :ccxprocess ["^com\\.adobe\\.CCXProcess$"]
+                :cheatsheet ["^maccatalyst\\.com\\.overdesigned\\.Cheatsheet$"]
+                :claude ["^com\\.anthropic\\.claudefordesktop$"]
+                :clop ["^com\\.lowtechguys\\.Clop$"]
+                :cmux ["^com\\.cmuxterm\\.app$"]
+                :contact-sheets ["^com\\.apple\\.ScriptEditor\\.id\\.Contact-Sheets$"]
+                :controllerforhomekit ["^com\\.janandre\\.HomeKitTimers$"]
+                :core-sync ["^com\\.adobe\\.accmac$"]
+                :creative-cloud ["^com\\.adobe\\.acc\\.AdobeCreativeCloud$"]
+                :creative-cloud-uninstaller ["^com\\.adobe\\.ACCC\\.Uninstaller$"]
+                :cursor-pro ["^de\\.ixeau\\.CursorPro$"]
+                :dash ["^com\\.kapeli\\.dashdoc$"]
+                :devonthink ["^com\\.devon-technologies\\.think$"]
+                :discord ["^com\\.hnc\\.Discord$"]
+                :dymo-connect ["^com\\.dymo\\.dymo-connect$"]
+                :dymo-connect-support-tool ["^com\\.dymo\\.DYMO-Connect-Support-Tool$"]
+                :dymo.webapi.mac.host ["^com\\.dymo\\.DYMO-WebApi-Mac-Host$"]
+                :fantastical ["^com\\.flexibits\\.fantastical2\\.mac$"]
+                :finalist ["^ca\\.poco\\.Finalist$"]
+                :flighty ["^com\\.flightyapp\\.flighty$"]
+                :fork ["^com\\.DanPristupov\\.Fork$"]
+                :forklift ["^com\\.binarynights\\.ForkLift$"]
+                :fujifilm-x-raw-studio ["^com\\.fujifilm\\.denji\\.X-RAW-STUDIO$"]
+                :garageband ["^com\\.apple\\.garageband10$"]
+                :ghostty ["^com\\.mitchellh\\.ghostty$"]
+                :goodnotes ["^com\\.goodnotesapp\\.x$"]
+                :google-chrome ["^com\\.google\\.Chrome$"]
+                :ham-toolbox ["^de\\.roskosch\\.HAM-Toolbox$"]
+                :handbrake ["^fr\\.handbrake\\.HandBrake$"]
+                :homecam ["^com\\.aaronpearce\\.Homecam$"]
+                :imovie ["^com\\.apple\\.iMovieApp$"]
+                :infuse ["^com\\.firecore\\.infuse$"]
+                :istat-menus ["^com\\.bjango\\.istatmenus$"]
+                :just-press-record ["^com\\.openplanetsoftware\\.Just-Press-Record-for-iOS$"]
+                :kagi-for-safari ["^com\\.kagimacOS\\.Kagi-Search$"]
+                :kagi-news ["^com\\.kagi\\.news$"]
+                :karabiner-elements ["^org\\.pqrs\\.Karabiner-Elements\\.Settings$"]
+                :karabiner-eventviewer ["^org\\.pqrs\\.Karabiner-EventViewer$"]
+                :katalog ["^com\\.musickatalog\\.katalog$"]
+                :keyboard-maestro ["^com\\.stairways\\.keyboardmaestro\\.editor$"]
+                :keyboardcleantool ["^com\\.hegenberg\\.KeyboardCleanTool$"]
+                :keynote-creator-studio ["^com\\.apple\\.Keynote$"]
+                :keystroke-pro ["^de\\.ixeau\\.KeystrokePro2$"]
+                :lastbook ["^local\\.lastbook\\.desktop$"]
+                :little-snitch ["^at\\.obdev\\.littlesnitch$"]
+                :loopback ["^com\\.rogueamoeba\\.Loopback$"]
+                :macpacker ["^com\\.sarensx\\.MacPacker$"]
+                :macusb ["^com\\.kruszoneq\\.macUSB$"]
+                :macwhisper ["^com\\.goodsnooze\\.MacWhisper$"]
+                :make-calendar ["^com\\.apple\\.ScriptEditor\\.id\\.Make-Calendar$"]
+                :mela ["^recipes\\.mela\\.appkit$"]
+                :msgfiler-4 ["^com\\.atow\\.MsgFiler4$"]
+                :nitro ["^com\\.gentlemencoders\\.nitro$"]
+                :numbers-creator-studio ["^com\\.apple\\.Numbers$"]
+                :obsidian ["^md\\.obsidian$"]
+                :obsidian-web-clipper ["^md\\.obsidian\\.Obsidian-Web-Clipper$"]
+                :omniwm ["^com\\.barut\\.OmniWM$"]
+                :ooooo ["^build\\.bru\\.Ooooo$"]
+                :openin ["^app\\.loshadki\\.OpenIn$"]
+                :pages-creator-studio ["^com\\.apple\\.Pages$"]
+                :parallels-desktop ["^com\\.parallels\\.desktop\\.console$"]
+                :parcel ["^com\\.mr-brightside\\.myParcel$"]
+                :pdf-viewer ["^com\\.pspdfkit\\.viewer$"]
+                :pipifier ["^de\\.APPenzeller\\.PiPifier$"]
+                :prefab ["^ly\\.davidkel\\.Prefab$"]
+                :pull-bar-pro ["^com\\.pavelmakhov\\.pull-bar-pro$"]
+                :qr-factory ["^com\\.tunabelly\\.qrfactory3$"]
+                :quicklook-video ["^uk\\.org\\.marginal\\.qlvideo$"]
+                :remind-me-faster ["^chojubo\\.addReminder$"]
+                :rex ["^com\\.superlogical\\.rex$"]
+                :safari ["^com\\.apple\\.Safari$"]
+                :screens-5 ["^com\\.edovia\\.screens\\.5$"]
+                :sdr-control ["^de\\.roskosch\\.MacIcomApp$"]
+                :sf-symbols ["^com\\.apple\\.SFSymbols$"]
+                :signal ["^org\\.whispersystems\\.signal-desktop$"]
+                :signal-beta ["^org\\.whispersystems\\.signal-desktop-beta$"]
+                :simple-podcast-manager ["^com\\.steveneely\\.simple-podcast-manager$"]
+                :sleep-aid ["^com\\.ohanaware\\.sleepAidRG2$"]
+                :soundsource ["^com\\.rogueamoeba\\.soundsource$"]
+                :steam ["^com\\.valvesoftware\\.steam$"]
+                :streaks ["^com\\.streaksapp\\.streak$"]
+                :swinsian ["^com\\.swinsian\\.Swinsian$"]
+                :tableflip ["^de\\.christiantietze\\.TableFlip$"]
+                :tailscale ["^io\\.tailscale\\.ipn\\.macsys$"]
+                :textream ["^dev\\.fka\\.textream$"]
+                :tot ["^com\\.iconfactory\\.Tot$"]
+                :transmission ["^org\\.m0k\\.transmission$"]
+                :tuna ["^com\\.brnbw\\.Tuna$"]
+                :utc-time ["^com\\.sindresorhus\\.UTC-Time$"]
+                :vimari ["^net\\.televator\\.Vimari$"]
+                :visual-studio-code ["^com\\.microsoft\\.VSCode$"]
+                :vlc ["^org\\.videolan\\.vlc$"]
+                :web-archives-for-safari ["^dev\\.armin\\.webarchives$"]
+                :web-gallery ["^com\\.apple\\.ScriptEditor\\.id\\.Web-Gallery$"]
+                :whatcable ["^uk\\.whatcable\\.whatcable$"]
+                :whatsapp ["^net\\.whatsapp\\.WhatsApp$"]
+                :wifi-explorer ["^wifiexplorer$"]
+                :wireshark ["^$"]
+                :yubico-authenticator ["^com\\.yubico\\.yubioath$"]
+                :zoom.us ["^us\\.zoom\\.xos$"]
+                              ;; END AUTOUPDATED APPS
+                              ;; anything below here will be retained on script run
                 :finder ["^com\\.apple\\.finder$"]
                 :vscode ["^com\\.microsoft\\.VSCode$"]
                 :messages ["^com\\.apple\\.MobileSMS$"]
                 :reminders ["^com\\.apple\\.reminders$"]
                 :notes ["^com\\.apple\\.Notes$"]
-                :music ["^com\\.apple\\.Music$"];;
+                :mail ["^com\\.apple\\.mail$"]
+                :music ["^com\\.apple\\.Music$"]
                 ;;
                 ;; APPS TO OVERRIDE HJKL BEHAVIOR (use as arrow keys)
                 :hjkl-arrow-apps ["^com\\.brnbw\\.Tuna$"
-                                  "^com\\.barut\\.OmniWM$"]
+                                  "^com\\.barut\\.OmniWM$"]}
                 ;;  
- };applications
+ ;applications
 
  :froms {:sidebar-toggle       {:key :b}        ; wm-mode + b         (main/left sidebar)
          :sidebar-toggle-alt   {:key :!SSb} ; wm-mode + shift + b (alternate/right sidebar)
-         :app-palette          {:key :!SSspacebar}
+         :app-palette          {:key :!SSspacebar}}
          ;;
- };froms
+ ;froms
 
  ;; The :tos below (to-hyperL/to-hyperR) are no longer used by any rule; here for reference
  ;; The :lazy option kept a held-and-released hyper key from firing;
@@ -383,9 +384,9 @@
              :wsmode-on "/opt/homebrew/bin/omniwmctl shell set wsmode 1"
              :wsmode-off "/opt/homebrew/bin/omniwmctl shell unset wsmode; /opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"
              :wsmode-cmd-on "/opt/homebrew/bin/omniwmctl shell set wsmode.cmd 1"
-             :wsmode-cmd-off "/opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"
+             :wsmode-cmd-off "/opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"}
              ;;
-};templates
+;templates
 
  :main [;; primary rule blocks (each shows as named entry in the Karabiner GUI)
 
@@ -410,8 +411,8 @@
                  [:f7  [:oid "com.swinsian.Swinsian"]   :modal]   ; caps + rw = flac player (swinsian)
                  [:f8  [:oid "com.apple.Music"]         :modal]   ; caps + play = music (apple music or other)
                  [:f9  [:oid "com.firecore.Infuse"]     :modal]   ; caps + ff = video (infuse)
-                 [:f11 :!CTOf13                         :modal]   ; caps + F11 = soundsource window
-                 ]}
+                 [:f11 :!CTOf13                         :modal]]}   ; caps + F11 = soundsource window
+                 
 
         ;; MEDIA-KEYS: F7-F12 act as media keys on every keyboard. cmd/ctrl/opt/shift
         ;; pass through (opt+shift+F11/F12 = fine volume steps); fn+F7..F12 is left
@@ -423,9 +424,9 @@
                  [:#CCTTOOSSf9  :fast_forward]
                  [:#CCTTOOSSf10 :mute]
                  [:#CCTTOOSSf11 :volume_decrement]
-                 [:#CCTTOOSSf12 :volume_increment]
+                 [:#CCTTOOSSf12 :volume_increment]]}
                  ;;
-                 ]}
+                 
 
         {:des "TEST: y = say test phrase" :rules [[:!CTOSy [:test2]]]}
 
@@ -514,10 +515,10 @@
 
                  [:q [{:key :q :modi :left_command :repeat false} ["quit-mode" 0] [:noti :quit]]]
                  [:o [[:omniwm-kill] ["quit-mode" 0] [:noti :quit]]]
-                 [{:any :key_code :modi {:optional :any}} [["quit-mode" 0] [:noti :quit]]]
+                 [{:any :key_code :modi {:optional :any}} [["quit-mode" 0] [:noti :quit]]]]}
 
                  ;;
-                 ]}
+                 
 
         ;; HELP-MODE
         ;;
@@ -534,10 +535,10 @@
         {:des "MODAL-HELP: caps lock + / shows keymap help; any key hides it"
          :rules [:help-mode ;; all rules in this block are for HELP-MODE
 
-                 [{:any :key_code :modi {:optional :any}} [[:keymap-help-hide] ["help-mode" 0]]]
+                 [{:any :key_code :modi {:optional :any}} [[:keymap-help-hide] ["help-mode" 0]]]]}
 
                  ;;
-                 ]}
+                 
 
         ;; WS-LATCH (the workspace layer, latched for one key)
         ;;
@@ -577,10 +578,10 @@
                  [:##7 [[:ws-jump "7"] ["ws-latch" 0]]] [:##8 [[:ws-jump "8"] ["ws-latch" 0]]] [:##9 [[:ws-jump "9"] ["ws-latch" 0]]]
                  [:##0 ["ws-latch" 2]]                                 ; tens: wait for the next digit
                  [:##spacebar [[:ws-jump "prev"] ["ws-latch" 0]]]     ; previous workspace
-                 [{:any :key_code :modi {:optional :any}} [[:ws-jump "--cancel"] ["ws-latch" 0]]]
+                 [{:any :key_code :modi {:optional :any}} [[:ws-jump "--cancel"] ["ws-latch" 0]]]]}
 
                  ;;
-                 ]}
+                 
 
         {:des "WS-LATCH-TENS: after caps lock + tap tab, 0: a digit = workspace 10-19"
          :rules [;; every rule here has the condition ["ws-latch" 2] (after 0)
@@ -590,10 +591,10 @@
                  [:##4 [[:ws-jump "14"] ["ws-latch" 0]] ["ws-latch" 2]] [:##5 [[:ws-jump "15"] ["ws-latch" 0]] ["ws-latch" 2]]
                  [:##6 [[:ws-jump "16"] ["ws-latch" 0]] ["ws-latch" 2]] [:##7 [[:ws-jump "17"] ["ws-latch" 0]] ["ws-latch" 2]]
                  [:##8 [[:ws-jump "18"] ["ws-latch" 0]] ["ws-latch" 2]] [:##9 [[:ws-jump "19"] ["ws-latch" 0]] ["ws-latch" 2]]
-                 [{:any :key_code :modi {:optional :any}} [[:ws-jump "--cancel"] ["ws-latch" 0]] ["ws-latch" 2]]
+                 [{:any :key_code :modi {:optional :any}} [[:ws-jump "--cancel"] ["ws-latch" 0]] ["ws-latch" 2]]]}
 
                  ;;
-                 ]}
+                 
 
         ;; WS-HELD (hold tab): see WS-ACTIVATE. While tab is held, a letter or number
         ;; goes to that workspace (omniwm-workspace-jump, as in WS-LATCH); with cmd
@@ -709,10 +710,10 @@
                  [:6 [:ws-jump "6"]]
                  [:7 [:ws-jump "7"]]
                  [:8 [:ws-jump "8"]]
-                 [:9 [:ws-jump "9"]]
+                 [:9 [:ws-jump "9"]]]}
 
                  ;;
-                 ]}
+                 
 
         {:des "MODAL-CORE: Basic muscle memory shortcuts mapped to the modal layer."
          :rules [:modal ;; all rules in this block are for modal
@@ -757,19 +758,19 @@
                  [:app-palette [:!SCp] :rex]
  
                  ;; / = show keymap help until the next key press (see HELP-MODE)
-                 [:slash [[:keymap-help] ["help-mode" 1]]]
+                 [:slash [[:keymap-help] ["help-mode" 1]]]]}
 
                  ;;
-                 ]}
+                 
 
         {:des "OMNIWM-SCRATCHPADS: Scratchpad apps for quick access, no modal key press."
          :rules [;; scratchpad function keys
                  [:escape [:omniwm-cli "toggle-quake-terminal"]]
                  [:f1 [:omniwm-scratchpad 1 "com.apple.Finder"]]
                  [:f2 [:omniwm-scratchpad 2 "com.iconfactory.Tot"]]
-                 [:f3 [:omniwm-scratchpad 3 "com.apple.MobileSMS"]]
+                 [:f3 [:omniwm-scratchpad 3 "com.apple.MobileSMS"]]]}
                  ;;
-                 ]}
+                 
 
         ;; NOTE: These also are
         {:des "MODAL-FAST-APPS: Spawn/raise/control primary applications."
@@ -786,10 +787,10 @@
                  ;; Fast reminders entry (via remind me faster)
                  ;; keep the follow rule above the 2SHIFT=CAPSLOCK block so it fires first
                  [:right_shift :right_shift :remind-me-faster {:alone :escape}]                 ; app frontmost: tap = esc (dismiss)
-                 [:right_shift :right_shift nil {:alone [:oid "chojubo.addReminder"]}]          ; otherwise: tap = open it
+                 [:right_shift :right_shift nil {:alone [:oid "chojubo.addReminder"]}]]}          ; otherwise: tap = open it
 
                  ;;
-                 ]}
+                 
 
         ;; Layer conditions use the keyword form: :wm-mode means "variable wm-mode is 1",
         ;; the same as ["wm-mode" 1]. As the first item in :rules it applies to every rule after it.
@@ -827,9 +828,9 @@
                  [:!OOl [:omniwm-cli "move right"]]
 
                  ;; cursor mode (ctrl + hjkl)
-                 [:!TTh :left_arrow ]
-                 [:!TTj :down_arrow ]
-                 [:!TTk :up_arrow   ]
+                 [:!TTh :left_arrow]
+                 [:!TTj :down_arrow]
+                 [:!TTk :up_arrow]
                  [:!TTl :right_arrow]
 
                  ;; word jump mode (ctrl + hjkl) option 1
@@ -839,20 +840,20 @@
                  ;;[:!SSl :!Oright_arrow] ;; right a word
 
                  ;; word jump mode (ctrl + hjkl) option 2
-                 [:!SSh :!Ta          ] ;; start of line
-                 [:!SSj :!Oleft_arrow ] ;; left a word
+                 [:!SSh :!Ta] ;; start of line
+                 [:!SSj :!Oleft_arrow] ;; left a word
                  [:!SSk :!Oright_arrow] ;; right a word
-                 [:!SSl :!Te          ] ;; end of line
+                 [:!SSl :!Te] ;; end of line
 
                  ;; arrow keys = NUDGE current window (if floating) - rarely used (emergency reposition)
                  ;; I might get ride of this now that I have a "center the window" function bound to a key
                  [:left_arrow  [:nudge -40   0]] ; left
                  [:down_arrow  [:nudge   0  40]] ; down
                  [:up_arrow    [:nudge   0 -40]] ; up
-                 [:right_arrow [:nudge  40   0]] ; right
+                 [:right_arrow [:nudge  40   0]]]} ; right
 
                  ;;
-                 ]}
+                 
 
         {:des "MODAL-WM-WORKSPACES: Workspace related navigation and movement."
          :rules [:modal ;; all rules in this block are for modal]
@@ -865,9 +866,9 @@
                  [:!SSi          [:omniwm-cli "move-to-workspace up"]]            ; move left a workspace
                  [:!SSo          [:omniwm-cli "move-to-workspace down"]]          ; move right a workspace
                  [:p             [:omniwm-swap-workspaces]]                       ; custom swap up/down ws
-                 [:!CCp          [:omniwm-move-workspace]]                        ; move current ws to the other display (no swap)
+                 [:!CCp          [:omniwm-move-workspace]]]}                        ; move current ws to the other display (no swap)
                  ;;
-                 ]}
+                 
 
         {:des "MODAL-WM-WINDOWS: Window management within OmniWM."
          :rules [:modal ;; all rules in this block are for modal
@@ -883,30 +884,30 @@
                  ;;[:!SSg [:omniwm-split 66.667]]
                  [:hyphen [:omniwm-float]]                              ; toggle float (now floating: centered, shrunk if too big)
                  [:equal_sign [:omniwm-cli-multi "rescue-offscreen-windows"
-                      "raise-all-floating-windows"]]                   ; leeloo dallas multipass
-                 [:!CCt [:omniwm-cli "toggle-column-tabbed"]]            ; toggle tabbed state of col
+                               "raise-all-floating-windows"]]                   ; leeloo dallas multipass
+                 [:!CCt [:omniwm-cli "toggle-column-tabbed"]]]}            ; toggle tabbed state of col
                  ;;
-                 ]}
+                 
 
         {:des "MODAL-WM-MENUS: Access system icons and menus in OmniWM."
          :rules [:modal ;; all rules in this block are for modal
-                 [:m [:omniwm-cli "open-menu-anywhere"]]                 ; key press menu anywhere
+                 [:m [:omniwm-cli "open-menu-anywhere"]]]}                 ; key press menu anywhere
                  ;;[:!SSm [:omniwm-cli "hidden-bar panel"]]                ; key press hidden icons
                  ;;[:!CCm [:omniwm-cli "hidden-bar"]]                ; key press hidden icons
                  ;;
-       ]};
+       ;
 
         {:des "MODAL-WM-MOUSE-BUTTONS: Top level mouse button remapping for omniwm"
          :rules [;; top-level, no layer (but wm specific hence :des)
-                 [{:pkey :button4} [:omniwm-cli "open-menu-anywhere"]]
+                 [{:pkey :button4} [:omniwm-cli "open-menu-anywhere"]]]}
                  ;;
-                 ]}
+                 
 
         {:des "2SHIFT=CAPSLOCK: both shifts together = caps lock toggle"
          :rules [;; top-level, no layer
-                 [{:sim [:left_shift :right_shift] :modi {:optional :any}} :caps_lock nil {:params {:sim 100}}]
+                 [{:sim [:left_shift :right_shift] :modi {:optional :any}} :caps_lock nil {:params {:sim 100}}]]}
                  ;;
-                 ]}
+                 
         ;; optional :any is required or it turns caps lock on but never off
         ;; the "nil" in this rule is a place holder for the conditions slot of this rule
         ;; which is unused, and we was the options map section for the :params in to
@@ -914,29 +915,29 @@
 
         {:des "FAST-LOCK: esc+ctrl = lock screen (cmd+ctrl+q)"
          :rules [;; top-level, no layer
-                 [:!Tescape :!CTq]
+                 [:!Tescape :!CTq]]}
                  ;;
-                 ]}
+                 
 
         {:des "MODAL-UNIVERSAL-SIDEBARS: b = left sidebar toggle (+shift = right sidebar)"
          :rules [:modal ;; all rules in this block are for modal
-                 [:sidebar-toggle [:!SCl] :safari]           ; bookmarks bar
-                 [:sidebar-toggle [:!Sl] :google-chrome]     ; vertical tab sidebar
-                 [:sidebar-toggle [:!CTs] :finder]            ; sidebar
-                 [:sidebar-toggle-alt [:!CSp] :finder]        ; preview
+                 [:sidebar-toggle [:!SCl] :safari]           ; safari bookmarks bar
+                 [:sidebar-toggle [:!Sl] :google-chrome]     ; chrome vertical tab sidebar
+                 [:sidebar-toggle [:!CTs] :finder]           ; finder sidebar
+                 [:sidebar-toggle-alt [:!CSp] :finder]       ; finder preview
                  [:sidebar-toggle [:!COs] :forklift]         ; left nav sidebar
-                 [:sidebar-toggle-alt [:!CSp] :forklift]     ; info pane
-                 [:sidebar-toggle [:!Cb] :vscode]            ; show/hide explorer pane
-                 [:sidebar-toggle-alt [:!COb] :vscode]       ; show/hide secondary sidebar
-                 [:sidebar-toggle [:!COb] :obsidian]         ; toggle left sidebar (assign in app settings)
-                 [:sidebar-toggle-alt [:!CTb] :obsidian]     ; toggle right sidebar (assign in app settings)
-                 [:sidebar-toggle [:!Cb] :claude]            ; show/hide sidebar
-                 [:sidebar-toggle-alt [:!Cperiod] :claude]   ; show/hide sidebar
-                 [:sidebar-toggle [:!Cu] :discord]           ; toggle channel user list
-                 [:sidebar-toggle-alt [:!Cu] :discord]       ; toggle channel user list (duplicate functionality)
-                 [:sidebar-toggle [:!COs] :fantastical]      ; toggle calendar sidebar
-                 [:sidebar-toggle [:!CTs] :reminders]        ; toggle reminders list sidebar
-                 [:sidebar-toggle [:!CTs] :notes]            ; toggle reminders list sidebar
+                 [:sidebar-toggle [:!Cb] :vscode]            ; vsc show/hide explorer pane
+                 [:sidebar-toggle-alt [:!COb] :vscode]       ; vsc show/hide secondary sidebar
+                 [:sidebar-toggle [:!COb] :obsidian]         ; obsidian toggle left sidebar (assign in app settings)
+                 [:sidebar-toggle-alt [:!CTb] :obsidian]     ; obsidian toggle right sidebar (assign in app settings)
+                 [:sidebar-toggle [:!Cb] :claude]            ; claude show/hide sidebar
+                 [:sidebar-toggle-alt [:!Cperiod] :claude]   ; claude show/hide sidebar
+                 [:sidebar-toggle [:!Cu] :discord]           ; discord toggle channel user list
+                 [:sidebar-toggle-alt [:!Cu] :discord]       ; discord toggle channel user list (duplicate functionality)
+                 [:sidebar-toggle [:!COs] :fantastical]      ; fantastical toggle calendar sidebar
+                 [:sidebar-toggle [:!CTs] :reminders]        ; reminders list sidebar
+                 [:sidebar-toggle [:!CTs] :notes]            ; notes sidebar
+                 [:sidebar-toggle [:!CTs] :mail]             ; mail toggle mailboxes sidebar
                  ;; not working... why? [:sidebar-toggle     [:!Oi]   :numbers-creator-studio] ; toggle inspector
                  ;;[:sidebar-toggle     [:!Cb]]                      ; old default: no-app-match = default cmd-b
 
@@ -951,10 +952,10 @@
                  [:sidebar-toggle-alt [:noti :sidebar "no right sidebar toggle mapped"] nil
                   {:delayed {:invoked [:noti :sidebar]    ; nothing else pressed in time, clear after the delay
                              :canceled [:noti :sidebar]}   ; another key pressed first so clear right away
-                   :params {:delay 1500}}]                ; this rule only; Default profile is still :delay 300
+                   :params {:delay 1500}}]]}]}                ; this rule only; Default profile is still :delay 300
 
                  ;;
-                 ]}
+                 
 
-        ] ;; END :main
- } ;; END GOKU CONFIG
+         ;; END :main
+  ;; END GOKU CONFIG

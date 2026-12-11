@@ -169,6 +169,17 @@ local settings: OmniWMSettings = {
             id = "7564C1BF-C05A-42D9-8BAB-C5F47C9F8925",
             scratchpad = 3,
         },
+        {
+            assignToWorkspace = "4",
+            axRole = "AXWindow",
+            axSubrole = "AXStandardWindow",
+            bundleId = "de.roskosch.MacIcomApp",
+            id = "0AC0BAD8-3508-48FD-8572-B2A52667F156",
+            passThrough = {
+                "F20",
+            },
+            initialContainerPrimarySpan = 0.5,
+        },
     },
     appTheming = {
         custom = {},
