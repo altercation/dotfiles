@@ -9,9 +9,9 @@
 ;; export GOKU_EDN_CONFIG_FILE="$HOME/.config/karabiner/karabiner.edn"
 
 ;; INVOCATION AND COMPILATION --------------------------------------------------
-;; `goku` compile EDN to karabiner.json (located in ~/.config/karabiner/)
-;; `gokuw` continually compile, watching EDN config file for changes
-;; `brew services start goku` runs `gokuw` in background as service, saves logs
+;; `goku` - compile EDN to karabiner.json (located in ~/.config/karabiner/)
+;; `gokuw` - continually compile, watching EDN config file for changes
+;; `brew services start goku` - runs `gokuw` in background as service & logs
 ;; to ~/Library/Logs/goku.log
 
 ;; DOCUMENTATION & OFFICIAL SOURCES --------------------------------------------
@@ -132,6 +132,11 @@
 ;; failed was due to the keyboard hardware (blocking)... check those boards!
 ;;                [:!CTOb [:!Cb]]   ;works
 ;;                [:!CTOSSb [:!COb]]  ;FAILS
+;; (Note to others: if you are reading this and wondering what happened, I had
+;; a keyboard that was blocking the left shift key from being pressed with
+;; the `b` key due to cheaping out on the way the hardward was manufactured. It
+;; was a logitech keyboard and not a cheap one, but they still try to save a
+;; penny on their end and as a result I will no longer buy logitech keebs)
 
 {;; START GOKU CONFIG ----------------------------------------------------------
  ;;
@@ -151,8 +156,8 @@
 
  ;; DEVICES --------------------------------------------------------------------
  :devices       {;; define devices
-                ;; vendor_id and product_id can be found in Karabiner EventViewer gui
-                :footswitch [{:vendor_id 13651 :product_id 45057}]}
+                 ;; vendor_id and product_id can be found in Karabiner EventViewer gui
+                 :footswitch [{:vendor_id 13651 :product_id 45057}]}
 
  ;; LAYERS ---------------------------------------------------------------------
  ;; Goku supports two types of builtin layers: simlayers and layers.
@@ -166,8 +171,7 @@
  ;; regular layers for goku consistency. Not really important to do though, I
  ;; don't think. No obvious downside of my handling layers "manually" like this.
  ;;
- ;; Basically in those manually configured layers (opsmode, wmmode which is
- ;; currently merged with opsmode but easily separated back out) I set a "layer"
+ ;; Basically in those manually configured layers (modal, ws-held) I set a "layer"
  ;; variable on press, clear it on release. alone=normal key tap.
  ;;
  ;; caps lock as layer activator is my daily driver and primary mod key.
@@ -197,124 +201,124 @@
  ;; Quick find of bundle id with: `osascript -e 'id of app "Application Name"'`
 
  :applications {;; BEGIN AUTOUPDATED APPS
-  :1blocker ["^com\\.khanov\\.BlockerX$"]
-  :1password ["^com\\.1password\\.1password$"]
-  :1password-for-safari ["^com\\.1password\\.safari$"]
-  :acrobat-distiller ["^com\\.adobe\\.distiller$"]
-  :actions-for-obsidian ["^co\\.zottmann\\.ActionsForObsidian$"]
-  :adobe-acrobat ["^com\\.adobe\\.Acrobat\\.Pro$"]
-  :adobe-audition-2027 ["^com\\.adobe\\.Audition$"]
-  :adobe-creative-cloud-diagnostics ["^com\\.adobe\\.cc\\.Adobe-Creative-Cloud-Diagnostics$"]
-  :adobe-illustrator ["^com\\.adobe\\.illustrator$"]
-  :adobe-indesign-2027 ["^com\\.adobe\\.InDesign$"]
-  :adobe-lightroom ["^com\\.adobe\\.lightroomCC$"]
-  :adobe-media-encoder-2027 ["^com\\.adobe\\.ame\\.application\\.27$"]
-  :adobe-photoshop-2027 ["^com\\.adobe\\.Photoshop$"]
-  :adobe-premiere-pro-2027 ["^com\\.adobe\\.PremierePro\\.27$"]
-  :agcontroller ["^com\\.yamaha\\.music\\.AGController$"]
-  :anki ["^net\\.ankiweb\\.anki$"]
-  :audio-hijack ["^com\\.rogueamoeba\\.audiohijack$"]
-  :betterdisplay ["^pro\\.betterdisplay\\.BetterDisplay$"]
-  :blackmagic-disk-speed-test ["^com\\.blackmagic-design\\.DiskSpeedTest$"]
-  :bleunlock ["^jp\\.sone\\.BLEUnlock$"]
-  :bluetooth-inspector ["^com\\.georgegarside\\.bluetoothinspector$"]
-  :calibre ["^net\\.kovidgoyal\\.calibre$"]
-  :carbon-copy-cloner ["^com\\.bombich\\.ccc$"]
-  :ccxprocess ["^com\\.adobe\\.CCXProcess$"]
-  :cheatsheet ["^maccatalyst\\.com\\.overdesigned\\.Cheatsheet$"]
-  :claude ["^com\\.anthropic\\.claudefordesktop$"]
-  :cmux ["^com\\.cmuxterm\\.app$"]
-  :contact-sheets ["^com\\.apple\\.ScriptEditor\\.id\\.Contact-Sheets$"]
-  :controllerforhomekit ["^com\\.janandre\\.HomeKitTimers$"]
-  :core-sync ["^com\\.adobe\\.accmac$"]
-  :creative-cloud ["^com\\.adobe\\.acc\\.AdobeCreativeCloud$"]
-  :creative-cloud-uninstaller ["^com\\.adobe\\.ACCC\\.Uninstaller$"]
-  :cursor-pro ["^de\\.ixeau\\.CursorPro$"]
-  :dash ["^com\\.kapeli\\.dashdoc$"]
-  :devonthink ["^com\\.devon-technologies\\.think$"]
-  :dfdu ["^app\\.dfdu$"]
-  :discord ["^com\\.hnc\\.Discord$"]
-  :fantastical ["^com\\.flexibits\\.fantastical2\\.mac$"]
-  :flighty ["^com\\.flightyapp\\.flighty$"]
-  :fork ["^com\\.DanPristupov\\.Fork$"]
-  :forklift ["^com\\.binarynights\\.ForkLift$"]
-  :fujifilm-x-raw-studio ["^com\\.fujifilm\\.denji\\.X-RAW-STUDIO$"]
-  :garageband ["^com\\.apple\\.garageband10$"]
-  :ghostty ["^com\\.mitchellh\\.ghostty$"]
-  :goodnotes ["^com\\.goodnotesapp\\.x$"]
-  :google-chrome ["^com\\.google\\.Chrome$"]
-  :ham-toolbox ["^de\\.roskosch\\.HAM-Toolbox$"]
-  :homecam ["^com\\.aaronpearce\\.Homecam$"]
-  :imovie ["^com\\.apple\\.iMovieApp$"]
-  :infuse ["^com\\.firecore\\.infuse$"]
-  :kagi-for-safari ["^com\\.kagimacOS\\.Kagi-Search$"]
-  :kagi-news ["^com\\.kagi\\.news$"]
-  :karabiner-elements ["^org\\.pqrs\\.Karabiner-Elements\\.Settings$"]
-  :karabiner-eventviewer ["^org\\.pqrs\\.Karabiner-EventViewer$"]
-  :katalog ["^com\\.musickatalog\\.katalog$"]
-  :keyboard-maestro ["^com\\.stairways\\.keyboardmaestro\\.editor$"]
-  :keyboardcleantool ["^com\\.hegenberg\\.KeyboardCleanTool$"]
-  :keynote-creator-studio ["^com\\.apple\\.Keynote$"]
-  :keystroke-pro ["^de\\.ixeau\\.KeystrokePro2$"]
-  :lastbook ["^local\\.lastbook\\.desktop$"]
-  :little-snitch ["^at\\.obdev\\.littlesnitch$"]
-  :loopback ["^com\\.rogueamoeba\\.Loopback$"]
-  :macwhisper ["^com\\.goodsnooze\\.MacWhisper$"]
-  :make-calendar ["^com\\.apple\\.ScriptEditor\\.id\\.Make-Calendar$"]
-  :mela ["^recipes\\.mela\\.appkit$"]
-  :msgfiler-4 ["^com\\.atow\\.MsgFiler4$"]
-  :nitro ["^com\\.gentlemencoders\\.nitro$"]
-  :numbers-creator-studio ["^com\\.apple\\.Numbers$"]
-  :obsidian ["^md\\.obsidian$"]
-  :obsidian-web-clipper ["^md\\.obsidian\\.Obsidian-Web-Clipper$"]
-  :omniwm ["^com\\.barut\\.OmniWM$"]
-  :ooooo ["^build\\.bru\\.Ooooo$"]
-  :openin ["^app\\.loshadki\\.OpenIn$"]
-  :pages-creator-studio ["^com\\.apple\\.Pages$"]
-  :parallels-desktop ["^com\\.parallels\\.desktop\\.console$"]
-  :parcel ["^com\\.mr-brightside\\.myParcel$"]
-  :pdf-viewer ["^com\\.pspdfkit\\.viewer$"]
-  :qr-factory ["^com\\.tunabelly\\.qrfactory3$"]
-  :quicklook-video ["^uk\\.org\\.marginal\\.qlvideo$"]
-  :remind-me-faster ["^chojubo\\.addReminder$"]
-  :rex ["^com\\.superlogical\\.rex$"]
-  :safari ["^com\\.apple\\.Safari$"]
-  :screens-5 ["^com\\.edovia\\.screens\\.5$"]
-  :sdr-control ["^de\\.roskosch\\.MacIcomApp$"]
-  :signal ["^org\\.whispersystems\\.signal-desktop$"]
-  :signal-beta ["^org\\.whispersystems\\.signal-desktop-beta$"]
-  :simple-podcast-manager ["^com\\.steveneely\\.simple-podcast-manager$"]
-  :sleep-aid ["^com\\.ohanaware\\.sleepAidRG2$"]
-  :soundsource ["^com\\.rogueamoeba\\.soundsource$"]
-  :steam ["^com\\.valvesoftware\\.steam$"]
-  :streaks ["^com\\.streaksapp\\.streak$"]
-  :swinsian ["^com\\.swinsian\\.Swinsian$"]
-  :tableflip ["^de\\.christiantietze\\.TableFlip$"]
-  :tailscale ["^io\\.tailscale\\.ipn\\.macsys$"]
-  :tot ["^com\\.iconfactory\\.Tot$"]
-  :transmission ["^org\\.m0k\\.transmission$"]
-  :tuna ["^com\\.brnbw\\.Tuna$"]
-  :utc-time ["^com\\.sindresorhus\\.UTC-Time$"]
-  :vimari ["^net\\.televator\\.Vimari$"]
-  :visual-studio-code ["^com\\.microsoft\\.VSCode$"]
-  :vlc ["^org\\.videolan\\.vlc$"]
-  :web-archives-for-safari ["^dev\\.armin\\.webarchives$"]
-  :web-gallery ["^com\\.apple\\.ScriptEditor\\.id\\.Web-Gallery$"]
-  :whatcable ["^uk\\.whatcable\\.whatcable$"]
-  :whatsapp ["^net\\.whatsapp\\.WhatsApp$"]
-  :wifi-explorer ["^wifiexplorer$"]
-  :wireshark ["^$"]
-  :yubico-authenticator ["^com\\.yubico\\.yubioath$"]
-  :zoom.us ["^us\\.zoom\\.xos$"]
-  ;; END AUTOUPDATED APPS
-  ;; anything below here will be retained on script run
-  :finder ["^com\\.apple\\.finder$"]
-  :vscode ["^com\\.microsoft\\.VSCode$"]
-  :messages ["^com\\.apple\\.MobileSMS$"]
-  :reminders ["^com\\.apple\\.reminders$"]
-  :notes ["^com\\.apple\\.Notes$"]
-  :music ["^com\\.apple\\.Music$"]
-  ;;
+                :1blocker ["^com\\.khanov\\.BlockerX$"]
+                :1password ["^com\\.1password\\.1password$"]
+                :1password-for-safari ["^com\\.1password\\.safari$"]
+                :acrobat-distiller ["^com\\.adobe\\.distiller$"]
+                :actions-for-obsidian ["^co\\.zottmann\\.ActionsForObsidian$"]
+                :adobe-acrobat ["^com\\.adobe\\.Acrobat\\.Pro$"]
+                :adobe-audition-2027 ["^com\\.adobe\\.Audition$"]
+                :adobe-creative-cloud-diagnostics ["^com\\.adobe\\.cc\\.Adobe-Creative-Cloud-Diagnostics$"]
+                :adobe-illustrator ["^com\\.adobe\\.illustrator$"]
+                :adobe-indesign-2027 ["^com\\.adobe\\.InDesign$"]
+                :adobe-lightroom ["^com\\.adobe\\.lightroomCC$"]
+                :adobe-media-encoder-2027 ["^com\\.adobe\\.ame\\.application\\.27$"]
+                :adobe-photoshop-2027 ["^com\\.adobe\\.Photoshop$"]
+                :adobe-premiere-pro-2027 ["^com\\.adobe\\.PremierePro\\.27$"]
+                :agcontroller ["^com\\.yamaha\\.music\\.AGController$"]
+                :anki ["^net\\.ankiweb\\.anki$"]
+                :audio-hijack ["^com\\.rogueamoeba\\.audiohijack$"]
+                :betterdisplay ["^pro\\.betterdisplay\\.BetterDisplay$"]
+                :blackmagic-disk-speed-test ["^com\\.blackmagic-design\\.DiskSpeedTest$"]
+                :bleunlock ["^jp\\.sone\\.BLEUnlock$"]
+                :bluetooth-inspector ["^com\\.georgegarside\\.bluetoothinspector$"]
+                :calibre ["^net\\.kovidgoyal\\.calibre$"]
+                :carbon-copy-cloner ["^com\\.bombich\\.ccc$"]
+                :ccxprocess ["^com\\.adobe\\.CCXProcess$"]
+                :cheatsheet ["^maccatalyst\\.com\\.overdesigned\\.Cheatsheet$"]
+                :claude ["^com\\.anthropic\\.claudefordesktop$"]
+                :cmux ["^com\\.cmuxterm\\.app$"]
+                :contact-sheets ["^com\\.apple\\.ScriptEditor\\.id\\.Contact-Sheets$"]
+                :controllerforhomekit ["^com\\.janandre\\.HomeKitTimers$"]
+                :core-sync ["^com\\.adobe\\.accmac$"]
+                :creative-cloud ["^com\\.adobe\\.acc\\.AdobeCreativeCloud$"]
+                :creative-cloud-uninstaller ["^com\\.adobe\\.ACCC\\.Uninstaller$"]
+                :cursor-pro ["^de\\.ixeau\\.CursorPro$"]
+                :dash ["^com\\.kapeli\\.dashdoc$"]
+                :devonthink ["^com\\.devon-technologies\\.think$"]
+                :dfdu ["^app\\.dfdu$"]
+                :discord ["^com\\.hnc\\.Discord$"]
+                :fantastical ["^com\\.flexibits\\.fantastical2\\.mac$"]
+                :flighty ["^com\\.flightyapp\\.flighty$"]
+                :fork ["^com\\.DanPristupov\\.Fork$"]
+                :forklift ["^com\\.binarynights\\.ForkLift$"]
+                :fujifilm-x-raw-studio ["^com\\.fujifilm\\.denji\\.X-RAW-STUDIO$"]
+                :garageband ["^com\\.apple\\.garageband10$"]
+                :ghostty ["^com\\.mitchellh\\.ghostty$"]
+                :goodnotes ["^com\\.goodnotesapp\\.x$"]
+                :google-chrome ["^com\\.google\\.Chrome$"]
+                :ham-toolbox ["^de\\.roskosch\\.HAM-Toolbox$"]
+                :homecam ["^com\\.aaronpearce\\.Homecam$"]
+                :imovie ["^com\\.apple\\.iMovieApp$"]
+                :infuse ["^com\\.firecore\\.infuse$"]
+                :kagi-for-safari ["^com\\.kagimacOS\\.Kagi-Search$"]
+                :kagi-news ["^com\\.kagi\\.news$"]
+                :karabiner-elements ["^org\\.pqrs\\.Karabiner-Elements\\.Settings$"]
+                :karabiner-eventviewer ["^org\\.pqrs\\.Karabiner-EventViewer$"]
+                :katalog ["^com\\.musickatalog\\.katalog$"]
+                :keyboard-maestro ["^com\\.stairways\\.keyboardmaestro\\.editor$"]
+                :keyboardcleantool ["^com\\.hegenberg\\.KeyboardCleanTool$"]
+                :keynote-creator-studio ["^com\\.apple\\.Keynote$"]
+                :keystroke-pro ["^de\\.ixeau\\.KeystrokePro2$"]
+                :lastbook ["^local\\.lastbook\\.desktop$"]
+                :little-snitch ["^at\\.obdev\\.littlesnitch$"]
+                :loopback ["^com\\.rogueamoeba\\.Loopback$"]
+                :macwhisper ["^com\\.goodsnooze\\.MacWhisper$"]
+                :make-calendar ["^com\\.apple\\.ScriptEditor\\.id\\.Make-Calendar$"]
+                :mela ["^recipes\\.mela\\.appkit$"]
+                :msgfiler-4 ["^com\\.atow\\.MsgFiler4$"]
+                :nitro ["^com\\.gentlemencoders\\.nitro$"]
+                :numbers-creator-studio ["^com\\.apple\\.Numbers$"]
+                :obsidian ["^md\\.obsidian$"]
+                :obsidian-web-clipper ["^md\\.obsidian\\.Obsidian-Web-Clipper$"]
+                :omniwm ["^com\\.barut\\.OmniWM$"]
+                :ooooo ["^build\\.bru\\.Ooooo$"]
+                :openin ["^app\\.loshadki\\.OpenIn$"]
+                :pages-creator-studio ["^com\\.apple\\.Pages$"]
+                :parallels-desktop ["^com\\.parallels\\.desktop\\.console$"]
+                :parcel ["^com\\.mr-brightside\\.myParcel$"]
+                :pdf-viewer ["^com\\.pspdfkit\\.viewer$"]
+                :qr-factory ["^com\\.tunabelly\\.qrfactory3$"]
+                :quicklook-video ["^uk\\.org\\.marginal\\.qlvideo$"]
+                :remind-me-faster ["^chojubo\\.addReminder$"]
+                :rex ["^com\\.superlogical\\.rex$"]
+                :safari ["^com\\.apple\\.Safari$"]
+                :screens-5 ["^com\\.edovia\\.screens\\.5$"]
+                :sdr-control ["^de\\.roskosch\\.MacIcomApp$"]
+                :signal ["^org\\.whispersystems\\.signal-desktop$"]
+                :signal-beta ["^org\\.whispersystems\\.signal-desktop-beta$"]
+                :simple-podcast-manager ["^com\\.steveneely\\.simple-podcast-manager$"]
+                :sleep-aid ["^com\\.ohanaware\\.sleepAidRG2$"]
+                :soundsource ["^com\\.rogueamoeba\\.soundsource$"]
+                :steam ["^com\\.valvesoftware\\.steam$"]
+                :streaks ["^com\\.streaksapp\\.streak$"]
+                :swinsian ["^com\\.swinsian\\.Swinsian$"]
+                :tableflip ["^de\\.christiantietze\\.TableFlip$"]
+                :tailscale ["^io\\.tailscale\\.ipn\\.macsys$"]
+                :tot ["^com\\.iconfactory\\.Tot$"]
+                :transmission ["^org\\.m0k\\.transmission$"]
+                :tuna ["^com\\.brnbw\\.Tuna$"]
+                :utc-time ["^com\\.sindresorhus\\.UTC-Time$"]
+                :vimari ["^net\\.televator\\.Vimari$"]
+                :visual-studio-code ["^com\\.microsoft\\.VSCode$"]
+                :vlc ["^org\\.videolan\\.vlc$"]
+                :web-archives-for-safari ["^dev\\.armin\\.webarchives$"]
+                :web-gallery ["^com\\.apple\\.ScriptEditor\\.id\\.Web-Gallery$"]
+                :whatcable ["^uk\\.whatcable\\.whatcable$"]
+                :whatsapp ["^net\\.whatsapp\\.WhatsApp$"]
+                :wifi-explorer ["^wifiexplorer$"]
+                :wireshark ["^$"]
+                :yubico-authenticator ["^com\\.yubico\\.yubioath$"]
+                :zoom.us ["^us\\.zoom\\.xos$"]
+                ;; END AUTOUPDATED APPS
+                ;; anything below here will be retained on script run
+                :finder ["^com\\.apple\\.finder$"]
+                :vscode ["^com\\.microsoft\\.VSCode$"]
+                :messages ["^com\\.apple\\.MobileSMS$"]
+                :reminders ["^com\\.apple\\.reminders$"]
+                :notes ["^com\\.apple\\.Notes$"]
+                :music ["^com\\.apple\\.Music$"]
+                ;;
 };applications
 
  :froms {:sidebar-toggle {:key :b}        ; wm-mode + b         (main/left sidebar)
@@ -350,7 +354,7 @@
              :omniwm-center "$HOME/bin/omniwm-center"   ; center-column; a floating window: centered on its display
              :omniwm-swap-workspaces "$HOME/bin/omniwm-swap-workspaces"
              :omniwm-move-workspace "$HOME/bin/omniwm-swap-workspaces --move"   ; current ws to the other display, no swap
-             :omniwm-split "$HOME/bin/omniwm-split %1$s" 
+             :omniwm-split "$HOME/bin/omniwm-split %1$s"
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
              ;; workspace presets: %1$s = "--if-empty" (fill only if empty) or "" (always re-apply)
@@ -361,8 +365,8 @@
              ;; keymap help overlay (see HELP-MODE); the [p] keeps pkill from matching its own shell
              :keymap-help "$HOME/bin/keymap-help"
              :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"
-             :ws-pick "$HOME/bin/omniwm-workspace-pick %1$s"   ; workspace picker (PICK-MODE)
-             ;; WSMODE indicator on the workspace bar (shell/widgets/wsmode): JUMP / MOVE
+             :ws-jump "$HOME/bin/omniwm-workspace-jump %1$s"   ; workspace layer (WS-HELD, WS-LATCH)
+             ;; workspace-layer pill on the workspace bar (shell/widgets/wsmode): JUMP / MOVE
              :wsmode-on "/opt/homebrew/bin/omniwmctl shell set wsmode 1"
              :wsmode-off "/opt/homebrew/bin/omniwmctl shell unset wsmode; /opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"
              :wsmode-cmd-on "/opt/homebrew/bin/omniwmctl shell set wsmode.cmd 1"
@@ -376,6 +380,9 @@
         ;; the first matching rule wins, so no layer rule can grab these keys.
         ;; Every key from the device is consumed; the action runs once per key
         ;; press (a shell command never repeats, unlike a key).
+        ;;
+        ;; NOTE - Not using this hardware right now but leaving this in as a working
+        ;; example of a device specific rule.
         {:des "FOOTSWITCH: a = previous workspace, b = overview, c = next workspace (all its keys consumed)"
          :rules [:footswitch
                  ;; [:##a [:omniwm-cli "switch-workspace prev"]]
@@ -397,58 +404,43 @@
 
         {:des "TEST: y = say test phrase" :rules [[:!CTOSy [:test2]]]}
 
-        ;; OPMODE <- CAPSLOCK (Operations Mode)
-        ;; (combined with WMMODE)
+        ;; MODAL <- CAPSLOCK
+        ;; Hold caps lock = the modal layer (variable "modal"); tap = escape.
+        ;; My primary control layer: core shortcuts and activations.
         ;;
         ;; Note on modes:
-        ;; These rule blocks are structured so that I can separate out
-        ;; the OPMODE-WM-* blocks into an entirely separate mode.
-        ;; For example OPMODE-WM-* could become WMMODE-*
-        ;; At the time of this note I've experimented with both consolidated
-        ;; OPMODE-* and split OPMODE / WMMODE, each triggered by differen
-        ;; modifiers (held capslock / held tab, respectively).
-        ;; Given that: 1) I'm trying to reduce cognitive load and 2) the
-        ;; primary need to separate out was me wanting to experiment with
-        ;; "bare" hjkl as cursor nav in OPMODE and window nav in WMMODE, I have
-        ;; decided that the benefits outweigh the costs. I'm also just trying to
-        ;; avoid collisions of keys between OPMODE and any nominal WMMODE, so
-        ;; I am consolidating into OPMODE-* for this. Effectively, however, I could
-        ;; revert to a split mode in future and I could also turn off any of the
-        ;; OPMODE-WM-* rule blocks or easily switch to a different WM if needed
-        ;; as long as I maintain consistency in separating out rule blocks cleanly.
-        ;;
-        ;; This block toggles TWO layer variables: opsmode and wmmode. If I want to
-        ;; separate out the wmmode to a different trigger key, all I need to do is remove
-        ;; the assignement of that value here and move it to another rule block
-        ;; like the tab block commented out below.
-        ;;
-        ;; SUMMARY
-        ;; Core shortcuts and activations. My primary control layer.
-        ;; Separate from WM mode so that I can turn off WM specific items on a system
-        ;; that doesn't have that WM installed (or can more easily refactor for a diff WM)
+        ;; Window management used to be its own mode (held tab, its own
+        ;; variable). I merged it into MODAL to reduce cognitive load: the main
+        ;; reason to split was trying "bare" hjkl as cursor keys in one mode and
+        ;; window navigation in the other, and one mode also avoids key
+        ;; collisions between the two. Since 2026-12-10 they share one variable.
+        ;; The window-manager rules are still kept in their own MODAL-WM-* blocks,
+        ;; so I can turn them off on a system without OmniWM, switch to a
+        ;; different WM, or split them out again: give those blocks their own
+        ;; variable and trigger key (not tab, which is now the workspace layer: WS-ACTIVATE).
         ;;
         ;; DETAILS
         ;; ## lets any other modifiers be held first (shift+caps still enters the layer)
         ;; tap=esc / release=leave layer
         ;;
-        {:des "OPSMODE-KEY (capslock): Activation key for OPSMODE. Hold caps lock = operations layer (tap = esc)"
+        {:des "MODAL-KEY (capslock): Activation key for MODAL layer (hold=modal/tap=esc)."
          :rules [;;
                  ;; In Screens.app? hold = cmd+ctrl+opt, modifiers sent to remote server
                  ;; (shift held with it passes through, via ##).
-                 ;; Otherwise normal opsmode
+                 ;; Otherwise the normal modal layer
                  [:##caps_lock :!CTleft_option :screens-5 {:alone :escape}]
-                 ;; Workspace picker open (PICK-MODE)? caps closes it: a tap only closes it
-                 ;; (no esc reaches the app), a hold also enters opsmode as usual.
-                 [:##caps_lock [[:ws-pick "--hide"] ["pick-mode" 0] ["opsmode" 1] ["wmmode" 1]] :pick-mode {:afterup [["opsmode" 0] ["wmmode" 0]]}]
-                 [:##caps_lock [[:ws-pick "--hide"] ["pick-mode" 0] ["opsmode" 1] ["wmmode" 1]] ["pick-mode" 2] {:afterup [["opsmode" 0] ["wmmode" 0]]}]
-                 [:##caps_lock [["opsmode" 1] ["wmmode" 1]] nil {:alone :escape :afterup [["opsmode" 0] ["wmmode" 0]]}]]}
+                 ;; Workspace latch open (WS-LATCH)? caps cancels it: a tap only cancels it
+                 ;; (no esc reaches the app), a hold also enters the modal layer as usual.
+                 [:##caps_lock [[:ws-jump "--cancel"] ["ws-latch" 0] ["modal" 1]] :ws-latch {:afterup [["modal" 0]]}]
+                 [:##caps_lock [[:ws-jump "--cancel"] ["ws-latch" 0] ["modal" 1]] ["ws-latch" 2] {:afterup [["modal" 0]]}]
+                 [:##caps_lock [["modal" 1]] nil {:alone :escape :afterup [["modal" 0]]}]]}
 
         ;; WN-MODE <- TAB
         ;;
         ;; NB: OFF UNLESS NEEDED TO SEPARATE OUT MODES!
         ;;
         ;; SUMMARY
-        ;; One of two "primary" modes (the other being OPSMODE)
+        ;; One of two "primary" modes (the other being MODAL)
         ;; Separating modes so that I can disable or change to a different window manager
         ;; and turn off WM specific rules.
         ;;
@@ -459,14 +451,18 @@
         ;; REFERENCE
         ;; for ref (removed :held component of rule)
         ;; :held [:noti :wm "Window Movement Mode"] :params {:held 200} ; to avoid flashing on just tab
-        {:des "OMNIWM-WSMODE-ACTIVATE (tab): Activation key for OMNIWM-WSMODE. Hold Tab = press key for ws"
-         ;; :held shows the JUMP indicator only once tab is held 200 ms, so typing a tab doesn't flash it
-         :rules [[:#SStab [["wsmode" 1]] nil {:alone :tab :held [:wsmode-on] :params {:held 200} :afterup [["wsmode" 0] ["ws-tens" 0] ["ws-cmd" 0] [:wsmode-off]]}]]}
-
-        ;; CURSOR-MODE (tab)
-        ;; hjkl as cursor only movement
-        ;; {:des "OMNIWM-MODE-ACTIVATE (tab): Activation key for OMNIWM-MODE. Hold Tab = window management w/OmniWM"
-        ;; :rules [[:#SStab [["wmmode" 1]] nil {:alone :tab :afterup [["wmmode" 0] [:noti :wm]]}]]}
+        {:des "WS-ACTIVATE (tab): Activation key for the workspace layer. Hold tab (WS-HELD), or caps + tap tab to latch it (WS-LATCH)"
+         ;; :held shows the JUMP pill only once tab is held 200 ms, so typing a tab doesn't flash it
+         ;; With caps held (modal), holding tab is the same held layer, but a TAP latches the
+         ;; workspace layer for one key (WS-LATCH) instead of typing a tab; caps+cmd+tab latches
+         ;; it to move the focused window. The tap sets only ws-latch: Karabiner kills a running
+         ;; shell_command when the next starts, and afterup's comes right after :alone's.
+         ;; So afterup's "--tab-up" opens the latch itself when the press was a tap
+         ;; (no "--tab-held", no workspace pick), else clears the pill. :alone 200 = the :held
+         ;; threshold, so Karabiner and the script agree on what a tap is.
+         :rules [[:!CC#SStab [[:ws-jump "--latch move"] ["ws-latch" 1]] :modal]
+                 [:#SStab [["ws-held" 1]] :modal {:alone [["ws-latch" 1]] :held [:ws-jump "--tab-held"] :params {:held 200 :alone 200} :afterup [["ws-held" 0] ["ws-tens" 0] ["ws-cmd" 0] [:ws-jump "--tab-up"]]}]
+                 [:#SStab [["ws-held" 1]] nil {:alone :tab :held [:wsmode-on] :params {:held 200} :afterup [["ws-held" 0] ["ws-tens" 0] ["ws-cmd" 0] [:wsmode-off]]}]]}
 
         ;; QUIT-MODE
         ;;
@@ -488,7 +484,7 @@
         ;; `o` in this mode restarts omniwm
         ;; while in mode, any other key (caps lock, escape, shift+q, ...) = cancel
         ;;
-        {:des "OPMODE-QUIT: control mode `q`: q again = quit app"
+        {:des "MODAL-QUIT: control mode `q`: q again = quit app"
          :rules [:quit-mode ;; all rules in this block are for QUIT-MODE
 
                  [:q [{:key :q :modi :left_command :repeat false} ["quit-mode" 0] [:noti :quit]]]
@@ -501,16 +497,16 @@
         ;; HELP-MODE
         ;;
         ;; SUMMARY
-        ;; "latched layer": entered by caps+/ (see OPSMODE-CORE), which also shows the
+        ;; "latched layer": entered by caps+/ (see MODAL-CORE), which also shows the
         ;; keymap help overlay (~/bin/keymap-help). Stays on with nothing held; the next
         ;; key press of any kind hides the overlay and ends the mode.
         ;; The dismissing key is ingested and discarded (so / again = toggle off,
         ;; and caps+esc dismisses instead of locking the screen).
         ;;
         ;; IMPORTANT POSITION NOTE
-        ;; Must stay above the OPSMODE-* blocks, same reason as QUIT-MODE.
+        ;; Must stay above the MODAL-* blocks, same reason as QUIT-MODE.
         ;;
-        {:des "OPSMODE-HELP: caps lock + / shows keymap help; any key hides it"
+        {:des "MODAL-HELP: caps lock + / shows keymap help; any key hides it"
          :rules [:help-mode ;; all rules in this block are for HELP-MODE
 
                  [{:any :key_code :modi {:optional :any}} [[:keymap-help-hide] ["help-mode" 0]]]
@@ -518,73 +514,74 @@
                  ;;
                  ]}
 
-        ;; PICK-MODE (workspace picker)
+        ;; WS-LATCH (the workspace layer, latched for one key)
         ;;
         ;; SUMMARY
-        ;; "latched layer": entered by caps+p (see OPSMODE-WM-WORKSPACES), which also
-        ;; shows the workspace list overlay; caps+cmd+p is the same but the pick MOVES the
-        ;; focused window there. The next key picks; ~/bin/omniwm-workspace-pick
-        ;; does the matching, with the names read live from omniwmctl.
-        ;;   letter   = workspace whose name starts with it ("1-GEN" or "GEN" for g);
-        ;;              the same letter again goes to the next match (r: RAD, RPG)
+        ;; "latched layer": entered by caps + a tap of tab (see WS-ACTIVATE), which
+        ;; also shows the JUMP pill on the workspace bar; caps+cmd+tab is the same but the
+        ;; workspace pick MOVES the focused window there (MOVE pill). The next key is the
+        ;; workspace pick; ~/bin/omniwm-workspace-jump does the matching, with the names
+        ;; read live from omniwmctl.
+        ;;   letter   = workspace whose name starts with it ("DEV" for d); if several
+        ;;              names share it, the same letter again goes to the next one
         ;;   1-9      = that workspace number
         ;;   0, digit = 10-19 (0 0 = 10, 0 2 = 12)
-        ;;   space    = previous workspace (what caps+p used to do; nothing when moving)
-        ;;   pick keys work with modifiers still held (e.g. cmd from caps+cmd+p)
+        ;;   space    = previous workspace (nothing when moving)
+        ;;   workspace-pick keys work with modifiers still held (e.g. cmd from caps+cmd+tab)
         ;;   anything else cancels (esc too); the key is ingested and discarded.
-        ;;   caps lock also cancels (see OPSMODE-KEY): tap = just close, hold = opsmode.
-        ;; pick-mode = 1 waiting for a pick, 2 = waiting for the digit after 0.
+        ;;   caps lock also cancels (see MODAL-KEY): tap = just cancel, hold = modal layer.
+        ;; ws-latch = 1 waiting for a workspace pick, 2 = waiting for the digit after 0.
         ;;
         ;; IMPORTANT POSITION NOTE
-        ;; Must stay above the OPSMODE-* blocks, same reason as QUIT-MODE.
+        ;; Must stay above the MODAL-* blocks, same reason as QUIT-MODE.
         ;;
-        {:des "OPSMODE-WS-PICK: caps lock + p, then a letter or number = go to workspace"
-         :rules [:pick-mode ;; all rules in this block are for PICK-MODE (= 1)
+        {:des "WS-LATCH: caps lock + tap tab, then a letter or number = go to workspace"
+         :rules [:ws-latch ;; all rules in this block are for ws-latch = 1
 
-                 [:##a [[:ws-pick "a"] ["pick-mode" 0]]] [:##b [[:ws-pick "b"] ["pick-mode" 0]]] [:##c [[:ws-pick "c"] ["pick-mode" 0]]]
-                 [:##d [[:ws-pick "d"] ["pick-mode" 0]]] [:##e [[:ws-pick "e"] ["pick-mode" 0]]] [:##f [[:ws-pick "f"] ["pick-mode" 0]]]
-                 [:##g [[:ws-pick "g"] ["pick-mode" 0]]] [:##h [[:ws-pick "h"] ["pick-mode" 0]]] [:##i [[:ws-pick "i"] ["pick-mode" 0]]]
-                 [:##j [[:ws-pick "j"] ["pick-mode" 0]]] [:##k [[:ws-pick "k"] ["pick-mode" 0]]] [:##l [[:ws-pick "l"] ["pick-mode" 0]]]
-                 [:##m [[:ws-pick "m"] ["pick-mode" 0]]] [:##n [[:ws-pick "n"] ["pick-mode" 0]]] [:##o [[:ws-pick "o"] ["pick-mode" 0]]]
-                 [:##p [[:ws-pick "p"] ["pick-mode" 0]]] [:##q [[:ws-pick "q"] ["pick-mode" 0]]] [:##r [[:ws-pick "r"] ["pick-mode" 0]]]
-                 [:##s [[:ws-pick "s"] ["pick-mode" 0]]] [:##t [[:ws-pick "t"] ["pick-mode" 0]]] [:##u [[:ws-pick "u"] ["pick-mode" 0]]]
-                 [:##v [[:ws-pick "v"] ["pick-mode" 0]]] [:##w [[:ws-pick "w"] ["pick-mode" 0]]] [:##x [[:ws-pick "x"] ["pick-mode" 0]]]
-                 [:##y [[:ws-pick "y"] ["pick-mode" 0]]] [:##z [[:ws-pick "z"] ["pick-mode" 0]]]
-                 [:##1 [[:ws-pick "1"] ["pick-mode" 0]]] [:##2 [[:ws-pick "2"] ["pick-mode" 0]]] [:##3 [[:ws-pick "3"] ["pick-mode" 0]]]
-                 [:##4 [[:ws-pick "4"] ["pick-mode" 0]]] [:##5 [[:ws-pick "5"] ["pick-mode" 0]]] [:##6 [[:ws-pick "6"] ["pick-mode" 0]]]
-                 [:##7 [[:ws-pick "7"] ["pick-mode" 0]]] [:##8 [[:ws-pick "8"] ["pick-mode" 0]]] [:##9 [[:ws-pick "9"] ["pick-mode" 0]]]
-                 [:##0 ["pick-mode" 2]]                                 ; tens: wait for the next digit
-                 [:##spacebar [[:ws-pick "prev"] ["pick-mode" 0]]]     ; previous workspace
-                 [{:any :key_code :modi {:optional :any}} [[:ws-pick "--hide"] ["pick-mode" 0]]]
-
-                 ;;
-                 ]}
-
-        {:des "OPSMODE-WS-PICK-TENS: after caps lock + p, 0: a digit = workspace 10-19"
-         :rules [;; every rule here has the condition ["pick-mode" 2] (after 0)
-
-                 [:##0 [[:ws-pick "10"] ["pick-mode" 0]] ["pick-mode" 2]] [:##1 [[:ws-pick "11"] ["pick-mode" 0]] ["pick-mode" 2]]
-                 [:##2 [[:ws-pick "12"] ["pick-mode" 0]] ["pick-mode" 2]] [:##3 [[:ws-pick "13"] ["pick-mode" 0]] ["pick-mode" 2]]
-                 [:##4 [[:ws-pick "14"] ["pick-mode" 0]] ["pick-mode" 2]] [:##5 [[:ws-pick "15"] ["pick-mode" 0]] ["pick-mode" 2]]
-                 [:##6 [[:ws-pick "16"] ["pick-mode" 0]] ["pick-mode" 2]] [:##7 [[:ws-pick "17"] ["pick-mode" 0]] ["pick-mode" 2]]
-                 [:##8 [[:ws-pick "18"] ["pick-mode" 0]] ["pick-mode" 2]] [:##9 [[:ws-pick "19"] ["pick-mode" 0]] ["pick-mode" 2]]
-                 [{:any :key_code :modi {:optional :any}} [[:ws-pick "--hide"] ["pick-mode" 0]] ["pick-mode" 2]]
+                 [:##a [[:ws-jump "a"] ["ws-latch" 0]]] [:##b [[:ws-jump "b"] ["ws-latch" 0]]] [:##c [[:ws-jump "c"] ["ws-latch" 0]]]
+                 [:##d [[:ws-jump "d"] ["ws-latch" 0]]] [:##e [[:ws-jump "e"] ["ws-latch" 0]]] [:##f [[:ws-jump "f"] ["ws-latch" 0]]]
+                 [:##g [[:ws-jump "g"] ["ws-latch" 0]]] [:##h [[:ws-jump "h"] ["ws-latch" 0]]] [:##i [[:ws-jump "i"] ["ws-latch" 0]]]
+                 [:##j [[:ws-jump "j"] ["ws-latch" 0]]] [:##k [[:ws-jump "k"] ["ws-latch" 0]]] [:##l [[:ws-jump "l"] ["ws-latch" 0]]]
+                 [:##m [[:ws-jump "m"] ["ws-latch" 0]]] [:##n [[:ws-jump "n"] ["ws-latch" 0]]] [:##o [[:ws-jump "o"] ["ws-latch" 0]]]
+                 [:##p [[:ws-jump "p"] ["ws-latch" 0]]] [:##q [[:ws-jump "q"] ["ws-latch" 0]]] [:##r [[:ws-jump "r"] ["ws-latch" 0]]]
+                 [:##s [[:ws-jump "s"] ["ws-latch" 0]]] [:##t [[:ws-jump "t"] ["ws-latch" 0]]] [:##u [[:ws-jump "u"] ["ws-latch" 0]]]
+                 [:##v [[:ws-jump "v"] ["ws-latch" 0]]] [:##w [[:ws-jump "w"] ["ws-latch" 0]]] [:##x [[:ws-jump "x"] ["ws-latch" 0]]]
+                 [:##y [[:ws-jump "y"] ["ws-latch" 0]]] [:##z [[:ws-jump "z"] ["ws-latch" 0]]]
+                 [:##1 [[:ws-jump "1"] ["ws-latch" 0]]] [:##2 [[:ws-jump "2"] ["ws-latch" 0]]] [:##3 [[:ws-jump "3"] ["ws-latch" 0]]]
+                 [:##4 [[:ws-jump "4"] ["ws-latch" 0]]] [:##5 [[:ws-jump "5"] ["ws-latch" 0]]] [:##6 [[:ws-jump "6"] ["ws-latch" 0]]]
+                 [:##7 [[:ws-jump "7"] ["ws-latch" 0]]] [:##8 [[:ws-jump "8"] ["ws-latch" 0]]] [:##9 [[:ws-jump "9"] ["ws-latch" 0]]]
+                 [:##0 ["ws-latch" 2]]                                 ; tens: wait for the next digit
+                 [:##spacebar [[:ws-jump "prev"] ["ws-latch" 0]]]     ; previous workspace
+                 [{:any :key_code :modi {:optional :any}} [[:ws-jump "--cancel"] ["ws-latch" 0]]]
 
                  ;;
                  ]}
 
-        ;; WSMODE (hold tab): see OMNIWM-WSMODE-ACTIVATE. While tab is held, a letter
-        ;; or number goes to that workspace (omniwm-workspace-pick, as in PICK-MODE but
-        ;; with no overlay); with cmd it moves the focused window there instead.
+        {:des "WS-LATCH-TENS: after caps lock + tap tab, 0: a digit = workspace 10-19"
+         :rules [;; every rule here has the condition ["ws-latch" 2] (after 0)
+
+                 [:##0 [[:ws-jump "10"] ["ws-latch" 0]] ["ws-latch" 2]] [:##1 [[:ws-jump "11"] ["ws-latch" 0]] ["ws-latch" 2]]
+                 [:##2 [[:ws-jump "12"] ["ws-latch" 0]] ["ws-latch" 2]] [:##3 [[:ws-jump "13"] ["ws-latch" 0]] ["ws-latch" 2]]
+                 [:##4 [[:ws-jump "14"] ["ws-latch" 0]] ["ws-latch" 2]] [:##5 [[:ws-jump "15"] ["ws-latch" 0]] ["ws-latch" 2]]
+                 [:##6 [[:ws-jump "16"] ["ws-latch" 0]] ["ws-latch" 2]] [:##7 [[:ws-jump "17"] ["ws-latch" 0]] ["ws-latch" 2]]
+                 [:##8 [[:ws-jump "18"] ["ws-latch" 0]] ["ws-latch" 2]] [:##9 [[:ws-jump "19"] ["ws-latch" 0]] ["ws-latch" 2]]
+                 [{:any :key_code :modi {:optional :any}} [[:ws-jump "--cancel"] ["ws-latch" 0]] ["ws-latch" 2]]
+
+                 ;;
+                 ]}
+
+        ;; WS-HELD (hold tab): see WS-ACTIVATE. While tab is held, a letter or number
+        ;; goes to that workspace (omniwm-workspace-jump, as in WS-LATCH); with cmd
+        ;; it moves the focused window there instead.
         ;; 0 then a digit = 10-19 (ws-tens; cleared when tab is released).
         ;; No catch-all: other keys pass through, and cmd itself must reach the app.
         ;; Press tab before cmd (cmd+tab is still the app switcher).
         ;;
         ;; IMPORTANT POSITION NOTE
-        ;; Below the PICK-MODE blocks (an open picker gets keys first), above OPSMODE-*.
+        ;; Below the WS-LATCH blocks (an open latch gets keys first), above MODAL-*.
         ;;
-        {:des "OMNIWM-WSMODE: hold tab, then a letter or number = go to workspace (+cmd = move window there)"
-         :rules [:wsmode ;; all rules in this block are for wsmode
+        {:des "WS-HELD: hold tab, then a letter or number = go to workspace (+cmd = move window there)"
+         :rules [:ws-held ;; all rules in this block are for ws-held
 
                  ;; cmd passes through, sets ws-cmd, and switches the bar indicator to MOVE while held.
                  ;; The move rules test ws-cmd, not the cmd modifier: Karabiner doesn't count the cmd
@@ -593,107 +590,107 @@
                  [:##right_command [:right_command ["ws-cmd" 1] [:wsmode-cmd-on]] nil {:afterup [["ws-cmd" 0] [:wsmode-cmd-off]]}]
 
                  ;; tens: after 0, a digit = workspace 10-19
-                 [:#CC0 [[:ws-pick "--move 10"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC1 [[:ws-pick "--move 11"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC2 [[:ws-pick "--move 12"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC3 [[:ws-pick "--move 13"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC4 [[:ws-pick "--move 14"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC5 [[:ws-pick "--move 15"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC6 [[:ws-pick "--move 16"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC7 [[:ws-pick "--move 17"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC8 [[:ws-pick "--move 18"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:#CC9 [[:ws-pick "--move 19"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
-                 [:0 [[:ws-pick "10"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:1 [[:ws-pick "11"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:2 [[:ws-pick "12"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:3 [[:ws-pick "13"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:4 [[:ws-pick "14"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:5 [[:ws-pick "15"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:6 [[:ws-pick "16"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:7 [[:ws-pick "17"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:8 [[:ws-pick "18"] ["ws-tens" 0]] ["ws-tens" 1]]
-                 [:9 [[:ws-pick "19"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:#CC0 [[:ws-jump "--move 10"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC1 [[:ws-jump "--move 11"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC2 [[:ws-jump "--move 12"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC3 [[:ws-jump "--move 13"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC4 [[:ws-jump "--move 14"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC5 [[:ws-jump "--move 15"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC6 [[:ws-jump "--move 16"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC7 [[:ws-jump "--move 17"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC8 [[:ws-jump "--move 18"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:#CC9 [[:ws-jump "--move 19"] ["ws-tens" 0]] [["ws-tens" 1] ["ws-cmd" 1]]]
+                 [:0 [[:ws-jump "10"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:1 [[:ws-jump "11"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:2 [[:ws-jump "12"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:3 [[:ws-jump "13"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:4 [[:ws-jump "14"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:5 [[:ws-jump "15"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:6 [[:ws-jump "16"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:7 [[:ws-jump "17"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:8 [[:ws-jump "18"] ["ws-tens" 0]] ["ws-tens" 1]]
+                 [:9 [[:ws-jump "19"] ["ws-tens" 0]] ["ws-tens" 1]]
                  [:#CC0 ["ws-tens" 1]]                    ; tens: wait for the next digit
 
                  ;; cmd (ws-cmd): move the focused window there. Before the plain keys: those match with cmd held too
-                 [:#CCa [:ws-pick "--move a"] ["ws-cmd" 1]]
-                 [:#CCb [:ws-pick "--move b"] ["ws-cmd" 1]]
-                 [:#CCc [:ws-pick "--move c"] ["ws-cmd" 1]]
-                 [:#CCd [:ws-pick "--move d"] ["ws-cmd" 1]]
-                 [:#CCe [:ws-pick "--move e"] ["ws-cmd" 1]]
-                 [:#CCf [:ws-pick "--move f"] ["ws-cmd" 1]]
-                 [:#CCg [:ws-pick "--move g"] ["ws-cmd" 1]]
-                 [:#CCh [:ws-pick "--move h"] ["ws-cmd" 1]]
-                 [:#CCi [:ws-pick "--move i"] ["ws-cmd" 1]]
-                 [:#CCj [:ws-pick "--move j"] ["ws-cmd" 1]]
-                 [:#CCk [:ws-pick "--move k"] ["ws-cmd" 1]]
-                 [:#CCl [:ws-pick "--move l"] ["ws-cmd" 1]]
-                 [:#CCm [:ws-pick "--move m"] ["ws-cmd" 1]]
-                 [:#CCn [:ws-pick "--move n"] ["ws-cmd" 1]]
-                 [:#CCo [:ws-pick "--move o"] ["ws-cmd" 1]]
-                 [:#CCp [:ws-pick "--move p"] ["ws-cmd" 1]]
-                 [:#CCq [:ws-pick "--move q"] ["ws-cmd" 1]]
-                 [:#CCr [:ws-pick "--move r"] ["ws-cmd" 1]]
-                 [:#CCs [:ws-pick "--move s"] ["ws-cmd" 1]]
-                 [:#CCt [:ws-pick "--move t"] ["ws-cmd" 1]]
-                 [:#CCu [:ws-pick "--move u"] ["ws-cmd" 1]]
-                 [:#CCv [:ws-pick "--move v"] ["ws-cmd" 1]]
-                 [:#CCw [:ws-pick "--move w"] ["ws-cmd" 1]]
-                 [:#CCx [:ws-pick "--move x"] ["ws-cmd" 1]]
-                 [:#CCy [:ws-pick "--move y"] ["ws-cmd" 1]]
-                 [:#CCz [:ws-pick "--move z"] ["ws-cmd" 1]]
-                 [:#CC1 [:ws-pick "--move 1"] ["ws-cmd" 1]]
-                 [:#CC2 [:ws-pick "--move 2"] ["ws-cmd" 1]]
-                 [:#CC3 [:ws-pick "--move 3"] ["ws-cmd" 1]]
-                 [:#CC4 [:ws-pick "--move 4"] ["ws-cmd" 1]]
-                 [:#CC5 [:ws-pick "--move 5"] ["ws-cmd" 1]]
-                 [:#CC6 [:ws-pick "--move 6"] ["ws-cmd" 1]]
-                 [:#CC7 [:ws-pick "--move 7"] ["ws-cmd" 1]]
-                 [:#CC8 [:ws-pick "--move 8"] ["ws-cmd" 1]]
-                 [:#CC9 [:ws-pick "--move 9"] ["ws-cmd" 1]]
+                 [:#CCa [:ws-jump "--move a"] ["ws-cmd" 1]]
+                 [:#CCb [:ws-jump "--move b"] ["ws-cmd" 1]]
+                 [:#CCc [:ws-jump "--move c"] ["ws-cmd" 1]]
+                 [:#CCd [:ws-jump "--move d"] ["ws-cmd" 1]]
+                 [:#CCe [:ws-jump "--move e"] ["ws-cmd" 1]]
+                 [:#CCf [:ws-jump "--move f"] ["ws-cmd" 1]]
+                 [:#CCg [:ws-jump "--move g"] ["ws-cmd" 1]]
+                 [:#CCh [:ws-jump "--move h"] ["ws-cmd" 1]]
+                 [:#CCi [:ws-jump "--move i"] ["ws-cmd" 1]]
+                 [:#CCj [:ws-jump "--move j"] ["ws-cmd" 1]]
+                 [:#CCk [:ws-jump "--move k"] ["ws-cmd" 1]]
+                 [:#CCl [:ws-jump "--move l"] ["ws-cmd" 1]]
+                 [:#CCm [:ws-jump "--move m"] ["ws-cmd" 1]]
+                 [:#CCn [:ws-jump "--move n"] ["ws-cmd" 1]]
+                 [:#CCo [:ws-jump "--move o"] ["ws-cmd" 1]]
+                 [:#CCp [:ws-jump "--move p"] ["ws-cmd" 1]]
+                 [:#CCq [:ws-jump "--move q"] ["ws-cmd" 1]]
+                 [:#CCr [:ws-jump "--move r"] ["ws-cmd" 1]]
+                 [:#CCs [:ws-jump "--move s"] ["ws-cmd" 1]]
+                 [:#CCt [:ws-jump "--move t"] ["ws-cmd" 1]]
+                 [:#CCu [:ws-jump "--move u"] ["ws-cmd" 1]]
+                 [:#CCv [:ws-jump "--move v"] ["ws-cmd" 1]]
+                 [:#CCw [:ws-jump "--move w"] ["ws-cmd" 1]]
+                 [:#CCx [:ws-jump "--move x"] ["ws-cmd" 1]]
+                 [:#CCy [:ws-jump "--move y"] ["ws-cmd" 1]]
+                 [:#CCz [:ws-jump "--move z"] ["ws-cmd" 1]]
+                 [:#CC1 [:ws-jump "--move 1"] ["ws-cmd" 1]]
+                 [:#CC2 [:ws-jump "--move 2"] ["ws-cmd" 1]]
+                 [:#CC3 [:ws-jump "--move 3"] ["ws-cmd" 1]]
+                 [:#CC4 [:ws-jump "--move 4"] ["ws-cmd" 1]]
+                 [:#CC5 [:ws-jump "--move 5"] ["ws-cmd" 1]]
+                 [:#CC6 [:ws-jump "--move 6"] ["ws-cmd" 1]]
+                 [:#CC7 [:ws-jump "--move 7"] ["ws-cmd" 1]]
+                 [:#CC8 [:ws-jump "--move 8"] ["ws-cmd" 1]]
+                 [:#CC9 [:ws-jump "--move 9"] ["ws-cmd" 1]]
 
                  ;; go to workspace
-                 [:a [:ws-pick "a"]]
-                 [:b [:ws-pick "b"]]
-                 [:c [:ws-pick "c"]]
-                 [:d [:ws-pick "d"]]
-                 [:e [:ws-pick "e"]]
-                 [:f [:ws-pick "f"]]
-                 [:g [:ws-pick "g"]]
-                 [:h [:ws-pick "h"]]
-                 [:i [:ws-pick "i"]]
-                 [:j [:ws-pick "j"]]
-                 [:k [:ws-pick "k"]]
-                 [:l [:ws-pick "l"]]
-                 [:m [:ws-pick "m"]]
-                 [:n [:ws-pick "n"]]
-                 [:o [:ws-pick "o"]]
-                 [:p [:ws-pick "p"]]
-                 [:q [:ws-pick "q"]]
-                 [:r [:ws-pick "r"]]
-                 [:s [:ws-pick "s"]]
-                 [:t [:ws-pick "t"]]
-                 [:u [:ws-pick "u"]]
-                 [:v [:ws-pick "v"]]
-                 [:w [:ws-pick "w"]]
-                 [:x [:ws-pick "x"]]
-                 [:y [:ws-pick "y"]]
-                 [:z [:ws-pick "z"]]
-                 [:1 [:ws-pick "1"]]
-                 [:2 [:ws-pick "2"]]
-                 [:3 [:ws-pick "3"]]
-                 [:4 [:ws-pick "4"]]
-                 [:5 [:ws-pick "5"]]
-                 [:6 [:ws-pick "6"]]
-                 [:7 [:ws-pick "7"]]
-                 [:8 [:ws-pick "8"]]
-                 [:9 [:ws-pick "9"]]
+                 [:a [:ws-jump "a"]]
+                 [:b [:ws-jump "b"]]
+                 [:c [:ws-jump "c"]]
+                 [:d [:ws-jump "d"]]
+                 [:e [:ws-jump "e"]]
+                 [:f [:ws-jump "f"]]
+                 [:g [:ws-jump "g"]]
+                 [:h [:ws-jump "h"]]
+                 [:i [:ws-jump "i"]]
+                 [:j [:ws-jump "j"]]
+                 [:k [:ws-jump "k"]]
+                 [:l [:ws-jump "l"]]
+                 [:m [:ws-jump "m"]]
+                 [:n [:ws-jump "n"]]
+                 [:o [:ws-jump "o"]]
+                 [:p [:ws-jump "p"]]
+                 [:q [:ws-jump "q"]]
+                 [:r [:ws-jump "r"]]
+                 [:s [:ws-jump "s"]]
+                 [:t [:ws-jump "t"]]
+                 [:u [:ws-jump "u"]]
+                 [:v [:ws-jump "v"]]
+                 [:w [:ws-jump "w"]]
+                 [:x [:ws-jump "x"]]
+                 [:y [:ws-jump "y"]]
+                 [:z [:ws-jump "z"]]
+                 [:1 [:ws-jump "1"]]
+                 [:2 [:ws-jump "2"]]
+                 [:3 [:ws-jump "3"]]
+                 [:4 [:ws-jump "4"]]
+                 [:5 [:ws-jump "5"]]
+                 [:6 [:ws-jump "6"]]
+                 [:7 [:ws-jump "7"]]
+                 [:8 [:ws-jump "8"]]
+                 [:9 [:ws-jump "9"]]
 
                  ;;
                  ]}
 
-        ;; {:des "OPSMODE-CURSOR: Vimalike. HJKL in opsmode move the cursor."
-        ;;  :rules [:opsmode ;; all rules in this block are for opsmode
+        ;; {:des "MODAL-CURSOR: Vimalike. HJKL in the modal layer move the cursor."
+        ;;  :rules [:modal ;; all rules in this block are for modal
         ;;          ;; vim direction keys as arrows
         ;;          [:h :left_arrow]
         ;;          [:j :down_arrow]
@@ -702,8 +699,8 @@
         ;;          ;;
         ;;          ]}
 
-        {:des "OPSMODE-CORE: Basic muscle memory shortcuts mapped to operations mode."
-         :rules [:opsmode ;; all rules in this block are for opsmode
+        {:des "MODAL-CORE: Basic muscle memory shortcuts mapped to the modal layer."
+         :rules [:modal ;; all rules in this block are for modal
 
                  ;; new windows and tab / tab control
                  [:#SSw :!Cw]           ; command-w (close window)
@@ -738,8 +735,8 @@
 
                  ;; activate launcher of choice 
                  [:spacebar :!Cspacebar] ;; tuna
-                 ;;[:spacebar      [[:ws-pick "--show"] ["pick-mode" 1]]]          ; workspace picker (see PICK-MODE)
-                 ;;[:!CCspacebar   [[:ws-pick "--show move"] ["pick-mode" 1]]]     ; same, but moves the focused window
+                 ;;[:spacebar      [[:ws-jump "--latch"] ["ws-latch" 1]]]          ; workspace latch (see WS-LATCH)
+                 ;;[:!CCspacebar   [[:ws-jump "--latch move"] ["ws-latch" 1]]]     ; same, but moves the focused window
 
                  ;; / = show keymap help until the next key press (see HELP-MODE)
                  [:slash [[:keymap-help] ["help-mode" 1]]]
@@ -747,11 +744,11 @@
                  ;;
                  ]}
 
-        {:des "OPSMODE-APPS: Spawn/raise/control primary applications."
-         :rules [:opsmode ;; all rules in this block are for opsmode
+        {:des "MODAL-APPS: Spawn/raise/control primary applications."
+         :rules [:modal ;; all rules in this block are for modal
 
                  ;; non-open mode fast new windows
-                 ;; see OPSMODE-WM-APPS below for plain return quake term
+                 ;; see MODAL-WM-APPS below for plain return quake term
                  [:!SSreturn_or_enter [:new-window "Ghostty" "new window"]]
                  [:delete_or_backspace [:new-window "Safari" "make new document"]]
                  [:backslash [:new-window "Finder" "make new Finder window to home"]]
@@ -770,8 +767,8 @@
                  ;;
                  ]}
 
-        {:des "OPSMODE-CURSOR-OVERRIDE: HJKL as cursors in specific apps."
-         :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+        {:des "MODAL-CURSOR-OVERRIDE: HJKL as cursors in specific apps."
+         :rules [:modal ;; all rules in this block are for modal
                  ;; vim direction keys = NAVIGATE within workspaces
                  [:h :left_arrow  :tuna]
                  [:j :down_arrow  :tuna]
@@ -783,8 +780,8 @@
         ;; Layer conditions use the keyword form: :wm-mode means "variable wm-mode is 1",
         ;; the same as ["wm-mode" 1]. As the first item in :rules it applies to every rule after it.
         ;; Goku doesn't check the name, so a typo (:wm-mdoe) compiles silently and never matches.
-        {:des "OPSMODE-WM-NAV: HJKL navigation and window movement."
-         :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+        {:des "MODAL-WM-NAV: HJKL navigation and window movement."
+         :rules [:modal ;; all rules in this block are for modal
 
                  ;; vim direction keys = NAVIGATE within workspaces
                  [:h :left_arrow  :omniwm]
@@ -821,8 +818,8 @@
                  ;;
                  ]}
 
-        {:des "OPSMODE-WM-WORKSPACES: Workspace 1-9 navigation and window movement."
-         :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+        {:des "MODAL-WM-WORKSPACES: Workspace 1-9 navigation and window movement."
+         :rules [:modal ;; all rules in this block are for modal
                  ;; 0-9 = JUMP to workspaces
                  [:1 [:omniwm-cli "switch-workspace 1"]]
                  [:2 [:omniwm-cli "switch-workspace 2"]]
@@ -864,8 +861,7 @@
                  [:!CCSS8 [:omniwm-cli "move-column-to-workspace 8"]]
                  [:!CCSS9 [:omniwm-cli "move-column-to-workspace 9"]]
                  ;; omniwm workspace related
-                 [:p             [[:ws-pick "--show"] ["pick-mode" 1]]]          ; workspace picker (see PICK-MODE)
-                 [:!CCp          [[:ws-pick "--show move"] ["pick-mode" 1]]]     ; same, but moves the focused window
+                 ;; workspace latch: caps + tap tab (caps+cmd+tab = move); see WS-ACTIVATE
                  [:!SSp          [:omniwm-workspace-launch-assigned "--force"]]
                  [:y             [:omniwm-cli "toggle-overview"]]                 ; ws overview
                  [:i             [:omniwm-cli "switch-workspace prev"]]           ; jump left a workspace
@@ -877,8 +873,8 @@
                  ;;
                  ]}
 
-        {:des "OPSMODE-WM-WINDOWS: Window management within OmniWM."
-         :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+        {:des "MODAL-WM-WINDOWS: Window management within OmniWM."
+         :rules [:modal ;; all rules in this block are for modal
                  ;; other omniwm window management commands 
                  [:f [:omniwm-cli "toggle-container-full-primary-span"]] ; full primary span
                  [:!SSf [:omniwm-cli "toggle-native-fullscreen"]]        ; native fullscreen
@@ -898,27 +894,27 @@
                  ;;
                  ]}
 
-        {:des "OPSMODE-WM-WSPRESETS: Jump and launch apps for workspace."
-         :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+        {:des "MODAL-WM-WSPRESETS: Jump and launch apps for workspace."
+         :rules [:modal ;; all rules in this block are for modal
                  ;;
                  ]}
 
-        {:des "OPSMODE-WM-MENUS: Access system icons and menus in OmniWM."
-         :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+        {:des "MODAL-WM-MENUS: Access system icons and menus in OmniWM."
+         :rules [:modal ;; all rules in this block are for modal
                  [:m [:omniwm-cli "open-menu-anywhere"]]                 ; key press menu anywhere
                  [:!SSm [:omniwm-cli "hidden-bar panel"]]                ; key press hidden icons
                  [:!CCm [:omniwm-cli "hidden-bar"]]                ; key press hidden icons
                  ;;
 ]};
 
-        {:des "OPSMODE-WM-MOUSE-BUTTONS: Top level mouse button remapping for omniwm"
+        {:des "MODAL-WM-MOUSE-BUTTONS: Top level mouse button remapping for omniwm"
          :rules [;; top-level, no layer (but wm specific hence :des)
                  [{:pkey :button4} [:omniwm-cli "open-menu-anywhere"]]
                  ;;
                  ]}
 
-        {:des "OPSMODE-WM-APPS: Launch and control key applications."
-         :rules [:wmmode ;; all rules in this block are for wmmode (currently consolidated with opsmode)
+        {:des "MODAL-WM-APPS: Launch and control key applications."
+         :rules [:modal ;; all rules in this block are for modal
 
                  ;; wm specific launcher
                  [:!CCspacebar [:omniwm-cli "open-command-palette"]]
@@ -965,16 +961,16 @@
                  ;;
                  ]}
 
-        {:des "OPSMODE-UNIVERSAL-PALETTE: shift-p = Universal application command palette"
-         :rules [:opsmode ;; all rules in this block are for opsmode
+        {:des "MODAL-UNIVERSAL-PALETTE: shift-p = Universal application command palette"
+         :rules [:modal ;; all rules in this block are for modal
                  [:!SSspacebar [:!SCp] :vscode]
                  [:!SSspacebar [:!Ck]  :discord]
                  [:!SSspacebar [:!SCp] :rex]
                  ;;
                  ]}
 
-        {:des "OPSMODE-UNIVERSAL-SIDEBARS: b = left sidebar toggle (+shift = right sidebar)"
-         :rules [:opsmode ;; all rules in this block are for opsmode
+        {:des "MODAL-UNIVERSAL-SIDEBARS: b = left sidebar toggle (+shift = right sidebar)"
+         :rules [:modal ;; all rules in this block are for modal
                  [:sidebar-toggle [:!SCl] :safari]           ; bookmarks bar
                  [:sidebar-toggle [:!Sl] :google-chrome]     ; vertical tab sidebar
                  [:sidebar-toggle [:!CTs] :finder]            ; sidebar

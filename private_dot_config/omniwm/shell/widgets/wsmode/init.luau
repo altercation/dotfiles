@@ -1,8 +1,10 @@
--- wsmode: shows Karabiner's held-tab WSMODE on the workspace bar.
+-- wsmode: the workspace-layer pill on the workspace bar, for both ways in:
+-- held tab (Karabiner's WS-HELD) and the caps+tab latch (WS-LATCH, through
+-- omniwm-workspace-jump --latch).
 --
 -- Karabiner sets two shell vars (omniwmctl shell set/unset):
---   wsmode      set while tab is held (picks go to a workspace)  -> JUMP
---   wsmode.cmd  set while cmd is also held (picks move the window) -> MOVE
+--   wsmode      set while the layer is on (workspace picks go there)  -> JUMP
+--   wsmode.cmd  set while picks move the window (cmd held, or caps+cmd+tab) -> MOVE
 -- Two vars rather than one so the order the keys are released in doesn't
 -- matter: releasing tab clears both, releasing cmd clears only wsmode.cmd.
 -- Karabiner sets wsmode only once tab has been held a moment (so typing a
@@ -44,7 +46,7 @@ function render(ctx)
     -- the left and right padding match (at least PAD each)
     return ui.row{ w = w, h = H, gap = 0, radius = look.radius(H / 2),
         fill = mode.fill, border = mode.border, borderWidth = 1,
-        help = "Karabiner WSMODE (hold tab): a letter or number goes there; with cmd, moves the window",
+        help = "Workspace pick (hold tab, or caps + tap tab): a letter or number goes there; with cmd (or caps+cmd+tab), moves the window",
         ui.box{ grow = 1, h = 1 },
         ui.row{ gap = GAP,
             look.glyph{ name = mode.symbol, size = GLYPH, weight = "semibold", color = "foreground" },

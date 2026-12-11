@@ -1551,7 +1551,7 @@ local settings: OmniWMSettings = {
     },
     workspaces = {
         {
-            displayName = "1-ALL",
+            displayName = "ALL",
             id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0",
             layoutType = "niri",
             monitorAssignment = {
@@ -1560,7 +1560,7 @@ local settings: OmniWMSettings = {
             name = "1",
         },
         {
-            displayName = "2-COM",
+            displayName = "COM",
             id = "3AB5D31A-E364-4073-8D21-1FBDABB7029A",
             layoutType = "default",
             monitorAssignment = {
@@ -1569,7 +1569,7 @@ local settings: OmniWMSettings = {
             name = "2",
         },
         {
-            displayName = "3-DEV",
+            displayName = "DEV",
             id = "8B8C45D6-CE9E-41D9-BD50-BE4989D5E3DE",
             layoutType = "niri",
             monitorAssignment = {
@@ -1578,7 +1578,7 @@ local settings: OmniWMSettings = {
             name = "3",
         },
         {
-            displayName = "4-HAM",
+            displayName = "HAM",
             id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
             layoutType = "niri",
             monitorAssignment = {
@@ -1587,7 +1587,7 @@ local settings: OmniWMSettings = {
             name = "4",
         },
         {
-            displayName = "5-MDA",
+            displayName = "MDA",
             id = "1ABA22EA-ABE4-4921-9688-50FC15CFD5A2",
             layoutType = "default",
             monitorAssignment = {
@@ -1596,7 +1596,7 @@ local settings: OmniWMSettings = {
             name = "5",
         },
         {
-            displayName = "6-ORG",
+            displayName = "ORG",
             id = "4A3EFB32-53DF-4A7F-8FF5-CBEAA55B0842",
             layoutType = "default",
             monitorAssignment = {
@@ -1605,7 +1605,7 @@ local settings: OmniWMSettings = {
             name = "6",
         },
         {
-            displayName = "7-PRO",
+            displayName = "PRO",
             id = "6EF3F411-1186-4E8E-A1B8-66A61A3E8988",
             layoutType = "default",
             monitorAssignment = {
@@ -1614,7 +1614,7 @@ local settings: OmniWMSettings = {
             name = "7",
         },
         {
-            displayName = "8-RPG",
+            displayName = "RPG",
             id = "248AA883-2261-4D45-943C-79C0E46A232B",
             layoutType = "niri",
             monitorAssignment = {
@@ -1623,7 +1623,7 @@ local settings: OmniWMSettings = {
             name = "8",
         },
         {
-            displayName = "9-SYS",
+            displayName = "SYS",
             id = "85104A92-F2D1-4921-9C35-84BFE21DEE60",
             layoutType = "default",
             monitorAssignment = {
@@ -1632,7 +1632,7 @@ local settings: OmniWMSettings = {
             name = "9",
         },
         {
-            displayName = "10-TXT",
+            displayName = "TXT",
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
             layoutType = "niri",
             monitorAssignment = {
@@ -1641,7 +1641,7 @@ local settings: OmniWMSettings = {
             name = "10",
         },
         {
-            displayName = "11-VOL",
+            displayName = "VOL",
             id = "FB74FA58-3572-477F-BC96-83AA75F6AD9E",
             layoutType = "default",
             monitorAssignment = {
@@ -1650,7 +1650,7 @@ local settings: OmniWMSettings = {
             name = "11",
         },
         {
-            displayName = "12-WRK",
+            displayName = "WRK",
             id = "5953F2BF-A378-4266-91B2-287174C4FA4D",
             layoutType = "niri",
             monitorAssignment = {

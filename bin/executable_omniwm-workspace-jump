@@ -1,0 +1,125 @@
+#!/bin/zsh
+# omniwm-workspace-jump --latch [move] | --cancel | --tab-held | --tab-up | [--move] <letter> | <number> | prev
+#
+# The workspace layer: a letter or number goes to that workspace; with cmd it
+# moves the focused window there. Two ways in, both set up in Karabiner:
+#   held     hold tab, then keys (WS-HELD; ws-held while tab is down)
+#   latched  caps + a tap of tab, or caps+cmd+tab to move, then exactly one key
+#            (WS-LATCH; ws-latch until that key)
+# Karabiner calls this once per key; the workspace names come live from
+# omniwmctl, so renaming a workspace needs no other change.
+#
+#   --latch       latch open: the JUMP pill on the workspace bar (the wsmode
+#                 widget, the same one held tab shows) until --cancel or a
+#                 workspace pick. The pick goes to the workspace, and fills it
+#                 with its assigned apps if it's empty
+#                 (omniwm-workspace-launch-assigned)
+#   --latch move  the same with the MOVE pill: the pick moves the focused
+#                 window there (like modal cmd+1..9)
+#   --cancel      latch cancelled: clear the pill
+#   --tab-held    tab held 200 ms with caps held: the JUMP pill, and a marker so
+#                 --tab-up knows this press was a hold
+#   --tab-up      tab released with caps held. A tap (no --tab-held, no held-tab
+#                 workspace pick in the last 200 ms) opens the latch like
+#                 --latch; Karabiner sets ws-latch on the same tap. Otherwise
+#                 clear the pill, unless a latch is open. This can't be a
+#                 --latch in Karabiner's tap action: Karabiner kills a running
+#                 shell_command when the next one starts, and the release's
+#                 command comes right after it.
+#   <letter>      the workspace whose name starts with that letter, ignoring
+#                 a leading number and dash ("d" = "DEV" or "3-DEV"). When
+#                 several names share the letter, picking it again while on
+#                 one of them takes the next, in workspace-number order.
+#   <number>      that workspace number
+#   prev          go back to the previous workspace (does nothing when moving)
+#   --move <key>  move the focused window to the <letter> or <number> workspace
+#                 (the held layer's cmd keys)
+#
+# Karabiner passes only the key, so --latch leaves a note saying the latch is
+# open and whether its workspace pick goes or moves. A pick or --cancel reads
+# the note, deletes it and clears the pill. Held-layer workspace picks find no
+# note and leave the pill alone: Karabiner's tab rules own it then. Nothing
+# happens for a letter no name has.
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+zmodload zsh/datetime
+LATCHNOTE=/tmp/omniwm-workspace-pick.$UID.pick  # exists while the latch is open: "go" or "move"
+HELD=/tmp/omniwm-workspace-pick.$UID.held       # caps+tab press passed 200 ms (a hold)
+USED=/tmp/omniwm-workspace-pick.$UID.used       # time of the last held-layer workspace pick
+
+# First, before anything Karabiner's next command could cut short: a held-layer
+# workspace pick (no latch open) stamps the time, so a quick caps+tab+letter
+# isn't taken for a tap.
+case $1 in
+  --latch|--cancel|--tab-*) ;;
+  *) [[ -e $LATCHNOTE ]] || print $EPOCHREALTIME > $USED ;;
+esac
+
+# The pill: wsmode = JUMP; wsmode.cmd as well = MOVE (see the wsmode widget).
+pill() { omniwmctl shell "$@" >/dev/null 2>&1 }
+
+# Open the latch: go | move
+open-latch() {
+  print $1 > $LATCHNOTE
+  if [[ $1 == move ]]; then
+    pill set wsmode.cmd 1         # cmd first, so the pill shows MOVE straight away
+  else
+    pill unset wsmode.cmd
+  fi
+  pill set wsmode 1
+}
+
+# is-current = the workspace you are on (is-focused is only set when it has a
+# focused window, so it is false on an empty workspace)
+workspaces() { omniwmctl query workspaces --fields number,display-name,is-current --json }
+
+case $1 in
+  --latch)
+    if [[ $2 == move ]]; then open-latch move; else open-latch go; fi
+    exit 0 ;;
+  --tab-held)
+    print > $HELD; pill set wsmode 1; exit 0 ;;
+  --tab-up)
+    tap=1
+    [[ -e $HELD ]] && { tap=0; rm -f $HELD }
+    [[ -e $USED ]] && (( EPOCHREALTIME - $(<$USED) < 0.2 )) && tap=0
+    if (( tap )); then
+      open-latch go
+    elif [[ ! -e $LATCHNOTE ]]; then
+      pill unset wsmode; pill unset wsmode.cmd
+    fi
+    exit 0 ;;
+esac
+
+verb=switch-workspace
+if [[ $1 == --move ]]; then
+  verb=move-to-workspace; shift
+elif [[ -e $LATCHNOTE ]]; then    # a workspace pick (or --cancel) while the latch is open
+  [[ $(<$LATCHNOTE) == move ]] && verb=move-to-workspace
+  rm -f $LATCHNOTE
+  pill unset wsmode; pill unset wsmode.cmd
+fi
+
+case $1 in
+  --cancel) exit 0 ;;
+  prev)     [[ $verb == switch-workspace ]] && cmd=(switch-workspace back-and-forth) ;;
+  <->)      cmd=($verb $1) ;;                 # a number
+  [a-zA-Z])
+    # first match after the current workspace if that's a match, else the first
+    n=$(workspaces | jq -r --arg k "${(L)1}" '
+      [.result.payload.workspaces | sort_by(.number)[]
+       | select(.displayName | sub("^[0-9]+[-_ ]*"; "") | ascii_downcase | startswith($k))]
+      | (map(.isCurrent) | index(true)) as $i
+      | if length == 0 then empty
+        elif $i == null then .[0].number
+        else .[($i + 1) % length].number end')
+    [[ -n $n ]] && cmd=($verb $n) ;;
+  *) print -u2 "usage: ${0:t} --latch [move] | --cancel | --tab-held | --tab-up | [--move] <letter> | <number> | prev"; exit 3 ;;
+esac
+
+# Going to a workspace number: let omniwm-workspace-launch-assigned (next to
+# this script) switch, then fill the workspace if it's empty.
+if [[ $cmd[1] == switch-workspace && $cmd[2] == <-> ]]; then
+  exec ${0:A:h}/omniwm-workspace-launch-assigned $cmd[2]
+fi
+(( $#cmd )) && omniwmctl command $cmd >/dev/null
+exit 0

@@ -6,7 +6,7 @@
 // the mouse pointer. It takes no focus and ignores clicks, so it neither
 // changes the active app nor gets in OmniWM's way. Runs until killed.
 //
-// Karabiner runs this on opsmode `/` and enters HELP-MODE; the next key
+// Karabiner runs this on modal `/` and enters HELP-MODE; the next key
 // press of any kind hides it with
 //   pkill -f 'JavaScript .*keymap-hel[p]'
 // (the [p] keeps pkill from matching the shell that runs pkill itself).

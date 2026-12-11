@@ -2,9 +2,9 @@
 """omniwm-workspace-sorter [--print | --apply]
 
 Sort OmniWM's workspaces alphabetically by name and renumber them to match:
-"8-COM" becomes "3-COM" if COM is third alphabetically. The old number (and
-whatever separator followed it) is ignored when sorting, so names with or
-without a number sort the same way.
+COM on 8 moves to 3 if it is third alphabetically. Display names are plain
+("COM"): a leading number and separator ("8-COM") is dropped, so running it
+also strips old number prefixes.
 
   (no option)  show the plan: old -> new for each workspace, the app rules
                that change, and how many windows would move. Changes nothing.
@@ -26,7 +26,7 @@ Not covered: anything outside OmniWM that refers to a workspace by number,
 such as Karabiner bindings or scripts given a workspace number. Check those
 after a sort. Workspaces with no display name sort last and keep no name.
 
-Settings: SEP below. Tested with OmniWM 0.9.0; the settings.luau layout and
+Tested with OmniWM 0.9.0; the settings.luau layout and
 omniwmctl's JSON may change in later releases.
 """
 import json
@@ -38,7 +38,6 @@ import sys
 import tempfile
 import time
 
-SEP = "-"   # goes between the number and the name: "3-COM"
 CONFIG = os.environ.get("OMNIWM_SETTINGS", os.path.expanduser("~/.config/omniwm/settings.luau"))
 CTL = os.environ.get("OMNIWM_CTL", "/opt/homebrew/bin/omniwmctl")   # env overrides are for testing
 RELOAD_WAIT = 5   # seconds to wait for OmniWM to reload the file
@@ -90,7 +89,7 @@ for entry in entries:
 workspaces.sort(key=lambda w: (w["base"] == "", w["base"].casefold(), int(w["old"])))
 for number, w in enumerate(workspaces, start=1):
     w["new"] = str(number)
-    w["new_display"] = f"{number}{SEP}{w['base']}" if w["base"] else None
+    w["new_display"] = w["base"] or None
     entry = re.sub(r'^(            name = ")[^"]*(",)$', rf'\g<1>{w["new"]}\2', w["entry"], flags=re.M)
     if w["new_display"]:
         entry = re.sub(r'^(            displayName = ")[^"]*(",)$',
@@ -187,5 +186,7 @@ for w in moves:
         print(e, file=sys.stderr)
 print(f"windows moved: {len(moves) - failed}" + (f" ({failed} failed)" if failed else ""))
 
-if current in renumber:
+# Only when its number changed: switching to the workspace you're already on
+# makes omniwmctl fail ("ignored: no_change").
+if current in renumber and renumber[current] != current:
     ctl("command", "switch-workspace", renumber[current])
