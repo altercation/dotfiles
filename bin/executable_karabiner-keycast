@@ -118,6 +118,17 @@ KEYS = {
     "left_control": "⌃", "right_control": "⌃", "left_shift": "⇧", "right_shift": "⇧",
 }
 
+# How a tap (to_if_alone) reads. {sent}: the key it sends; {by}: the layer the
+# key holds while down (caps -> "modal"), or else the key itself ("modal-⇧").
+TAP_SENDS = "{sent} ({by} tap)"   # tapping caps: "esc (modal tap)"
+TAP_OTHER = "{by} tap"            # a tap that only runs something
+
+# Finished labels to replace, exactly as `karabiner-keycast labels` prints
+# them (after everything above). Applies everywhere the label appears.
+RENAME = {
+    "esc": "tty (esc)",           # plain esc toggles the quake terminal
+}
+
 
 # --- labels -------------------------------------------------------------------
 
@@ -192,12 +203,14 @@ def labels(m):
     if m.get("to_if_alone"):
         keys = [key_text(e) for e in m["to_if_alone"] if key_text(e)]
         latched = layers_set(m["to_if_alone"])
+        by = held_label or chord
         if latched:   # the latched layer gets its own line (mark_latches)
-            tap = "-".join(layers + [cmods + key])
+            tap = chord
         elif keys:
-            tap = " ".join(mods_text(e.get("modifiers")) + key_text(e) for e in m["to_if_alone"] if key_text(e))
+            sent = " ".join(mods_text(e.get("modifiers")) + key_text(e) for e in m["to_if_alone"] if key_text(e))
+            tap = TAP_SENDS.format(sent=sent, by=by)
         else:
-            tap = chord + " tap"
+            tap = TAP_OTHER.format(by=by)
     return (None if held_label else chord), held_label, tap
 
 
@@ -238,7 +251,7 @@ def mark_latches(m, latched):
 def note(text, ident=CHORD_ID, duration=True):
     """A label event for the current DISPLAY. duration: True for the chord
     default, None to stay up until cleared."""
-    msg = {"id": ident, "text": text}
+    msg = {"id": ident, "text": RENAME.get(text, text)}
     if duration:
         msg["duration_milliseconds"] = DURATIONS[DISPLAY]
     if DISPLAY == "notify":
