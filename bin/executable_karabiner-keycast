@@ -1,0 +1,487 @@
+#!/usr/bin/env python3
+"""karabiner-keycast: show what Karabiner-Elements rules you trigger, on screen.
+
+    karabiner-keycast on      build the Keycast profile from your current one,
+                              switch to it, and start the overlay
+    karabiner-keycast on --notify
+                              the same, with Karabiner's notification window
+                              in place of the overlay
+    karabiner-keycast on --no-combos
+                              without labels for plain modifier combos
+                              (see COMBOS)
+    karabiner-keycast off     switch back to the profile you came from and
+                              stop the overlay
+    karabiner-keycast status  which profile is selected; is the overlay running
+    karabiner-keycast labels  print each rule's labels (changes nothing);
+                              --all lists every combo label too
+    karabiner-keycast build FILE
+                              write the generated karabiner.json to FILE
+                              instead (changes nothing)
+
+Keystroke-overlay apps only see the keys Karabiner sends out, and many rules
+send none (a held layer key only sets a variable; a binding may only run a
+shell command). So this asks Karabiner itself to say what happened: it copies
+your current profile to one named "Keycast" and adds a label event to each
+rule there ("modal-p" for caps + p when caps sets the variable "modal").
+Your own profile is never changed. Goku only rewrites the profiles named in
+its config, so it leaves Keycast alone; `on` rebuilds it every time, so it
+always matches your current rules.
+
+Labels go to overlay/keycast-overlay (built on first use with swiftc) as
+send_user_command payloads; with --notify, to Karabiner's own notification
+window (set_notification_message) instead. Both get the same fields: id,
+text, duration_milliseconds.
+
+Needs Karabiner-Elements 16.2 or later, and the Xcode command line tools for
+the overlay. Standard library only.
+"""
+import copy
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+CONFIG = os.path.expanduser(os.environ.get("KARABINER_JSON", "~/.config/karabiner/karabiner.json"))
+CLI = "/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
+STATE = os.path.expanduser("~/.local/state/karabiner-keycast")
+PROFILE = "Keycast"
+
+# The overlay: in the repo, built from overlay/ and rebuilt when the source is
+# newer; in a flat copy (this script and keycast-overlay side by side, e.g.
+# in ~/bin), the keycast-overlay beside it, used as it is.
+HERE = os.path.dirname(os.path.realpath(__file__))
+OVERLAY_SRC = os.path.join(HERE, "overlay", "KeycastOverlay.swift")
+OVERLAY_BIN = os.path.join(HERE, "overlay", ".build", "keycast-overlay")
+if not os.path.exists(OVERLAY_SRC):
+    OVERLAY_SRC, OVERLAY_BIN = None, os.path.join(HERE, "keycast-overlay")
+OVERLAY_ARGS = []          # e.g. ["--size", "32", "--bottom"]
+
+DISPLAY = "overlay"        # or "notify"; set by `on --notify`
+
+# Plain modifier combos (⌘o, ⌃⌥k) that no rule of yours handles: label them
+# too. They're matched by rules added after yours, one per key and set of
+# modifiers, that send the same combo back out (so yours still win). Shift
+# alone is typing, so it isn't labelled. `on --no-combos` / `--combos`
+# override this for one run.
+COMBOS = True
+COMBO_MODIFIERS = ["control", "option", "shift", "command"]
+COMBO_KEYS = (
+    [chr(c) for c in range(ord("a"), ord("z") + 1)] + [str(d) for d in range(10)]
+    + ["hyphen", "equal_sign", "open_bracket", "close_bracket", "backslash", "semicolon",
+       "quote", "grave_accent_and_tilde", "comma", "period", "slash",
+       "spacebar", "return_or_enter", "tab", "delete_or_backspace", "delete_forward", "escape",
+       "left_arrow", "right_arrow", "up_arrow", "down_arrow", "home", "end", "page_up", "page_down"]
+)  # F keys are left out: macOS turns them into media keys after Karabiner
+# Combos to leave alone: (modifier, key) skips that key with any set that
+# includes the modifier. The app switcher (⌘tab, held ⌘) flickers and won't
+# cycle when Karabiner re-sends ⌘tab, so it can't be labelled this way.
+COMBO_SKIP = [("command", "tab")]
+DURATIONS = {"overlay": 2000, "notify": 1500}  # ms a chord label stays up
+CHORD_ID = "keycast"       # notification ids: chords, and held layers
+LAYER_ID = "keycast-layer"
+LATCH_ID = "keycast-latch-"  # + variable: one line per latched layer
+
+# Layer names, by variable and value. A rule whose conditions include one of
+# these shows the name first ("modal-p"); a key that sets one to 1 shows it
+# while held. Variables not listed show as their own name when 1, and are
+# left out otherwise.
+LAYERS = {
+    ("modal", 1): "modal",
+    ("ws-held", 1): "tab",
+    ("ws-latch", 1): "tab›",
+    ("ws-latch", 2): "tab› 0",
+    ("ws-tens", 1): "0",
+    ("quit-mode", 1): "quit",
+    ("help-mode", 1): "help",
+}
+# Variables that stand for a held modifier: shown with the key ("tab-⌘o").
+MODIFIER_VARS = {("ws-cmd", 1): "⌘"}
+
+MODIFIERS = [  # display order
+    ("control", "⌃"), ("option", "⌥"), ("shift", "⇧"), ("command", "⌘"), ("fn", "fn"),
+]
+KEYS = {
+    "spacebar": "space", "return_or_enter": "return", "escape": "esc", "tab": "tab",
+    "delete_or_backspace": "⌫", "delete_forward": "⌦", "caps_lock": "caps",
+    "hyphen": "-", "equal_sign": "=", "open_bracket": "[", "close_bracket": "]",
+    "backslash": "\\", "semicolon": ";", "quote": "'", "grave_accent_and_tilde": "`",
+    "comma": ",", "period": ".", "slash": "/",
+    "left_arrow": "←", "right_arrow": "→", "up_arrow": "↑", "down_arrow": "↓",
+    "page_up": "pgup", "page_down": "pgdn", "home": "home", "end": "end",
+    "volume_decrement": "vol−", "volume_increment": "vol+", "mute": "mute",
+    "play_or_pause": "play", "rewind": "prev", "fast_forward": "next",
+    "button1": "click", "button2": "right-click", "button3": "middle-click",
+    "button4": "mouse 4", "button5": "mouse 5",
+    "left_command": "⌘", "right_command": "⌘", "left_option": "⌥", "right_option": "⌥",
+    "left_control": "⌃", "right_control": "⌃", "left_shift": "⇧", "right_shift": "⇧",
+}
+
+
+# --- labels -------------------------------------------------------------------
+
+def mods_text(names):
+    """Modifier names (left_command, shift, ...) as symbols in a fixed order."""
+    names = {n.removeprefix("left_").removeprefix("right_") for n in names or []}
+    return "".join(sym for name, sym in MODIFIERS if name in names)
+
+
+def key_text(event):
+    """The key of a from/to event, by name."""
+    for field in ("key_code", "consumer_key_code", "pointing_button", "apple_vendor_keyboard_key_code"):
+        if field in event:
+            name = event[field]
+            return KEYS.get(name, name.replace("_", " "))
+    return None
+
+
+def from_text(frm):
+    """The from part of a rule: mandatory modifiers, then the key(s)."""
+    if "simultaneous" in frm:
+        keys = "+".join(filter(None, (key_text(e) for e in frm["simultaneous"])))
+    else:
+        keys = key_text(frm)
+    if keys is None:
+        return None
+    return mods_text(frm.get("modifiers", {}).get("mandatory")) + keys
+
+
+def condition_parts(conditions):
+    """(layer names, modifier symbols) from a rule's variable conditions."""
+    layers, mods = [], ""
+    for c in conditions or []:
+        if c.get("type") != "variable_if":
+            continue
+        k = (c.get("name"), c.get("value"))
+        if k in MODIFIER_VARS:
+            mods += MODIFIER_VARS[k]
+        elif k in LAYERS:
+            layers.append(LAYERS[k])
+        elif c.get("value") == 1:
+            layers.append(c["name"])
+    return layers, mods
+
+
+def layers_set(events, released=None):
+    """Layer names that these events turn on (set_variable to a LAYERS value).
+    With released (the rule's to_after_key_up), only layers it turns off
+    again, i.e. held layers, not latched ones."""
+    off = {e["set_variable"]["name"] for e in released or [] if "set_variable" in e}
+    out = []
+    for e in events or []:
+        sv = e.get("set_variable")
+        k = (sv.get("name"), sv.get("value")) if sv else None
+        if k in LAYERS and (released is None or k[0] in off):
+            out.append(LAYERS[k])
+    return out
+
+
+def labels(m):
+    """(chord label, held-layer label, tap label) for a manipulator; any may be None."""
+    if m.get("type", "basic") != "basic" or "any" in m.get("from", {}):
+        return None, None, None
+    key = from_text(m["from"])
+    if key is None:
+        return None, None, None
+    layers, cmods = condition_parts(m.get("conditions"))
+    chord = "-".join(layers + [cmods + key])
+    held = layers_set(m.get("to"), m.get("to_after_key_up", []))
+    held_label = "-".join(layers + held) if held else None
+    tap = None
+    if m.get("to_if_alone"):
+        keys = [key_text(e) for e in m["to_if_alone"] if key_text(e)]
+        latched = layers_set(m["to_if_alone"])
+        if latched:   # the latched layer gets its own line (mark_latches)
+            tap = "-".join(layers + [cmods + key])
+        elif keys:
+            tap = " ".join(mods_text(e.get("modifiers")) + key_text(e) for e in m["to_if_alone"] if key_text(e))
+        else:
+            tap = chord + " tap"
+    return (None if held_label else chord), held_label, tap
+
+
+def event_lists(m):
+    """Every event list of a manipulator, as (holder, field) pairs."""
+    out = [(m, f) for f in ("to", "to_if_alone", "to_if_held_down", "to_after_key_up") if f in m]
+    d = m.get("to_delayed_action", {})
+    return out + [(d, f) for f in ("to_if_invoked", "to_if_canceled") if f in d]
+
+
+def latched_vars(manipulators):
+    """Layer variables that stay on after their key is released: set to a
+    LAYERS value by a rule that doesn't turn them off again on key up."""
+    out = set()
+    for m in manipulators:
+        up = {e["set_variable"]["name"] for e in m.get("to_after_key_up", []) if "set_variable" in e}
+        for holder, f in event_lists(m):
+            for e in holder[f] if f != "to_after_key_up" else []:
+                sv = e.get("set_variable")
+                if sv and (sv.get("name"), sv.get("value")) in LAYERS and sv["name"] not in up:
+                    out.add(sv["name"])
+    return out
+
+
+def mark_latches(m, latched):
+    """Wherever a latched variable is set, show its layer name on that
+    variable's own line until it's turned off (any other value clears it)."""
+    for holder, f in event_lists(m):
+        events = []
+        for e in holder[f]:
+            sv = e.get("set_variable")
+            if sv and sv.get("name") in latched:
+                events.append(note(LAYERS.get((sv["name"], sv.get("value")), ""), LATCH_ID + sv["name"], None))
+            events.append(e)
+        holder[f] = events
+
+
+def note(text, ident=CHORD_ID, duration=True):
+    """A label event for the current DISPLAY. duration: True for the chord
+    default, None to stay up until cleared."""
+    msg = {"id": ident, "text": text}
+    if duration:
+        msg["duration_milliseconds"] = DURATIONS[DISPLAY]
+    if DISPLAY == "notify":
+        return {"set_notification_message": msg}
+    return {"send_user_command": {"payload": msg}}
+
+
+def label_of(event):
+    """The id/text fields of a label event made by note(), or {}."""
+    return event.get("set_notification_message") or event.get("send_user_command", {}).get("payload") or {}
+
+
+def instrument(m, latched=()):
+    """Add label events to one manipulator (a copy). Labels go before the
+    rule's own events, so a key it sends stays last and still repeats."""
+    m = copy.deepcopy(m)
+    mark_latches(m, latched)
+    chord, held, tap = labels(m)
+    if held:   # a layer key: show its name while held, clear it on release
+        m["to"] = [note(held, LAYER_ID, None)] + m.get("to", [])
+        m["to_after_key_up"] = m.get("to_after_key_up", []) + [note("", LAYER_ID, None)]
+    elif chord:
+        m["to"] = [note(chord)] + m.get("to", [])
+    if tap:
+        m["to_if_alone"] = [note(tap)] + m["to_if_alone"]
+    return m
+
+
+def combo_rule():
+    """Pass-through rules that label plain modifier combos. Each matches one
+    exact set of modifiers (caps lock may be on), so the label is exact."""
+    sets = []
+    for bits in range(1, 1 << len(COMBO_MODIFIERS)):
+        mods = [m for i, m in enumerate(COMBO_MODIFIERS) if bits >> i & 1]
+        if mods != ["shift"]:
+            sets.append(mods)
+    manipulators = [
+        {"type": "basic",
+         "from": {"key_code": key, "modifiers": {"mandatory": mods, "optional": ["caps_lock"]}},
+         "to": [note(mods_text(mods) + key_text({"key_code": key})),
+                {"key_code": key, "modifiers": ["left_" + m for m in mods]}]}
+        for key in COMBO_KEYS for mods in sets
+        if not any(m in mods and k == key for m, k in COMBO_SKIP)
+    ]
+    return {"description": "KEYCAST-COMBOS: label plain modifier combos (added by karabiner-keycast)",
+            "manipulators": manipulators}
+
+
+def build(config):
+    """The config with a fresh Keycast profile made from the source profile."""
+    source = source_profile(config)
+    keycast = copy.deepcopy(next(p for p in config["profiles"] if p["name"] == source))
+    keycast["name"], keycast["selected"] = PROFILE, False
+    rules = keycast.get("complex_modifications", {}).get("rules", [])
+    latched = latched_vars(m for r in rules for m in r["manipulators"])
+    for rule in rules:
+        rule["manipulators"] = [instrument(m, latched) for m in rule["manipulators"]]
+    if COMBOS:
+        rules.append(combo_rule())   # last, so your own rules match first
+    out = copy.deepcopy(config)
+    out["profiles"] = [p for p in out["profiles"] if p["name"] != PROFILE] + [keycast]
+    return out, source, keycast
+
+
+# --- profiles and files -----------------------------------------------------------
+
+def cli(*args):
+    return subprocess.run([CLI, *args], capture_output=True, text=True)
+
+
+def current_profile():
+    return cli("--show-current-profile-name").stdout.strip()
+
+
+def source_profile(config):
+    """The profile to copy: the selected one, or (while Keycast is selected)
+    the one `on` came from."""
+    names = [p["name"] for p in config["profiles"]]
+    cur = next((p["name"] for p in config["profiles"] if p.get("selected")), names[0])
+    if cur != PROFILE:
+        return cur
+    saved = read_state()
+    return saved if saved in names else next(n for n in names if n != PROFILE)
+
+
+def read_state():
+    try:
+        return open(os.path.join(STATE, "source-profile")).read().strip()
+    except OSError:
+        return None
+
+
+def write_state(name):
+    os.makedirs(STATE, exist_ok=True)
+    with open(os.path.join(STATE, "source-profile"), "w") as f:
+        f.write(name + "\n")
+
+
+def lint(profile):
+    """Validate the generated rules with karabiner_cli. Returns error text or ''."""
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump({"title": "karabiner-keycast", "rules": profile["complex_modifications"]["rules"]}, f)
+    try:
+        r = cli("--lint-complex-modifications", f.name)
+        return "" if r.returncode == 0 else (r.stdout + r.stderr).strip()
+    finally:
+        os.unlink(f.name)
+
+
+def write_config(config):
+    """Back up karabiner.json, then rewrite it in place (same file, so a
+    symlinked or watched path keeps working)."""
+    os.makedirs(STATE, exist_ok=True)
+    with open(CONFIG) as src, open(os.path.join(STATE, "karabiner.json.bak"), "w") as bak:
+        bak.write(src.read())
+    text = json.dumps(config, indent=4, ensure_ascii=False) + "\n"
+    with open(CONFIG, "w") as f:
+        f.write(text)
+
+
+# --- overlay ------------------------------------------------------------------------------
+
+def overlay_pid():
+    """The running overlay's pid, or None."""
+    try:
+        pid = int(open(os.path.join(STATE, "overlay.pid")).read())
+        name = subprocess.run(["ps", "-o", "comm=", "-p", str(pid)], capture_output=True, text=True).stdout
+        return pid if name.strip().endswith("keycast-overlay") else None
+    except (OSError, ValueError):
+        return None
+
+
+def overlay_start():
+    """Build the overlay if it's missing or older than its source, then start
+    it detached (if it isn't running). Returns an error message or ''."""
+    if OVERLAY_SRC is None:   # a flat copy: nothing to build
+        if not os.access(OVERLAY_BIN, os.X_OK):
+            return (f"no keycast-overlay beside this script ({OVERLAY_BIN}); copy it from the repo's"
+                    " overlay/.build/, or use --notify")
+    elif not os.path.exists(OVERLAY_BIN) or os.path.getmtime(OVERLAY_BIN) < os.path.getmtime(OVERLAY_SRC):
+        os.makedirs(os.path.dirname(OVERLAY_BIN), exist_ok=True)
+        print("building keycast-overlay...")
+        r = subprocess.run(["xcrun", "swiftc", "-O", "-swift-version", "5", "-o", OVERLAY_BIN, OVERLAY_SRC],
+                           capture_output=True, text=True)
+        if r.returncode:
+            return "overlay build failed:\n" + r.stderr.strip()
+        overlay_stop()   # a running one is the old build
+    if overlay_pid():
+        return ""
+    os.makedirs(STATE, exist_ok=True)
+    with open(os.path.join(STATE, "overlay.log"), "a") as log:
+        p = subprocess.Popen([OVERLAY_BIN, *OVERLAY_ARGS], stdin=subprocess.DEVNULL, stdout=log,
+                             stderr=subprocess.STDOUT, start_new_session=True)
+    with open(os.path.join(STATE, "overlay.pid"), "w") as f:
+        f.write(f"{p.pid}\n")
+    return ""
+
+
+def overlay_stop():
+    pid = overlay_pid()
+    if pid:
+        os.kill(pid, 15)
+        for _ in range(20):   # let it remove its socket before a new one binds
+            if not overlay_pid():
+                break
+            time.sleep(0.05)
+
+
+# --- commands -------------------------------------------------------------------------
+
+def main(argv):
+    global DISPLAY, COMBOS
+    flags = {a for a in argv if a.startswith("--")}
+    if "--notify" in flags:
+        DISPLAY = "notify"
+    if "--no-combos" in flags:
+        COMBOS = False
+    elif "--combos" in flags:
+        COMBOS = True
+    argv = [a for a in argv if a not in flags]
+    cmd = argv[1] if len(argv) > 1 else "status"
+    config = json.load(open(CONFIG))
+
+    if cmd == "status":
+        pid = overlay_pid()
+        print(current_profile() + (f" (overlay running, pid {pid})" if pid else ""))
+    elif cmd == "labels":
+        _, source, keycast = build(config)
+        print(f"# from profile {source}; [x] = a latched layer's own line, up until it's turned off")
+        for rule in keycast["complex_modifications"]["rules"]:
+            shown = []
+            for m in rule["manipulators"]:
+                for holder, f in event_lists(m):
+                    for e in holder[f]:
+                        n = label_of(e)
+                        ident, text = n.get("id", ""), n.get("text")
+                        if not text or not ident.startswith(CHORD_ID):
+                            continue   # not one of ours (your rules' own notifications)
+                        shown.append(f"[{text}]" if ident.startswith(LATCH_ID) else text)
+            shown = list(dict.fromkeys(shown))
+            if rule["description"].startswith("KEYCAST-COMBOS") and "--all" not in flags:
+                skipped = ", ".join(f"{m}+{k}" for m, k in COMBO_SKIP) or "none"
+                line = (f"{len(shown)} combos: {len(COMBO_KEYS)} keys with each set of ⌃⌥⇧⌘ but shift alone"
+                        f" (skipped: {skipped}); {shown[0]} … {shown[-1]}; --all lists them")
+            else:
+                line = ", ".join(shown) or "(no labels)"
+            print(f"{rule['description'][:60]}\n    {line}")
+    elif cmd == "build" and len(argv) > 2:
+        out, _, keycast = build(config)
+        err = lint(keycast)
+        with open(argv[2], "w") as f:
+            json.dump(out, f, indent=4, ensure_ascii=False)
+        print(f"wrote {argv[2]}" + (f"\nlint: {err}" if err else " (lint ok)"))
+        return 1 if err else 0
+    elif cmd == "on":
+        out, source, keycast = build(config)
+        err = lint(keycast)
+        if err:
+            print(f"karabiner-keycast: generated rules failed lint; nothing changed\n{err}", file=sys.stderr)
+            return 1
+        if DISPLAY == "overlay":
+            err = overlay_start()
+            if err:
+                print(f"karabiner-keycast: {err}\nnothing changed", file=sys.stderr)
+                return 1
+        else:
+            overlay_stop()
+        write_state(source)
+        write_config(out)
+        r = cli("--select-profile", PROFILE)
+        print(f"Keycast on (from {source}, {DISPLAY})" if r.returncode == 0 else r.stderr.strip())
+        return r.returncode
+    elif cmd == "off":
+        back = read_state() or source_profile(config)
+        overlay_stop()
+        r = cli("--select-profile", back)
+        print(f"Keycast off ({back})" if r.returncode == 0 else r.stderr.strip())
+        return r.returncode
+    else:
+        print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
