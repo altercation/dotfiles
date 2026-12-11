@@ -117,9 +117,14 @@ case $1 in
 esac
 
 # Going to a workspace number: let omniwm-workspace-launch-assigned (next to
-# this script) switch, then fill the workspace if it's empty.
+# this script) switch, then fill the workspace if it's empty. Filling waits
+# seconds for windows, and Karabiner kills a running shell_command when the
+# next one starts (releasing tab runs one), which left apps opened but not
+# put in order. So it runs in its own session, where that kill can't reach.
 if [[ $cmd[1] == switch-workspace && $cmd[2] == <-> ]]; then
-  exec ${0:A:h}/omniwm-workspace-launch-assigned $cmd[2]
+  /usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' \
+    ${0:A:h}/omniwm-workspace-launch-assigned $cmd[2] </dev/null >/dev/null 2>&1 &!
+  exit 0
 fi
 (( $#cmd )) && omniwmctl command $cmd >/dev/null
 exit 0

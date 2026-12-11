@@ -1,5 +1,5 @@
 #!/bin/zsh
-# omniwm-workspace-launch-assigned [--force] [workspace]
+# omniwm-workspace-launch-assigned [--force] [--all] [workspace]
 #
 # Fill an OmniWM workspace with the apps that OmniWM's app rules assign to
 # it ("Assign to workspace" in Settings > App Rules), if it's empty.
@@ -8,18 +8,29 @@
 #   omniwm-workspace-launch-assigned 7         switch to workspace 7, then fill it
 #                                              (a number or a workspace name)
 #   omniwm-workspace-launch-assigned --force 7 fill it even if it isn't empty
+#   omniwm-workspace-launch-assigned --all     every assigned app, marked or not
+#
+# Only apps marked for auto-launch are used: the assigning rule's "Pass
+# Through Shortcuts" (passThrough) includes one of F15-F20, keys nothing
+# sends or binds, so they do nothing in OmniWM. The key is also the app's
+# place: lower keys go further left (F15 first), and apps on the same key
+# keep their rule order. Unmarked apps are left alone
+# entirely (not opened, moved or ordered); OmniWM still assigns their
+# windows when you open them yourself. --all ignores the marker.
+# (Fallback if the marker ever stops working: use rule layout instead, and
+# skip apps whose rule is "auto"/default rather than tile or float.)
 #
 # Without --force, a workspace that already has tiled or floating windows
 # is left as it is (scratchpad windows don't count); with a workspace
 # given, you still switch to it. With --force, the steps below run anyway:
-# missing apps are brought in and the columns are put back in rule order.
+# missing apps are brought in and the columns are put back in order.
 #
-# For each assigned app, in the order the rules are listed:
+# For each marked app, in order (F15 first, then rule order):
 #   - a window already on the workspace is left alone;
 #   - a window on another workspace is moved here;
 #   - otherwise the app is opened (launched, given a new window, or
 #     unhidden), and its assign rule puts the new window here.
-# Then the apps' columns are put in rule order from the left, and an app
+# Then the apps' columns are put in that order from the left, and an app
 # whose rule has an initial width ("initialContainerPrimarySpan") gets
 # that width.
 #
@@ -37,8 +48,15 @@
 PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
 WAIT=10   # seconds to wait for opened apps' windows to arrive
 
-force=0
-[[ $1 == --force ]] && { force=1; shift }
+force=0 all=0
+while [[ $1 == --* ]]; do
+  case $1 in
+    --force) force=1 ;;
+    --all)   all=1 ;;
+    *) print -u2 "usage: ${0:t} [--force] [--all] [workspace]"; exit 2 ;;
+  esac
+  shift
+done
 
 # 1. Find the workspace (switching to it if one was given).
 if [[ $1 == <-> ]]; then
@@ -59,19 +77,26 @@ else
 fi
 
 # Without --force, stop unless the workspace is empty (a failed query stops too).
+# Count windows, not the workspace's window-counts: its floating count
+# includes hidden scratchpad windows parked on the workspace, and those
+# don't count here.
 if (( ! force )); then
-  n=$(omniwmctl query workspaces --workspace "$ws" --fields window-counts --json |
-      jq '.result.payload.workspaces[0].counts | .tiled + .floating')
+  n=$(omniwmctl query windows --workspace "$ws" --fields is-scratchpad --json |
+      jq '[.result.payload.windows[] | select(.isScratchpad | not)] | length')
   [[ $n == 0 ]] || exit 0
 fi
 
-# 2. The workspace's assigned apps, one "<bundle-id> <width % or ->" per
-#    line. OmniWM picks the width rule by most specific, then first listed.
+# 2. The workspace's assigned apps that are marked (or all with --all), one
+#    "<bundle-id> <width % or ->" per line. OmniWM picks the width rule by
+#    most specific, then first listed.
 apps=() widths=()
-omniwmctl query rules --json | jq -r --arg ws "$ws" '
+omniwmctl query rules --json | jq -r --arg ws "$ws" --argjson all $all '
   [.result.payload.rules[] | select(.isValid and .appNameSubstring == null
       and .titleSubstring == null and .titleRegex == null)] as $rules
-  | [$rules | sort_by(.position)[] | select(.assignToWorkspace == $ws) | .bundleId]
+  | [$rules[] | select(.assignToWorkspace == $ws)
+      | {b: .bundleId, p: .position,     # k: its lowest F15-F20 key, or null
+         k: ([.passThrough // [] | .[] | ascii_downcase | select(test("^f(1[5-9]|20)$")) | .[1:] | tonumber] | min)}
+      | select(.k or $all == 1)] | sort_by(.k // 99, .p) | map(.b)
   | reduce .[] as $b ([]; if any(.[]; ascii_downcase == ($b | ascii_downcase)) then . else . + [$b] end)
   | .[] as $b
   | ([$rules[] | select((.bundleId | ascii_downcase) == ($b | ascii_downcase)

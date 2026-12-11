@@ -30,6 +30,9 @@ local settings: OmniWMSettings = {
             id = "81426D13-C1A5-475E-AFBC-00BBA05042D0",
             minHeight = 220,
             minWidth = 574,
+            passThrough = {
+                "F20",
+            },
         },
         {
             bundleId = "app.zen-browser.zen",
@@ -56,12 +59,6 @@ local settings: OmniWMSettings = {
             minWidth = 800,
         },
         {
-            bundleId = "com.hnc.Discord",
-            id = "AF752D95-8497-4844-BE20-4C93E73BAEF2",
-            minHeight = 500,
-            minWidth = 800,
-        },
-        {
             bundleId = "com.mitchellh.ghostty",
             id = "7876C9EF-437E-4D4F-9C27-B1B02F4AABCE",
             minHeight = 48,
@@ -84,6 +81,9 @@ local settings: OmniWMSettings = {
             axSubrole = "AXStandardWindow",
             bundleId = "com.flexibits.fantastical2.mac",
             id = "63655343-0F74-44D4-880D-1160BA7CF1E8",
+            passThrough = {
+                "F15",
+            },
         },
         {
             assignToWorkspace = "6",
@@ -91,6 +91,9 @@ local settings: OmniWMSettings = {
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.reminders",
             id = "EA1A4645-E7F2-469F-8878-34BC71107032",
+            passThrough = {
+                "F17",
+            },
         },
         {
             assignToWorkspace = "2",
@@ -98,6 +101,9 @@ local settings: OmniWMSettings = {
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.mail",
             id = "01C96BAB-FD43-4AD4-8D4C-73E95CBE3A26",
+            passThrough = {
+                "F20",
+            },
         },
         {
             axRole = "AXWindow",
@@ -114,6 +120,9 @@ local settings: OmniWMSettings = {
             axSubrole = "AXStandardWindow",
             bundleId = "com.hnc.Discord",
             id = "84E77176-2378-44CB-86EB-8B85A1713B58",
+            passThrough = {
+                "F20",
+            },
         },
         {
             assignToWorkspace = "11",
@@ -135,6 +144,9 @@ local settings: OmniWMSettings = {
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.Notes",
             id = "8BFC1C67-4462-42F3-BB69-0804F002D415",
+            passThrough = {
+                "F19",
+            },
         },
         {
             assignToWorkspace = "5",
