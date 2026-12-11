@@ -34,6 +34,8 @@ brew "infat"
 brew "jq"
 # Mac App Store command-line interface
 brew "mas"
+# Deep clean and optimize your Mac
+brew "mole"
 # Port scanning utility for large networks
 brew "nmap"
 # Renders an animated, color, ANSI-text loop of the Poptart Cat
@@ -96,6 +98,8 @@ cask "carbon-copy-cloner"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code"
+# Image, video and clipboard optimiser
+cask "clop"
 # Ghostty-based terminal with vertical tabs and notifications for AI coding agents
 cask "cmux"
 # API documentation browser and code snippet manager
@@ -124,6 +128,8 @@ cask "fujifilm-x-raw-studio"
 cask "ghostty"
 # Web browser
 cask "google-chrome"
+# Open-source video transcoder
+cask "handbrake-app"
 # System monitoring app
 cask "istat-menus"
 # Keyboard customiser
@@ -205,6 +211,7 @@ mas "HAM-Toolbox", id: 1630108109
 mas "HomeCam", id: 1292995895
 mas "iMovie", id: 408981434
 mas "Infuse", id: 1136220934
+mas "Just Press Record", id: 1033342465
 mas "Kagi for Safari", id: 1622835804
 mas "Kagi News", id: 6748314243
 mas "Keynote", id: 361285480
@@ -218,6 +225,7 @@ mas "Ooooo", id: 1244537282
 mas "Pages", id: 361309726
 mas "Parcel", id: 375589283
 mas "PDF Viewer", id: 1120099014
+mas "PiPifier", id: 1160374471
 mas "Prefab", id: 6758208322
 mas "QR Factory", id: 1609285899
 mas "Remind Me Faster", id: 985555908
