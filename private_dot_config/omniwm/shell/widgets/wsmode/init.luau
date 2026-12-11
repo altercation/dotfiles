@@ -17,11 +17,26 @@
 
 local look = require("../lib/look")
 
+-- Colours are theme roles, so the pill follows the shell theme (theme = "..."
+-- in shell.luau, or `omniwmctl shell theme <name> [light|dark]`; the default,
+-- "native", follows macOS) and its light/dark scheme. A role can take an
+-- alpha, "teal/0.35"; a hex value ("#FF2D9B") ignores the theme.
+-- Every theme defines these roles:
+--   surfaces  background, surface, elevatedSurface, border, shadow, scrim
+--   text      foreground, secondaryForeground, mutedForeground
+--   accent    accent, accentForeground (text drawn on accent), focus
+--   status    success, warning, error, badge
+--   named     red, orange, yellow, green, mint, teal, cyan, blue, indigo,
+--             purple, pink, brown, gray
+-- Bundled themes (shell/default/themes): catppuccin, dracula, everforest,
+-- gruvbox, kanagawa, monolith, nord, rose-pine, tokyo-night.
+-- Themes pair a text colour only with accent (accentForeground); it is used on
+-- teal and pink too, which sit near the accent's brightness in most themes.
 local MODES = {
-    -- fill = the colour at 35% (a palette role with /0.35, or #RRGGBBAA)
-    jump = { text = "JUMP", symbol = "arrow.right.circle.fill", border = "accent", fill = "accent/0.35" },
-    move = { text = "MOVE", symbol = "macwindow", border = "#FF2D9B", fill = "#FF2D9B59" },  -- magenta-pink
+    jump = { text = "JUMP", symbol = "arrow.up.right", fill = "teal" },
+    move = { text = "MOVE", symbol = "arrow.up.right.square", fill = "pink" },
 }
+local INK = "accentForeground"   -- glyph and label colour on the solid fill
 local H, GLYPH, GAP, PAD = 18, 11, 4, 7
 local TEXT = { size = 11, weight = "bold" }
 
@@ -45,11 +60,11 @@ function render(ctx)
     -- equal-growing spaces on both sides keep the icon and label centred, so
     -- the left and right padding match (at least PAD each)
     return ui.row{ w = w, h = H, gap = 0, radius = look.radius(H / 2),
-        fill = mode.fill, border = mode.border, borderWidth = 1,
+        fill = mode.fill,
         help = "Workspace pick (hold tab, or caps + tap tab): a letter or number goes there; with cmd (or caps+cmd+tab), moves the window",
         ui.box{ grow = 1, h = 1 },
         ui.row{ gap = GAP,
-            look.glyph{ name = mode.symbol, size = GLYPH, weight = "semibold", color = "foreground" },
-            look.text{ text = mode.text, size = TEXT.size, weight = TEXT.weight, color = "foreground" } },
+            look.glyph{ name = mode.symbol, size = GLYPH, weight = "semibold", color = INK },
+            look.text{ text = mode.text, size = TEXT.size, weight = TEXT.weight, color = INK } },
         ui.box{ grow = 1, h = 1 } }
 end
