@@ -1,0 +1,32 @@
+#!/bin/zsh
+# omniwm-float
+#
+# Toggle the focused window between tiled and floating. When it becomes
+# floating, center it on its display (omniwm-center, next to this script),
+# shrinking it if it's too big. Going back to tiled, OmniWM lays it out and
+# nothing else happens.
+#
+# OmniWM changes the mode a moment after the command returns, so this waits
+# for the window to report its new mode (up to TIMEOUT) instead of guessing a
+# delay. It follows the window by id, so it's the same window even if focus
+# moves meanwhile.
+PATH=/opt/homebrew/bin:/usr/bin:/bin
+TIMEOUT=1      # seconds to wait for the new mode
+STEP=0.03      # seconds between checks
+
+read -r id mode < <(omniwmctl query windows --focused --fields id,mode --json 2>/dev/null |
+  jq -r '.result.payload.windows[0] // empty | "\(.id) \(.mode)"')
+[[ -n $id ]] || exit 0          # no focused window
+
+omniwmctl command toggle-focused-window-floating >/dev/null 2>&1 || exit 1
+
+for (( i = 0; i < TIMEOUT / STEP; i++ )); do
+  now=$(omniwmctl query windows --window $id --fields mode --json 2>/dev/null |
+    jq -r '.result.payload.windows[0].mode // empty')
+  if [[ -n $now && $now != $mode ]]; then
+    [[ $now == floating ]] && exec ${0:A:h}/omniwm-center $id
+    exit 0
+  fi
+  sleep $STEP
+done
+exit 0

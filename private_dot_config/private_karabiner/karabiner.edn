@@ -54,7 +54,7 @@
 ;; !    = mandatory
 ;; #    = optional
 ;; ##   = optional any
-;; 
+;;
 ;; "Chiral" modifier codes:
 ;; !!   = mandatory :left_command :left_control :left_option :left_shift
 ;;        (technically this is ! mandatory followed by ! hyper)
@@ -84,7 +84,7 @@
 ;; common implementations of the "hyper key" on macos. These are either:
 ;; * RICH: Command + Control + Option + Shift
 ;; * LEAN: Command + Control + Option (no Shift)
-;; 
+;;
 ;; :!CTOx      = mandatory left command+control+option held and "x" pressed
 ;; :!CCTTOOx   = mandatory ANY command+control+option held and "x" pressed
 ;; :!Cx        = mandatory left command pressed, x pressed
@@ -317,31 +317,35 @@
                 :messages ["^com\\.apple\\.MobileSMS$"]
                 :reminders ["^com\\.apple\\.reminders$"]
                 :notes ["^com\\.apple\\.Notes$"]
-                :music ["^com\\.apple\\.Music$"]
+                :music ["^com\\.apple\\.Music$"];;
                 ;;
-};applications
+                ;; APPS TO OVERRIDE HJKL BEHAVIOR (use as arrow keys)
+                :hjkl-arrow-apps ["^com\\.brnbw\\.Tuna$"
+                                  "^com\\.barut\\.OmniWM$"]
+                ;;  
+ };applications
 
- :froms {:sidebar-toggle {:key :b}        ; wm-mode + b         (main/left sidebar)
-         :sidebar-toggle-alt {:key :!SSb} ; wm-mode + shift + b (alternate/right sidebar)
-         :palette-trigger {:key :p}       ; wm-mode + p         (application specific command palette)
+ :froms {:sidebar-toggle       {:key :b}        ; wm-mode + b         (main/left sidebar)
+         :sidebar-toggle-alt   {:key :!SSb} ; wm-mode + shift + b (alternate/right sidebar)
+         :app-palette          {:key :!OOspacebar}
          ;;
-};froms
+ };froms
 
  ;; The :tos below (to-hyperL/to-hyperR) are no longer used by any rule; here for reference
  ;; The :lazy option kept a held-and-released hyper key from firing;
  ;; with layers, holding and releasing sends nothing anyway.
- ;; :tos {:to-hyperL {:key :left_command  :modi [:left_control :left_option]   :lazy true} 
- ;;       :to-hyperR {:key :right_command :modi [:right_control :right_option] :lazy true} 
+ ;; :tos {:to-hyperL {:key :left_command  :modi [:left_control :left_option]   :lazy true}
+ ;;       :to-hyperR {:key :right_command :modi [:right_control :right_option] :lazy true}
  ;;      };; :tos
 
- :templates {             ;; New window via the app's own AppleScript command (%1$s = app name,
+ :templates {;;
+             ;; New window via the app's own AppleScript command (%1$s = app name,
              ;; %2$s = command). If the app isn't running, it just launches,
              ;; because launching already opens a window.
              ;; TODO - does :open or :oid do the same?
              :new-window "osascript -e 'if application \"%1$s\" is running then tell application \"%1$s\" to %2$s' -e 'tell application \"%1$s\" to activate'"
              ;; nudge is a fast rescue command when a window spawns with the omniwm workspace bar obscuring it
              :nudge "osascript -e 'tell application \"System Events\" to tell (first application process whose frontmost is true) to tell window 1 to set position to {(item 1 of (get position)) + %1$s, (item 2 of (get position)) + %2$s}'"
-             ;;:omniwm-kill "/usr/bin/pkill -x OmniWM; while /usr/bin/pgrep -qx OmniWM; do sleep 0.2; done; /usr/bin/open -b com.barut.OmniW"
              :tailscale-exit-cycle "$HOME/bin/tsexit"
              :test1 "say -v Zosia 'hello my frend, do you hav ze dokuments?'"
              :test2 "say -v Zosia 'hello'; say -v Zosia 'goodbye'"
@@ -352,21 +356,15 @@
              :omniwm-scratchpad "$HOME/bin/omniwm-scratchpad %1$s %2$s"   ; in :templates
              :omniwm-float-center "$HOME/bin/omniwm-float-center"
              :omniwm-center "$HOME/bin/omniwm-center"   ; center-column; a floating window: centered on its display
+             :omniwm-float "$HOME/bin/omniwm-float"     ; toggle floating; a window that becomes floating is centered
              :omniwm-swap-workspaces "$HOME/bin/omniwm-swap-workspaces"
              :omniwm-move-workspace "$HOME/bin/omniwm-swap-workspaces --move"   ; current ws to the other display, no swap
              :omniwm-split "$HOME/bin/omniwm-split %1$s"
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
-             ;; workspace presets: %1$s = "--if-empty" (fill only if empty) or "" (always re-apply)
-             ;; --include-assigned adds the apps OmniWM rules assign to the workspace, and rule widths
-             ;;:ws-dev "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 5 com.microsoft.VSCode:50 com.mitchellh.ghostty:50"
-             ;;:ws-org "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 7 com.flexibits.fantastical2.mac:66.667 com.apple.reminders:33.333 com.apple.Notes:50"
-             ;;:ws-com "$HOME/bin/omniwm-workspace-preset %1$s --include-assigned 8 com.apple.Mail com.apple.MobileSMS org.whispersystems.signal-desktop:33.333 org.whispersystems.signal-desktop-beta:33.333 com.hnc.Discord"
-             ;; keymap help overlay (see HELP-MODE); the [p] keeps pkill from matching its own shell
              :keymap-help "$HOME/bin/keymap-help"
              :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"
              :ws-jump "$HOME/bin/omniwm-workspace-jump %1$s"   ; workspace layer (WS-HELD, WS-LATCH)
-             ;; workspace-layer pill on the workspace bar (shell/widgets/wsmode): JUMP / MOVE
              :wsmode-on "/opt/homebrew/bin/omniwmctl shell set wsmode 1"
              :wsmode-off "/opt/homebrew/bin/omniwmctl shell unset wsmode; /opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"
              :wsmode-cmd-on "/opt/homebrew/bin/omniwmctl shell set wsmode.cmd 1"
@@ -391,16 +389,28 @@
                  [:##c [:omniwm-cli "switch-workspace next"]]
                  [{:any :key_code :modi {:optional :any}} :vk_none]]}   ; anything else it sends
 
+        ;; These need to be above the MEDIA-KEYS definitions below so they get triggered first
+        {:des "MODAL-MEDIA-KEYS: Shortcuts bound to media keys while in MODAL layer (caps lock held)."
+         :rules [;;
+                 [:f7  [:oid "com.swinsian.Swinsian"]   :modal]   ; caps + rw = flac player (swinsian)
+                 [:f8  [:oid "com.apple.Music"]         :modal]   ; caps + play = music (apple music or other)
+                 [:f9  [:oid "com.firecore.Infuse"]     :modal]   ; caps + ff = video (infuse)
+                 [:f11 :!CTOf13                         :modal]   ; caps + F11 = soundsource window
+                 ]}
+
         ;; MEDIA-KEYS: F7-F12 act as media keys on every keyboard. cmd/ctrl/opt/shift
         ;; pass through (opt+shift+F11/F12 = fine volume steps); fn+F7..F12 is left
         ;; alone, so it still sends the plain F key.
         {:des "MEDIA-KEYS: f7 prev, f8 play/pause, f9 next, f10 mute, f11 vol down, f12 vol up"
-         :rules [[:#CCTTOOSSf7  :rewind]
+         :rules [;;
+                 [:#CCTTOOSSf7  :rewind]
                  [:#CCTTOOSSf8  :play_or_pause]
                  [:#CCTTOOSSf9  :fast_forward]
                  [:#CCTTOOSSf10 :mute]
                  [:#CCTTOOSSf11 :volume_decrement]
-                 [:#CCTTOOSSf12 :volume_increment]]}
+                 [:#CCTTOOSSf12 :volume_increment]
+                 ;;
+                 ]}
 
         {:des "TEST: y = say test phrase" :rules [[:!CTOSy [:test2]]]}
 
@@ -447,7 +457,7 @@
         ;; DETAILS
         ;; #SS lets shift through, so shift+tab still taps as shift-tab.
         ;; tap=tab / release=leave layer, clear notification if present from ":held"
-        ;; 
+        ;;
         ;; REFERENCE
         ;; for ref (removed :held component of rule)
         ;; :held [:noti :wm "Window Movement Mode"] :params {:held 200} ; to avoid flashing on just tab
@@ -689,26 +699,19 @@
                  ;;
                  ]}
 
-        ;; {:des "MODAL-CURSOR: Vimalike. HJKL in the modal layer move the cursor."
-        ;;  :rules [:modal ;; all rules in this block are for modal
-        ;;          ;; vim direction keys as arrows
-        ;;          [:h :left_arrow]
-        ;;          [:j :down_arrow]
-        ;;          [:k :up_arrow]
-        ;;          [:l :right_arrow]
-        ;;          ;;
-        ;;          ]}
-
         {:des "MODAL-CORE: Basic muscle memory shortcuts mapped to the modal layer."
          :rules [:modal ;; all rules in this block are for modal
 
                  ;; new windows and tab / tab control
                  [:#SSw :!Cw]           ; command-w (close window)
-                 [:#SSn :!COn :finder]   ; command-n (new window finder since I have 'new windows open in tabs' set in finder to eat random finder windows that pop up)
+                 [:#SSn :!COn :finder]  ; command-n (new window finder since I have 'new windows open in tabs' set in finder to eat random finder windows that pop up)
                  [:#SSn :!Cn]           ; command-n (new window)
-                 [:t :!Cn :vscode]      ; t -> command-n (new vscode doc tab)
-                 [:t :!Ct]              ; command-t (new tab)
+                 [:a    :!Ca]           ; command-a (select all)
+                 [:s    :!Cs]           ; save
+                 [:t    :!Cn  :vscode]  ; t -> command-n (new vscode doc tab)
+                 [:t    :!Ct]           ; command-t (new tab)
                  [:!SSt :!SCt]          ; command-shift-t (undo close tab in most browsers)
+
                  ;; TODO: add a condition for the above rule that limits to browsers
                  [:open_bracket :!SCopen_bracket]   ; move to the prev (left) tab in a tabbed view
                  [:close_bracket :!SCclose_bracket] ; move to the next (right) tab in a tabbed view
@@ -720,7 +723,7 @@
                  [:v :!Cv] ; paste
 
                  ;; mouse
-                 [{:pkey :button1} {:pkey :button1 :modi :left_command}] ; left click -> cmd-click
+                 [{:pkey :button1} {:pkey :button1 :modi :left_command}] ; modal left click -> cmd-click
 
                  ;; quit-mode (confirm before quit since q is danger close to capslock/tab primary keys)
                  ;; q -> quit mode (notification shows): q again quits, * key cancels, 5s timeout
@@ -729,14 +732,14 @@
                              :canceled [["quit-mode" 0] [:noti :quit]]}  ; non q cancel
                    :params {:delay 5000}}]                               ; this rule only
 
-                 ;; system control
-                 [:escape :!CTq] ; fast lock system
-                 [:s :!CTOf13]   ; soundsource window
+                 ;; Spacebar apps
+                 [:spacebar :!Cspacebar]                              ;; launcher (currently tuna)
+                 [:!CCspacebar [:omniwm-cli "open-command-palette"]]  ;; omniwm command palette
 
-                 ;; activate launcher of choice 
-                 [:spacebar :!Cspacebar] ;; tuna
-                 ;;[:spacebar      [[:ws-jump "--latch"] ["ws-latch" 1]]]          ; workspace latch (see WS-LATCH)
-                 ;;[:!CCspacebar   [[:ws-jump "--latch move"] ["ws-latch" 1]]]     ; same, but moves the focused window
+                 ;; Spacebar - universal application palette 
+                 [:!OOspacebar [:!SCp] :vscode]
+                 [:!OOspacebar [:!Ck]  :discord]
+                 [:!OOspacebar [:!SCp] :rex]
 
                  ;; / = show keymap help until the next key press (see HELP-MODE)
                  [:slash [[:keymap-help] ["help-mode" 1]]]
@@ -744,36 +747,32 @@
                  ;;
                  ]}
 
-        {:des "MODAL-APPS: Spawn/raise/control primary applications."
-         :rules [:modal ;; all rules in this block are for modal
+        {:des "OMNIWM-SCRATCHPADS: Scratchpad apps for quick access, no modal key press."
+         :rules [;; scratchpad function keys
+                 [:escape [:omniwm-cli "toggle-quake-terminal"]]
+                 [:f1 [:omniwm-scratchpad 1 "com.apple.Finder"]]
+                 [:f2 [:omniwm-scratchpad 2 "com.iconfactory.Tot"]]
+                 [:f3 [:omniwm-scratchpad 3 "com.apple.MobileSMS"]]
+                 ;;
+                 ]}
 
-                 ;; non-open mode fast new windows
-                 ;; see MODAL-WM-APPS below for plain return quake term
-                 [:!SSreturn_or_enter [:new-window "Ghostty" "new window"]]
-                 [:delete_or_backspace [:new-window "Safari" "make new document"]]
-                 [:backslash [:new-window "Finder" "make new Finder window to home"]]
+        ;; NOTE: These also are
+        {:des "MODAL-FAST-APPS: Spawn/raise/control primary applications."
+         :rules [:modal ;; all rules in this block are for modal
 
                  ;; networking
                  [:e [:tailscale-exit-cycle]] ; cycle tailscale exit node
 
-                 ;; open-mode
-                 ;; enter OPEN-MODE (see above); it times out after 10s if no key is pressed.
-                 ;; any key press cancels timer. see the open-mode rules block
-                 ;;  [:o [["open-mode" 1] [:noti :open "Open: s f r g c"]] nil
-                 ;;   {:delayed {:invoked [["open-mode" 0] [:noti :open]]    ; 10s, nothing pressed = leave open-mode
-                 ;;              :canceled [["open-mode" 0] [:noti :open]]}   ; timer stopped early (e.g. a click) = leave too
-                 ;;    :params {:delay 10000}}]                            ; this rule only
+                 ;; non-open mode fast new windows
+                 [:return_or_enter [:new-window "Ghostty" "new window"]]
+                 [:delete_or_backspace [:new-window "Safari" "make new document"]]
+                 [:backslash [:new-window "Finder" "make new Finder window to home"]]
 
-                 ;;
-                 ]}
+                 ;; Fast reminders entry (via remind me faster)
+                 ;; keep the follow rule above the 2SHIFT=CAPSLOCK block so it fires first
+                 [:right_shift :right_shift :remind-me-faster {:alone :escape}]                 ; app frontmost: tap = esc (dismiss)
+                 [:right_shift :right_shift nil {:alone [:oid "chojubo.addReminder"]}]          ; otherwise: tap = open it
 
-        {:des "MODAL-CURSOR-OVERRIDE: HJKL as cursors in specific apps."
-         :rules [:modal ;; all rules in this block are for modal
-                 ;; vim direction keys = NAVIGATE within workspaces
-                 [:h :left_arrow  :tuna]
-                 [:j :down_arrow  :tuna]
-                 [:k :up_arrow    :tuna]
-                 [:l :right_arrow :tuna]
                  ;;
                  ]}
 
@@ -783,99 +782,81 @@
         {:des "MODAL-WM-NAV: HJKL navigation and window movement."
          :rules [:modal ;; all rules in this block are for modal
 
-                 ;; vim direction keys = NAVIGATE within workspaces
-                 [:h :left_arrow  :omniwm]
-                 [:j :down_arrow  :omniwm]
-                 [:k :up_arrow    :omniwm]
-                 [:l :right_arrow :omniwm]
+                 ;; vim direction keys = arrow keys in specific apps
+                 ;; e.g. in my launcher app of choice and in OmniWM's workspace overview mode
+                 [:h :left_arrow  :hjkl-arrow-apps]
+                 [:j :down_arrow  :hjkl-arrow-apps]
+                 [:k :up_arrow    :hjkl-arrow-apps]
+                 [:l :right_arrow :hjkl-arrow-apps]
 
+                 ;; NORMAL - NAV MODE (switch window focus within a workspace)
                  ;; vim direction keys = NAVIGATE within workspaces
                  [:h [:omniwm-cli "focus left"]]
                  [:j [:omniwm-cli "focus down"]]
                  [:k [:omniwm-cli "focus up"]]
                  [:l [:omniwm-cli "focus right"]]
 
-                 ;; vim direction keys + Shift = MOVE window
-                 ;; note that this DOES cross monitor boundaries
-                 [:!CCh [:omniwm-cli "move left"]]
+                 ;; vim direction keys + command = "hybrid" move (column if left/right, window if up/down)
+                 ;; window movements cross monitor boundaries and my monitors are vertically stacked so
+                 ;; this usually should get me what I intuitively want.
+                 [:!CCh [:omniwm-cli "move-column left"]]
                  [:!CCj [:omniwm-cli "move down"]]
                  [:!CCk [:omniwm-cli "move up"]]
-                 [:!CCl [:omniwm-cli "move right"]]
+                 [:!CCl [:omniwm-cli "move-column right"]]
 
-                 ;; vim direction keys + Command = MOVE *column*
-                 ;; note that this does NOT cross monitor boundaries
-                 [:!CCSSh [:omniwm-cli "move-column left"]]
-                 [:!CCSSj [:omniwm-cli "move-column down"]]
-                 [:!CCSSk [:omniwm-cli "move-column up"]]
-                 [:!CCSSl [:omniwm-cli "move-column right"]]
+                 ;; vim direction keys + option = move JUST window
+                 ;; MAYBE THIS SHOULD BE CMD+SHIFT?
+                 [:!OOh [:omniwm-cli "move left"]]
+                 [:!OOj [:omniwm-cli "move down"]]
+                 [:!OOk [:omniwm-cli "move up"]]
+                 [:!OOl [:omniwm-cli "move right"]]
 
-                 ;; vim direction keys + Option = NUDGE current window (if floating)
-                 [:!OO#SSh [:nudge -40   0]] ; left
-                 [:!OO#SSj [:nudge   0  40]] ; down
-                 [:!OO#SSk [:nudge   0 -40]] ; up
-                 [:!OO#SSl [:nudge  40   0]] ; right
+                 ;; cursor mode (ctrl + hjkl)
+                 [:!TTh :left_arrow ]
+                 [:!TTj :down_arrow ]
+                 [:!TTk :up_arrow   ]
+                 [:!TTl :right_arrow]
+
+                 ;; word jump mode (ctrl + hjkl) option 1
+                 ;;[:!SSh :!Oleft_arrow ] ;; left a word
+                 ;;[:!SSj :!Tn          ] ;; down a line
+                 ;;[:!SSk :!Tp          ] ;; up a line
+                 ;;[:!SSl :!Oright_arrow] ;; right a word
+
+                 ;; word jump mode (ctrl + hjkl) option 2
+                 [:!SSh :!Ta          ] ;; start of line
+                 [:!SSj :!Oleft_arrow ] ;; left a word
+                 [:!SSk :!Oright_arrow] ;; right a word
+                 [:!SSl :!Te          ] ;; end of line
+
+                 ;; arrow keys = NUDGE current window (if floating) - rarely used (emergency reposition)
+                 ;; I might get ride of this now that I have a "center the window" function bound to a key
+                 [:left_arrow  [:nudge -40   0]] ; left
+                 [:down_arrow  [:nudge   0  40]] ; down
+                 [:up_arrow    [:nudge   0 -40]] ; up
+                 [:right_arrow [:nudge  40   0]] ; right
 
                  ;;
                  ]}
 
-        {:des "MODAL-WM-WORKSPACES: Workspace 1-9 navigation and window movement."
-         :rules [:modal ;; all rules in this block are for modal
-                 ;; 0-9 = JUMP to workspaces
-                 [:1 [:omniwm-cli "switch-workspace 1"]]
-                 [:2 [:omniwm-cli "switch-workspace 2"]]
-                 [:3 [:omniwm-cli "switch-workspace 3"]]
-                 [:4 [:omniwm-cli "switch-workspace 4"]]
-                 ;;[:5 [:omniwm-cli "switch-workspace 5"]]
-                 ;;[:5 [:ws-dev "--if-empty"]]
-                 [:5 [:omniwm-workspace-launch-assigned "5"]]
-                 [:6 [:omniwm-cli "switch-workspace 6"]]
-                 ;;[:7 [:ws-org "--if-empty"]]
-                 [:7 [:omniwm-workspace-launch-assigned "7"]]
-                 ;;[:7 [:omniwm-cli "switch-workspace 7"]]
-                 ;;[:8 [:omniwm-cli "switch-workspace 8"]]
-                 ;;[:8 [:ws-com "--if-empty"]]
-                 [:8 [:omniwm-workspace-launch-assigned "8"]]
-                 [:9 [:omniwm-cli "switch-workspace 9"]]
+        {:des "MODAL-WM-WORKSPACES: Workspace related navigation and movement."
+         :rules [:modal ;; all rules in this block are for modal]
 
-                 ;;[:!SSCC5 [:ws-dev ""]]
-                 ;;[:!SSCC7 [:ws-org ""]]
-                 ;;[:!SSCC8 [:ws-com ""]]
-                 ;; 0-9+Shift = MOVE window to workspace
-                 [:!CC1 [:omniwm-cli "move-to-workspace 1"]]
-                 [:!CC2 [:omniwm-cli "move-to-workspace 2"]]
-                 [:!CC3 [:omniwm-cli "move-to-workspace 3"]]
-                 [:!CC4 [:omniwm-cli "move-to-workspace 4"]]
-                 [:!CC5 [:omniwm-cli "move-to-workspace 5"]]
-                 [:!CC6 [:omniwm-cli "move-to-workspace 6"]]
-                 [:!CC7 [:omniwm-cli "move-to-workspace 7"]]
-                 [:!CC8 [:omniwm-cli "move-to-workspace 8"]]
-                 [:!CC9 [:omniwm-cli "move-to-workspace 9"]]
-                 ;; 0-9+Command = MOVE COLUMN to workspace
-                 [:!CCSS1 [:omniwm-cli "move-column-to-workspace 1"]]
-                 [:!CCSS2 [:omniwm-cli "move-column-to-workspace 2"]]
-                 [:!CCSS3 [:omniwm-cli "move-column-to-workspace 3"]]
-                 [:!CCSS4 [:omniwm-cli "move-column-to-workspace 4"]]
-                 [:!CCSS5 [:omniwm-cli "move-column-to-workspace 5"]]
-                 [:!CCSS6 [:omniwm-cli "move-column-to-workspace 6"]]
-                 [:!CCSS7 [:omniwm-cli "move-column-to-workspace 7"]]
-                 [:!CCSS8 [:omniwm-cli "move-column-to-workspace 8"]]
-                 [:!CCSS9 [:omniwm-cli "move-column-to-workspace 9"]]
-                 ;; omniwm workspace related
                  ;; workspace latch: caps + tap tab (caps+cmd+tab = move); see WS-ACTIVATE
                  [:!SSp          [:omniwm-workspace-launch-assigned "--force"]]
-                 [:y             [:omniwm-cli "toggle-overview"]]                 ; ws overview
-                 [:i             [:omniwm-cli "switch-workspace prev"]]           ; jump left a workspace
-                 [:o             [:omniwm-cli "switch-workspace next"]]           ; jump right a workspace
+                 [:u             [:omniwm-cli "switch-workspace prev"]]           ; jump left a workspace
+                 [:i             [:omniwm-cli "switch-workspace next"]]           ; jump right a workspace
+                 [:o             [:omniwm-cli "toggle-overview"]]                 ; ws overview
                  [:!SSi          [:omniwm-cli "move-to-workspace up"]]            ; move left a workspace
                  [:!SSo          [:omniwm-cli "move-to-workspace down"]]          ; move right a workspace
-                 [:u             [:omniwm-swap-workspaces]]                       ; custom swap up/down ws
-                 [:!CCu          [:omniwm-move-workspace]]                        ; move current ws to the other display (no swap)
+                 [:p             [:omniwm-swap-workspaces]]                       ; custom swap up/down ws
+                 [:!CCp          [:omniwm-move-workspace]]                        ; move current ws to the other display (no swap)
                  ;;
                  ]}
 
         {:des "MODAL-WM-WINDOWS: Window management within OmniWM."
          :rules [:modal ;; all rules in this block are for modal
-                 ;; other omniwm window management commands 
+                 ;; other omniwm window management commands
                  [:f [:omniwm-cli "toggle-container-full-primary-span"]] ; full primary span
                  [:!SSf [:omniwm-cli "toggle-native-fullscreen"]]        ; native fullscreen
                  [:semicolon [:omniwm-split]]
@@ -885,62 +866,26 @@
                  [:!SSquote [:omniwm-cli "balance-sizes"]]           ; 50/50
                  ;;[:!SSquote [:omniwm-cli "cycle-size backward"]]         ; shrink (loops)
                  ;;[:!SSg [:omniwm-split 66.667]]
-                 [:g [:omniwm-cli-multi "rescue-offscreen-windows"
+                 [:hyphen [:omniwm-float]]                              ; toggle float (now floating: centered, shrunk if too big)
+                 [:equal_sign [:omniwm-cli-multi "rescue-offscreen-windows"
                       "raise-all-floating-windows"]]                   ; leeloo dallas multipass
-                 [:!SSg [:omniwm-cli "toggle-focused-window-floating"]
-                  nil {:delayed {:invoked :!TFc :canceled :!TFc}
-                       :params {:delay 150}}]                            ; toggle float
                  [:!CCt [:omniwm-cli "toggle-column-tabbed"]]            ; toggle tabbed state of col
-                 ;;
-                 ]}
-
-        {:des "MODAL-WM-WSPRESETS: Jump and launch apps for workspace."
-         :rules [:modal ;; all rules in this block are for modal
                  ;;
                  ]}
 
         {:des "MODAL-WM-MENUS: Access system icons and menus in OmniWM."
          :rules [:modal ;; all rules in this block are for modal
                  [:m [:omniwm-cli "open-menu-anywhere"]]                 ; key press menu anywhere
-                 [:!SSm [:omniwm-cli "hidden-bar panel"]]                ; key press hidden icons
-                 [:!CCm [:omniwm-cli "hidden-bar"]]                ; key press hidden icons
+                 ;;[:!SSm [:omniwm-cli "hidden-bar panel"]]                ; key press hidden icons
+                 ;;[:!CCm [:omniwm-cli "hidden-bar"]]                ; key press hidden icons
                  ;;
-]};
+       ]};
 
         {:des "MODAL-WM-MOUSE-BUTTONS: Top level mouse button remapping for omniwm"
          :rules [;; top-level, no layer (but wm specific hence :des)
                  [{:pkey :button4} [:omniwm-cli "open-menu-anywhere"]]
                  ;;
                  ]}
-
-        {:des "MODAL-WM-APPS: Launch and control key applications."
-         :rules [:modal ;; all rules in this block are for modal
-
-                 ;; wm specific launcher
-                 [:!CCspacebar [:omniwm-cli "open-command-palette"]]
-
-                 ;; app toggles on keyboard right
-                 [:return_or_enter [:omniwm-cli "toggle-quake-terminal"]]
-                 ;;[:!SSbackslash [:omniwm-scratchpad 5 "com.apple.safari"]]
-                 ;;[:delete_or_backspace [:omniwm-scratchpad 2 "com.binarynights.ForkLift"]]
-                 [:!SSbackslash [:omniwm-scratchpad 2 "com.apple.Finder"]]
-                 ;; keep the follow rule above the 2SHIFT=CAPSLOCK block so it fires first
-                 [:right_shift :right_shift :remind-me-faster {:alone :escape}]                 ; app frontmost: tap = esc (dismiss)
-                 [:right_shift :right_shift nil {:alone [:oid "chojubo.addReminder"]}]          ; otherwise: tap = open it
-                 ;;[:right_shift :escape nil {:alone [:oid "chojubo.addReminder"]} :remind-me-faster]
-
-                 ;;
-                 ]}
-
-        {:des "OMNIWM-SCRATCHPADS: Scratchpad apps for quick access."
-         :rules [                 ;; scratchpad function keys
-                 [:f1 [:omniwm-cli "toggle-quake-terminal"]]
-                 [:f2 [:omniwm-scratchpad 2 "com.apple.Finder"]]
-                 [:f3 [:omniwm-scratchpad 3 "com.iconfactory.Tot"]]
-                 [:f4 [:omniwm-scratchpad 4 "com.apple.MobileSMS"]]
-                 ;;
-                 ]}
-
 
         {:des "2SHIFT=CAPSLOCK: both shifts together = caps lock toggle"
          :rules [;; top-level, no layer
@@ -949,23 +894,12 @@
                  ]}
         ;; optional :any is required or it turns caps lock on but never off
         ;; the "nil" in this rule is a place holder for the conditions slot of this rule
-        ;; which is unused, and we was the options map section for the :params in to 
+        ;; which is unused, and we was the options map section for the :params in to
         ;; lengthen this particular sim timing just a tad.
-
-        ;; {:des "SLOW-LOCK: hold esc for 1s = lock screen (cmd+ctrl+q)"
-        ;; :rules [[:escape {:key :escape :repeat false} nil {:held :!CTq :params {:held 1000}}]]}
 
         {:des "FAST-LOCK: esc+ctrl = lock screen (cmd+ctrl+q)"
          :rules [;; top-level, no layer
                  [:!Tescape :!CTq]
-                 ;;
-                 ]}
-
-        {:des "MODAL-UNIVERSAL-PALETTE: shift-p = Universal application command palette"
-         :rules [:modal ;; all rules in this block are for modal
-                 [:!SSspacebar [:!SCp] :vscode]
-                 [:!SSspacebar [:!Ck]  :discord]
-                 [:!SSspacebar [:!SCp] :rex]
                  ;;
                  ]}
 
@@ -1007,29 +941,5 @@
                  ;;
                  ]}
 
-        ;; may or may not use; currently not mapping control mode `o` activation
-        ;; most key apps are launched with a direct control mode key press
-        ;; other apps can be launched with my current launcher of choice
-        ;;
-        ;; Latched mode: entered by caps+o (see WM-MODE), stays on with nothing held,
-        ;; and ends on the very next key press (or after 10s). The cancelling key is swallowed.
-        ;; Apps with an AppleScript new-window command use the :new-window template
-        ;; (new window if running, otherwise launch). The rest (ForkLift, VS Code: no
-        ;; new-window command) just open with {:softf {:open {:bundle_identifier …}}},
-        ;; the long form of :oid, because [:oid …] only works as a rule's whole output:
-        ;; inside a list of actions it compiles to null. Templates work fine nested.
-        ;; This block must stay above CAPSLOCK->WM-MODE, so a caps lock tap cancels
-        ;; open-mode instead of entering wm-mode (Karabiner uses the first match).
-        ;; {:des "OPEN-MODE: caps lock + o, then (after letting go) one key = new window (or open app); any other key cancels"
-        ;;  :rules [:open-mode   ; applies to every rule below
-        ;;          [:s [[:new-window "Safari" "make new document"] ["open-mode" 0] [:noti :open]]]  ; safari
-        ;;          [:f [[:new-window "Finder" "make new Finder window to home"] ["open-mode" 0] [:noti :open]]]  ; finder
-        ;;          [:r [{:softf {:open {:bundle_identifier "com.binarynights.ForkLift"}}} ["open-mode" 0] [:noti :open]]]  ; forklift
-        ;;          [:g [[:new-window "Ghostty" "new window"] ["open-mode" 0] [:noti :open]]]  ; ghostty
-        ;;          [:c [[:new-window "Google Chrome" "make new window"] ["open-mode" 0] [:noti :open]]]  ; chrome
-        ;;          [:v [{:softf {:open {:bundle_identifier "com.microsoft.VSCode"}}} ["open-mode" 0] [:noti :open]]]  ; vscode
-
-        ;;          ;; any other key (o, caps lock, escape, modified keys...) = cancel
-        ;;          [{:any :key_code :modi {:optional :any}} [["open-mode" 0] [:noti :open]]]]}
         ] ;; END :main
  } ;; END GOKU CONFIG
