@@ -3,7 +3,8 @@
 #
 # Swap the visible workspaces of two stacked displays: the lower display's
 # workspace goes up, the upper one's comes down. Focus stays on the display
-# you were on (which now shows the other workspace).
+# you were on (which now shows the other workspace), unless that workspace is
+# empty: then focus follows your windows to the other display.
 #
 # If one display has no workspace (all workspaces are homed on the other),
 # the other display's workspace just moves onto it, and OmniWM shows another
@@ -30,6 +31,14 @@ move_only=0
 wm() { omniwmctl "$@" 2>/dev/null }
 
 notify() { osascript -e "display notification \"$1\" with title \"OmniWM workspace swap\"" >/dev/null }
+
+# True if workspace $1 has no windows (hidden scratchpad windows parked on it
+# don't count).
+is_empty() {
+  local n=$(wm query windows --workspace "$1" --fields is-scratchpad --json |
+    jq '[.result.payload.windows[]? | select(.isScratchpad | not)] | length')
+  [[ $n == 0 ]]
+}
 
 # What blocks workspace $1 from moving, one "<kind> <pid|slot>" per line.
 blockers() {
@@ -126,5 +135,15 @@ if ! move "$upper" down; then
   exit 1
 fi
 
-# Focusing by name also makes sure that workspace is the one shown.
+# Focus the workspace now on your display, unless it's empty and the other
+# isn't: then follow your windows instead. Left focused on an empty workspace,
+# the next swap moves it first, OmniWM doesn't show it on the other display,
+# and then refuses the second move ("workspace_state_conflict"), so pressing
+# swap again to swap back would fail.
+# Focusing by name also makes sure that workspace is the one shown, so when
+# following, focus $now first anyway: otherwise OmniWM may show some other
+# workspace on that display (MDA instead of the empty SYS that just moved up).
 wm workspace focus-name "$now" >/dev/null
+if is_empty "$now" && ! is_empty "$was"; then
+  wm workspace focus-name "$was" >/dev/null
+fi
