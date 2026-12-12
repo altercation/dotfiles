@@ -43,6 +43,10 @@ legend          = "#FFFFFFAC"   # white (the defaults, as they were in the code)
 legend-on-light = "#000000E2"   # black at 75%
 help            = "#FFFFFFFF"   # white
 help-on-light   = "#000000EB"   # black at 92%
+#pressed         = "#FF375FFF"   # a key while it's down: system pink (dark mode), the default
+pressed         = "#000000FF"   # a key while it's down
+pressed-outline = "#FFFFFFFF"  # a line around a key while it's down (leave out for none)
+pressed-outline-width = 2      # in points
 legend-behind-help = 0.22
 legend-unassigned  = 0.22
 help-dim           = 0.4
@@ -116,7 +120,7 @@ window    = ["hyphen", "equal_sign", "u", "i", "o", "p", "f", "semicolon", "quot
 
 # Keys shown held while this layer shows, each in its own colour (a group
 # name or "#RRGGBB"): the key that brings the layer up. Pressed keys still
-# turn pink.
+# take [keyboard]'s pressed colour.
 [layers.modal.held]
 caps_lock = "#FFFFFFFF"
 

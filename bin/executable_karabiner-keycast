@@ -656,9 +656,11 @@ HELP_MODIFIERS = {"control": "control", "ctrl": "control", "option": "option", "
 HELP_ORDER = ["command", "option", "control", "shift", "fn"]
 
 # keyboard.toml's [keyboard] settings: colours (#RRGGBBAA), opacities (0 to 1), the rest.
-KEYBOARD_COLOURS = ("case", "key", "legend", "legend-on-light", "help", "help-on-light")
+KEYBOARD_COLOURS = ("case", "key", "legend", "legend-on-light", "help", "help-on-light", "pressed",
+                    "pressed-outline")
 KEYBOARD_OPACITIES = ("legend-behind-help", "legend-unassigned", "help-dim", "caps-dot")
-KEYBOARD_OTHER = ("glass", "case-glass", "case-holes", "colour-as", "default-layer", "scale", "position")
+KEYBOARD_OTHER = ("glass", "case-glass", "case-holes", "colour-as", "default-layer", "scale", "position",
+                  "pressed-outline-width")
 SCALES = (25, 400)   # keyboard scale, percent of life size
 SWITCH_DELAY = 0.4   # mode: seconds for the hotkey's keys to go up before switching profiles
 
@@ -731,6 +733,10 @@ def keyboard_config():
             elif k in KEYBOARD_OPACITIES:
                 if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1:
                     return [], f"{name}: [keyboard] {k}: {v!r} isn't an opacity from 0 to 1", []
+                settings[k] = float(v)
+            elif k == "pressed-outline-width":
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 < v <= 10:
+                    return [], f"{name}: [keyboard] pressed-outline-width: {v!r} isn't a width in points, up to 10", []
                 settings[k] = float(v)
             elif k == "case-holes":
                 if not isinstance(v, bool):
