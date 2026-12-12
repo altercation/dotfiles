@@ -110,7 +110,6 @@ local settings: OmniWMSettings = {
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.MobileSMS",
             id = "4963BAE7-980E-46DB-AA5E-6515361C4A9E",
-            initialContainerPrimarySpan = 0.33332999999999996,
             scratchpad = 4,
             layout = "float",
         },
@@ -178,7 +177,6 @@ local settings: OmniWMSettings = {
             passThrough = {
                 "F20",
             },
-            initialContainerPrimarySpan = 0.5,
         },
     },
     appTheming = {
@@ -1360,7 +1358,14 @@ local settings: OmniWMSettings = {
     monitorBarOverrides = {},
     monitorDwindleOverrides = {},
     monitorGapOverrides = {},
-    monitorNiriOverrides = {},
+    monitorNiriOverrides = {
+        {
+            defaultContainerPrimarySpan = 1,
+            id = "A3B9D911-6185-469E-AA80-00FFF880FB89",
+            monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230",
+            monitorName = "Built-in Retina Display",
+        },
+    },
     monitorOrientationOverrides = {},
     monitors = {
         ranking = {
