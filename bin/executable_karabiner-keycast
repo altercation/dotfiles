@@ -683,15 +683,22 @@ def read_toml(path):
 
 
 def help_text(where, value):
-    """One key's help: "TEXT", or a table of text, note, and modifiers
-    (command = "...", "shift+command" = "..."). Returns (entry, warnings,
-    error); entry: {"text", "note", "variants": [{"mods": [...], "text"}]}."""
+    """One key's help: "TEXT", or a table of text, note, size (the text's
+    height, percent of the key's), and modifiers (command = "...",
+    "shift+command" = "..."). Returns (entry, warnings, error); entry:
+    {"text", "note", "variants": [{"mods": [...], "text"}]}, plus "size"
+    when given."""
     if isinstance(value, str):
         value = {"text": value}
     if not isinstance(value, dict):
         return None, [], f"{where}: give a string, or a table of text, note and modifiers"
     entry, warnings = {"text": "", "note": "", "variants": []}, []
     for field, text in value.items():
+        if field == "size":
+            if isinstance(text, bool) or not isinstance(text, (int, float)) or not 5 <= text <= 60:
+                return None, [], f"{where}.size: {text!r} isn't a percent of the key's height, 5 to 60"
+            entry["size"] = float(text)
+            continue
         if not isinstance(text, str):
             return None, [], f"{where}.{field}: give a string"
         if field in ("text", "note"):
@@ -699,8 +706,8 @@ def help_text(where, value):
             continue
         mods = [HELP_MODIFIERS.get(m.strip().lower()) for m in field.split("+")]
         if None in mods:
-            warnings.append(f"{where}: unknown field {field} (text, note, or modifiers like command,"
-                            " shift+command)")
+            warnings.append(f"{where}: unknown field {field} (text, note, size, or modifiers like"
+                            " command, shift+command)")
             continue
         entry["variants"].append({"mods": sorted(set(mods), key=HELP_ORDER.index), "text": text})
     entry["variants"].sort(key=lambda v: (len(v["mods"]), [HELP_ORDER.index(m) for m in v["mods"]]))

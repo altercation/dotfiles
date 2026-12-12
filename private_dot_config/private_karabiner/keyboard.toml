@@ -73,6 +73,8 @@ window    = "#FF00C6B7"   # pink: window operations
 # it, and text for modifiers held with it (shown dimmed until they're held):
 #   h = { text = "NAV LEFT", command = "MOVE COL", "shift+command" = "..." }
 #   left_control = { text = "CURSOR MOVE", note = "+HJKL" }
+#   caps_lock = { text = "MODAL", size = 25 }   # text 25% of the key's height
+#                                                 (the usual is 12; 5 to 60)
 # Modifiers: control, option, shift, command, fn, joined with +.
 #
 # Key names are Karabiner's, as in karabiner.edn: a-z 0-9 f1-f12, and
@@ -149,7 +151,7 @@ p = { text = "SWAP MONITORS", command = "PUSH WORKSP." }
 open_bracket  = "TAB LEFT"
 close_bracket = "TAB RIGHT"
 backslash     = "FILES"
-caps_lock = { text = "MODAL", note = "TAP ESC" }
+caps_lock = { text = "MODAL", note = "TAP ESC", size = 25 }
 a = "ALL"
 s = "SAVE"
 f = { text = "FULL WIDTH", shift = "FULL SCREEN" }
