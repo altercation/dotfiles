@@ -1,0 +1,9 @@
+#!/usr/bin/osascript
+
+on run arguments
+    if (count of arguments) is 0 then
+        error 2
+    end if
+    id of app (item 1 of arguments)
+end
+
