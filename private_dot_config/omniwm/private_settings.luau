@@ -1365,6 +1365,18 @@ local settings: OmniWMSettings = {
             monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230",
             monitorName = "Built-in Retina Display",
         },
+        {
+            defaultContainerPrimarySpan = 0.5,
+            id = "72F683F0-E84B-469D-A6BF-A5A4D2E6D53A",
+            monitorDisplayUUID = "CE15EA3A-5F7F-49CB-ACAA-5F369C00729E",
+            monitorName = "LU28R55 (2)",
+        },
+        {
+            defaultContainerPrimarySpan = 0.5,
+            id = "2249A72D-330B-481A-82D2-7DCCEB262BCA",
+            monitorDisplayUUID = "8223682C-4A2B-4212-8021-1360D6B47DF0",
+            monitorName = "LU28R55 (1)",
+        },
     },
     monitorOrientationOverrides = {},
     monitors = {
@@ -1387,7 +1399,7 @@ local settings: OmniWMSettings = {
     },
     niri = {
         allowOverscroll = false,
-        alwaysCenterSingleColumn = false,
+        alwaysCenterSingleColumn = true,
         centerFocusedColumn = "never",
         containerPrimarySpanPresets = {
             0.3333333333333333,
