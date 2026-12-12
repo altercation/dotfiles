@@ -142,7 +142,7 @@ tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MO
 q = "MODAL QUIT"
 w = "CLOSE WINDOW"
 e = "TAILSCALE EXIT NODE"
-r = "RELOAD ASSIGNED APPS"
+r = { text = "RELOAD ASSIGNED APPS", command = "RELOAD ALL ASSIGNED" }
 t = { text = "NEW TAB", shift = "UNCLOSE TAB" }
 u = { text = "WORKSPACE PREV", command = "MOVE WORKSP." }
 i = { text = "WORKSPACE NEXT", command = "MOVE WORKSP." }

@@ -876,6 +876,7 @@
 
                  ;; workspace latch: caps + tap tab (caps+cmd+tab = move); see WS-ACTIVATE
                  [:r             [:omniwm-workspace-launch-assigned "--force"]]
+                 [:!CCr          [:omniwm-workspace-launch-assigned "--force --all"]]   ; every assigned app, marked or not
                  [:u             [:omniwm-cli "switch-workspace prev"]]           ; jump left a workspace
                  [:i             [:omniwm-cli "switch-workspace next"]]           ; jump right a workspace
                  [:o             [:omniwm-cli "toggle-overview"]]                 ; ws overview
