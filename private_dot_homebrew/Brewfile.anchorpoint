@@ -118,6 +118,20 @@ cask "font-atkinson-hyperlegible-mono"
 cask "font-atkinson-hyperlegible-next"
 # Iosevka Term patched with Nerd Fonts developer icons
 cask "font-iosevka-term-nerd-font"
+# Monospaced coding face with a tall lowercase and programming ligatures
+cask "font-jetbrains-mono"
+# JetBrains Mono patched with Nerd Fonts developer icons
+cask "font-jetbrains-mono-nerd-font"
+# Compact San Francisco system typeface for watchOS
+cask "font-sf-compact"
+# Monospaced San Francisco typeface for code and terminals
+cask "font-sf-mono"
+# SF Mono with Powerline status line symbols
+cask "font-sf-mono-for-powerline"
+# San Francisco Mono with programming ligatures and Nerd Fonts icons
+cask "font-sf-mono-nerd-font-ligaturized"
+# San Francisco system typeface for Apple platforms
+cask "font-sf-pro"
 # Git client
 cask "fork"
 # Finder replacement and FTP, SFTP, WebDAV and Amazon s3 client
@@ -158,6 +172,8 @@ cask "parallels"
 cask "quicklook-video"
 # Terminal multiplexer with persistent sessions
 cask "rex-app"
+# Tool that provides consistent, highly configurable symbols for apps
+cask "sf-symbols"
 # Instant messaging application focusing on security
 cask "signal"
 # Instant messaging application focusing on security
@@ -227,6 +243,7 @@ mas "Parcel", id: 375589283
 mas "PDF Viewer", id: 1120099014
 mas "PiPifier", id: 1160374471
 mas "Prefab", id: 6758208322
+mas "pull-bar-pro", id: 6462591649
 mas "QR Factory", id: 1609285899
 mas "Remind Me Faster", id: 985555908
 mas "Screens 5", id: 1663047912
