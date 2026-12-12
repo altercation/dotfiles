@@ -157,9 +157,9 @@ s = "SAVE"
 f = { text = "FULL WIDTH", shift = "FULL SCREEN" }
 # HJKL: every modifier works on every key (karabiner.edn's modal rules).
 h = { text = "LEFT", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
-j = { text = "DOWN", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
-k = { text = "UP", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
-l = { text = "RIGHT", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
+j = { text = "DOWN", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "WORD PREV" }
+k = { text = "UP", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "WORD NEXT" }
+l = { text = "RIGHT", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE END" }
 
 semicolon       = { text = "CYCLE SPLIT SIZE", shift = "CYCLE WIN SIZE" }
 quote           = { text = "CENTER WINDOW", shift = "BALANCE WIN SPLIT" }
