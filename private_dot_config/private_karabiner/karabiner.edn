@@ -334,6 +334,7 @@
                 :notes ["^com\\.apple\\.Notes$"]
                 :mail ["^com\\.apple\\.mail$"]
                 :music ["^com\\.apple\\.Music$"]
+                :console ["^com\\.apple\\.Console$"]
                 ;;
                 ;; APPS TO OVERRIDE HJKL BEHAVIOR (use as arrow keys)
                 :hjkl-arrow-apps ["^com\\.brnbw\\.Tuna$"
@@ -420,8 +421,10 @@
         ;; MEDIA-KEYS: F7-F12 act as media keys on every keyboard. cmd/ctrl/opt/shift
         ;; pass through (opt+shift+F11/F12 = fine volume steps); fn+F7..F12 is left
         ;; alone, so it still sends the plain F key.
-        {:des "MEDIA-KEYS: f7 prev, f8 play/pause, f9 next, f10 mute, f11 vol down, f12 vol up"
+        {:des "CONSUMER-KEYS: f7 prev, f8 play/pause, f9 next, f10 mute, f11 vol down, f12 vol up"
          :rules [;;
+                 [:f1           :display_brightness_decrement :modal]
+                 [:f2           :display_brightness_increment :modal] 
                  [:#CCTTOOSSf7  :rewind]
                  [:#CCTTOOSSf8  :play_or_pause]
                  [:#CCTTOOSSf9  :fast_forward]
@@ -955,6 +958,7 @@
                  [:sidebar-toggle [:!CTs] :reminders]        ; reminders list sidebar
                  [:sidebar-toggle [:!CTs] :notes]            ; notes sidebar
                  [:sidebar-toggle [:!CTs] :mail]             ; mail toggle mailboxes sidebar
+                 [:sidebar-toggle [:!CTs] :console]          ; console toggle sources sidebar
                  ;; not working... why? [:sidebar-toggle     [:!Oi]   :numbers-creator-studio] ; toggle inspector
                  ;;[:sidebar-toggle     [:!Cb]]                      ; old default: no-app-match = default cmd-b
 

@@ -13,6 +13,7 @@ export VISUAL='vim'
 # ALIASES -------------------------------------------------------------
 alias lsa='ls -la'
 alias brewdump='brew bundle dump --global --force'
+alias ssh='ghostty +ssh --' # https://ghostty.org/docs/features/ssh
 
 # COMPLETIONS ---------------------------------------------------------
 autoload -Uz compinit && compinit
