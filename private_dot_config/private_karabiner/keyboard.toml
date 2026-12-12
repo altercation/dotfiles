@@ -1,0 +1,178 @@
+# karabiner-keycast keyboard colours and help text. Reread each time the
+# keyboard is shown: after editing, `karabiner-keycast keyboard show` (no
+# rebuild or restart). `karabiner-keycast keyboard show modal` pins a layer.
+
+# The keyboard itself, as "#RRGGBBAA". Leave a line out for the default.
+#   case: behind the keys ("#00000000": none, and no outline; default
+#         "#00000073", black at 45%)
+#   key:  the keycaps, under any group colour (default "#212121EB", dark
+#         grey at 92%; "#00000000": group colours sit straight on the desktop)
+#   glass: "regular" (frosted) or "clear": Liquid Glass keycaps. Colours
+#         are drawn over the glass (it takes no tint here); key only if set.
+#   colour-as: how group colours show: "fill" (the default), "outline",
+#         "text", or a list, e.g. ["outline", "text"]. Fill uses the colour's
+#         AA; outlines and text are always solid.
+#   default-layer: the layer shown when no layer's variable is set (default
+#         "base"). A held layer still takes over.
+#   case-holes: true cuts each key out of the case, so keys sit straight
+#         over the desktop and the case shows only between them (default false).
+#   case-glass: "regular" or "clear": a Liquid Glass case, with case drawn
+#         over it. Always cuts the keys out (glass can't show through glass).
+#   legend, legend-on-light: a key's printed letters and symbols, on most
+#         keys and on light colour fills.
+#   help, help-on-light: help text (a key's text, modifier lines, notes), on
+#         most keys and on light colour fills. Light: a fill bright enough to
+#         need dark text (now only caps's held green).
+#   legend-behind-help, legend-unassigned, help-dim, caps-dot: opacities, 0
+#         to 1: a key's own legend behind help text; legends of keys the
+#         layer gives no help; dimmed modifier lines (and a key's text while
+#         one is held); the caps lock dot.
+[keyboard]
+case      = "#0000007E"   # black at 45% (the default); "#00000000": none
+case-holes = true         # test: keys cut out of the case
+case-glass = "regular"    # test: a glass case
+key       = "#37373700"   # test: no keycap colour
+glass     = "clear"     # test: Liquid Glass keys
+colour-as = "fill"        # test: or "fill", "outline", ["outline", "text"]
+#colour-as = "text"        # test: or "fill", "outline", ["outline", "text"]
+#colour-as = ["outline", "text"]        # test: or "fill", "outline", ["outline", "text"]
+default-layer = "modal"   # a help viewer and demo first: the modal map at rest
+scale     = 100           # percent of life size, 25-400; keyboard show --scale=150 for one showing
+position  = "bottom"      # or "center"; keyboard show --position=center for one showing
+legend          = "#FFFFFFAC"   # white (the defaults, as they were in the code)
+legend-on-light = "#000000E2"   # black at 75%
+help            = "#FFFFFFFF"   # white
+help-on-light   = "#000000EB"   # black at 92%
+legend-behind-help = 0.22
+legend-unassigned  = 0.22
+help-dim           = 0.4
+caps-dot           = 0.3
+
+# Colour groups: name = "#RRGGBB", or "#RRGGBBAA" with AA the opacity over
+# the key's own dark colour (80 = 50%, CC = 80%, FF = solid). Keys in no
+# group keep the keyboard's own colour. These are macOS's system colours as
+# drawn in dark mode, at 45% for the glass wash test (they were DD, 87%).
+[groups]
+spare     = "#98989d65"   # gray: unused, but a good location
+no-caps   = "#6C6C6CA8"   # works without caps (no modal press)
+muscle    = "#3CD3FE7C"   # cyan: muscle-memory keys
+fast-apps = "#FFD500DB"   # yellow: fast apps
+nav       = "#CC34F2AD"   # purple: primary nav/move
+window    = "#FF00C6B7"   # pink: window operations
+
+# Layers, by Karabiner variable: each group's keys while that variable is set
+# (not 0). The first set layer in this file wins; [layers.base] shows when
+# none is. A quoted colour can stand in for a group name:
+#   "#FF3B30" = ["escape"]
+#
+# Help text, per layer: a key's text, or a table of its text, a note under
+# it, and text for modifiers held with it (shown dimmed until they're held):
+#   h = { text = "NAV LEFT", command = "MOVE COL", "shift+command" = "..." }
+#   left_control = { text = "CURSOR MOVE", note = "+HJKL" }
+# Modifiers: control, option, shift, command, fn, joined with +.
+#
+# Key names are Karabiner's, as in karabiner.edn: a-z 0-9 f1-f12, and
+#   escape grave_accent_and_tilde hyphen equal_sign delete_or_backspace
+#   tab open_bracket close_bracket backslash caps_lock semicolon quote
+#   return_or_enter left_shift comma period slash right_shift
+#   fn left_control left_option left_command spacebar right_command
+#   right_option left_arrow up_arrow down_arrow right_arrow
+
+[layers.base.colours]     # nothing held: what works without caps
+no-caps   = ["escape", "f1", "f2", "f3", "f4", "tab"]
+
+[layers.base.text]
+f1  = "QUAKE TERM"
+f2  = "FILES SCRATCHPAD"
+f3  = "TEXT NOTES SCRATCHPAD"
+f4  = "MESSAGES SCRATCHPAD"
+tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC" }
+
+# The workspace layer (tab held, or caps + a tap of tab): letters and digits
+# show the live workspace names (omniwmctl), in this group or colour. Before
+# modal, so it wins while caps is held too.
+[layers.ws-held]           # tab held
+workspaces = "no-caps"
+
+[layers.ws-held.text]
+tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MOVE" }
+
+[layers.ws-latch]          # caps + tab tapped: until the pick
+workspaces = "no-caps"
+
+[layers.ws-latch.text]
+tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MOVE"}
+
+[layers.modal.colours]    # caps held: help.pdf's map
+# spare   = ["escape", "grave_accent_and_tilde", "y", "d", "g", "comma", "period", "fn"]  # off: default key colour
+no-caps   = ["escape", "f1", "f2", "f3", "f4", "tab"]
+muscle    = ["q", "w", "t", "open_bracket", "close_bracket", "a", "s",
+             "z", "x", "c", "v", "n", "slash", "spacebar"]
+fast-apps = ["f7", "f8", "f9", "f11", "delete_or_backspace", "e", "r", "backslash",
+             "return_or_enter", "right_shift"]
+nav       = ["h", "j", "k", "l", "left_shift", "left_control", "left_option", "left_command",
+             "left_arrow", "up_arrow", "down_arrow", "right_arrow"]
+window    = ["hyphen", "equal_sign", "u", "i", "o", "p", "f", "semicolon", "quote", "b", "m"]
+
+# Keys shown held while this layer shows, each in its own colour (a group
+# name or "#RRGGBB"): the key that brings the layer up. Pressed keys still
+# turn pink.
+[layers.modal.held]
+caps_lock = "#FFFFFFFF"
+
+[layers.modal.text]       # help.pdf's labels
+escape  = "QUAKE TERM"
+f1  = "FILES SCRATCHPAD"
+f2  = "TEXT NOTES SCRATCHPAD"
+f3  = "MESSAGES SCRATCHPAD"
+f7  = "FLACS"
+f8  = "MUSIC"
+f9  = "VIDEO"
+f11 = "SOUND SOURCE"
+hyphen              = "FLOAT TOGGLE"
+equal_sign          = "FLOAT RAISE & RESCUE"
+delete_or_backspace = "BROWSER"
+tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MOVE" }
+q = "MODAL QUIT"
+w = "CLOSE WINDOW"
+e = "TAILSCALE EXIT NODE"
+r = "RELOAD ASSIGNED APPS"
+t = { text = "NEW TAB", shift = "UNCLOSE TAB" }
+u = { text = "WORKSPACE PREV", command = "MOVE WORKSP." }
+i = { text = "WORKSPACE NEXT", command = "MOVE WORKSP." }
+o = "WORKSPACE OVERVIEW"
+p = { text = "SWAP MONITORS", command = "PUSH WORKSP." }
+open_bracket  = "TAB LEFT"
+close_bracket = "TAB RIGHT"
+backslash     = "FILES"
+caps_lock = { text = "MODAL", note = "TAP ESC" }
+a = "ALL"
+s = "SAVE"
+f = { text = "FULL WIDTH", shift = "FULL SCREEN" }
+# HJKL: every modifier works on every key (karabiner.edn's modal rules).
+h = { text = "LEFT", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
+j = { text = "DOWN", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
+k = { text = "UP", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
+l = { text = "RIGHT", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
+
+semicolon       = { text = "CYCLE SPLIT SIZE", shift = "CYCLE WIN SIZE" }
+quote           = { text = "CENTER WINDOW", shift = "BALANCE WIN SPLIT" }
+return_or_enter = "TERMINAL"
+left_shift = { text = "LINE/WORD NAV", note = "+HJKL: HL=LINE, JK=WORD" }
+z = "UNDO"
+x = "CUT"
+c = "COPY"
+v = "PASTE"
+b = { text = "UNIVERSAL SIDEBAR", shift = "RIGHT SIDEBAR" }
+n = "NEW"
+m = "MENU ANYWHERE"
+slash       = "HELP"
+right_shift = "REMINDERS FAST ENTRY"
+left_control = { text = "CURSOR MOVE", note = "+HJKL" }
+left_option  = { text = "WINDOW MOVE", note = "+HJKL" }
+left_command = { text = "COLUMN MOVE", note = "+HL, +JK: WIN MOVE" }
+spacebar = { text = "LAUNCHER", shift = "APP PALETTE", command = "OMNIWM LAUNCHER" }
+left_arrow  = "NUDGE"
+up_arrow    = "NUDGE"
+down_arrow  = "NUDGE"
+right_arrow = "NUDGE"

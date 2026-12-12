@@ -378,8 +378,11 @@
              :omniwm-split "$HOME/bin/omniwm-split %1$s"
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
-             :keymap-help "$HOME/bin/keymap-help"
-             :keymap-help-hide "/usr/bin/pkill -f 'JavaScript .*keymap-hel[p]'"
+             :kc-keyboard "$HOME/bin/karabiner-keycast mode keyboard --scale=150 --position=center --latch=help-mode"
+             :kc-screencast "$HOME/bin/karabiner-keycast mode screencast --scale=150"   ; Keycast chips + live keyboard
+             :kc-chips "$HOME/bin/karabiner-keycast mode chips"                         ; Keycast chips only
+             :kc-off "$HOME/bin/karabiner-keycast mode off"                             ; Keycast off if it's on
+             :kc-hide "$HOME/bin/karabiner-keycast keyboard hide"
              :ws-jump "$HOME/bin/omniwm-workspace-jump %1$s"   ; workspace layer (WS-HELD, WS-LATCH)
              :wsmode-on "/opt/homebrew/bin/omniwmctl shell set wsmode 1"
              :wsmode-off "/opt/homebrew/bin/omniwmctl shell unset wsmode; /opt/homebrew/bin/omniwmctl shell unset wsmode.cmd"
@@ -455,6 +458,10 @@
                  ;; (shift held with it passes through, via ##).
                  ;; Otherwise the normal modal layer
                  [:##caps_lock :!CTleft_option :screens-5 {:alone :escape}]
+                 ;; Keyboard help showing (HELP-MODE, from caps+/)? caps hides it: a tap only hides
+                 ;; it (no esc reaches the app), a hold also enters the modal layer as usual.
+                 ;; Here, not in HELP-MODE: this block is above it, so caps never gets that far.
+                 [:##caps_lock [[:kc-hide] ["help-mode" 0] ["modal" 1]] :help-mode {:afterup [["modal" 0]]}]
                  ;; Workspace latch open (WS-LATCH)? caps cancels it: a tap only cancels it
                  ;; (no esc reaches the app), a hold also enters the modal layer as usual.
                  [:##caps_lock [[:ws-jump "--cancel"] ["ws-latch" 0] ["modal" 1]] :ws-latch {:afterup [["modal" 0]]}]
@@ -523,19 +530,21 @@
         ;; HELP-MODE
         ;;
         ;; SUMMARY
-        ;; "latched layer": entered by caps+/ (see MODAL-CORE), which also shows the
-        ;; keymap help overlay (~/bin/keymap-help). Stays on with nothing held; the next
-        ;; key press of any kind hides the overlay and ends the mode.
+        ;; "latched layer": entered by caps+/ (see MODAL-CORE), which shows the on-screen
+        ;; keyboard (karabiner-keycast mode keyboard, which sets help-mode itself once it
+        ;; shows). Stays on with nothing held; the next key press of any kind hides the
+        ;; keyboard and ends the mode.
         ;; The dismissing key is ingested and discarded (so / again = toggle off,
-        ;; and caps+esc dismisses instead of locking the screen).
+        ;; and caps+esc dismisses instead of locking the screen). Caps lock itself
+        ;; dismisses it from MODAL-KEY, which sits above this block.
         ;;
         ;; IMPORTANT POSITION NOTE
         ;; Must stay above the MODAL-* blocks, same reason as QUIT-MODE.
         ;;
-        {:des "MODAL-HELP: caps lock + / shows keymap help; any key hides it"
+        {:des "MODAL-HELP: caps lock + / shows the on-screen keyboard; any key hides it"
          :rules [:help-mode ;; all rules in this block are for HELP-MODE
 
-                 [{:any :key_code :modi {:optional :any}} [[:keymap-help-hide] ["help-mode" 0]]]]}
+                 [{:any :key_code :modi {:optional :any}} [[:kc-hide] ["help-mode" 0]]]]}
 
                  ;;
                  
@@ -757,8 +766,15 @@
                  [:app-palette [:!Ck]  :discord]
                  [:app-palette [:!SCp] :rex]
  
-                 ;; / = show keymap help until the next key press (see HELP-MODE)
-                 [:slash [[:keymap-help] ["help-mode" 1]]]]}
+                 ;; / = the on-screen keyboard, centred at 150%, until the next key (HELP-MODE)
+                 ;; cmd+/ = screencast: Keycast chips and the live keyboard, at 150%
+                 ;; opt+/ = Keycast chips only
+                 ;; While either Keycast mode is on, / with any modifiers turns it off: each
+                 ;; command checks first (karabiner-keycast mode), so these rules don't change.
+                 [:slash [:kc-keyboard]]
+                 [:!CCslash [:kc-screencast]]
+                 [:!OOslash [:kc-chips]]
+                 [:##slash [:kc-off]]]}
 
                  ;;
                  
