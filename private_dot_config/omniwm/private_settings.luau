@@ -174,9 +174,6 @@ local settings: OmniWMSettings = {
             axSubrole = "AXStandardWindow",
             bundleId = "de.roskosch.MacIcomApp",
             id = "0AC0BAD8-3508-48FD-8572-B2A52667F156",
-            passThrough = {
-                "F20",
-            },
         },
     },
     appTheming = {
