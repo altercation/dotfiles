@@ -79,13 +79,13 @@ window    = "#FF00C6B7"   # pink: window operations
 #   right_option left_arrow up_arrow down_arrow right_arrow
 
 [layers.base.colours]     # nothing held: what works without caps
-no-caps   = ["escape", "f1", "f2", "f3", "f4", "tab"]
+no-caps   = ["escape", "f1", "f2", "f3", "tab"]
 
 [layers.base.text]
-f1  = "QUAKE TERM"
-f2  = "FILES SCRATCHPAD"
-f3  = "TEXT NOTES SCRATCHPAD"
-f4  = "MESSAGES SCRATCHPAD"
+escape  = "QUAKE TERM"
+f1  = "FILES SCRATCHPAD"
+f2  = "TEXT NOTES SCRATCHPAD"
+f3  = "MESSAGES SCRATCHPAD"
 tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC" }
 
 # The workspace layer (tab held, or caps + a tap of tab): letters and digits
@@ -105,7 +105,7 @@ tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MO
 
 [layers.modal.colours]    # caps held: help.pdf's map
 # spare   = ["escape", "grave_accent_and_tilde", "y", "d", "g", "comma", "period", "fn"]  # off: default key colour
-no-caps   = ["escape", "f1", "f2", "f3", "f4", "tab"]
+no-caps   = ["escape", "f1", "f2", "f3", "tab"]
 muscle    = ["q", "w", "t", "open_bracket", "close_bracket", "a", "s",
              "z", "x", "c", "v", "n", "slash", "spacebar"]
 fast-apps = ["f7", "f8", "f9", "f11", "delete_or_backspace", "e", "r", "backslash",

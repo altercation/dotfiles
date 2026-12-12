@@ -14,6 +14,10 @@
     karabiner-keycast on --verbose
                               the overlay logs key reports to overlay.log
                               (takes effect when the overlay starts)
+    karabiner-keycast on --rebuild
+                              build the Keycast profile again even if nothing
+                              it's built from has changed (otherwise `on`
+                              just selects the one it built last time)
     karabiner-keycast on --all-keys
                               the keyboard lights every key pressed, not
                               just your rules' (when the overlay starts)
@@ -503,6 +507,32 @@ def write_state(name, fingerprint):
         f.write(fingerprint + "\n")
 
 
+def build_stamp(source_fingerprint):
+    """What a built Keycast profile depends on: its source profile, this
+    script, and the settings that change what it builds."""
+    with open(os.path.realpath(__file__), "rb") as f:
+        script = f.read()
+    return hashlib.sha256(script + repr((source_fingerprint, DISPLAY, COMBOS, KEY_EVENTS)).encode()).hexdigest()
+
+
+def mark_built(source, source_fingerprint):
+    """Record what the Keycast profile now in karabiner.json was built from."""
+    write_state(source, source_fingerprint)
+    with open(os.path.join(STATE, "built-stamp"), "w") as f:
+        f.write(build_stamp(source_fingerprint) + "\n")
+
+
+def up_to_date(config, source):
+    """Whether the Keycast profile in karabiner.json is the one `on` would build
+    now, so it can just be selected (no build, lint or rewrite)."""
+    try:
+        stamp = open(os.path.join(STATE, "built-stamp")).read().strip()
+    except OSError:
+        return False
+    return (any(p["name"] == PROFILE for p in config["profiles"])
+            and stamp == build_stamp(fingerprint(config, source)))
+
+
 def fingerprint(config, name):
     """A hash of profile `name`'s settings (not its name or selection), to
     tell whether it has changed since Keycast was built from it."""
@@ -903,11 +933,14 @@ def main(argv):
             warnings, problem, _ = keyboard_config()   # for chip colours and help text
             for w in warnings + ([problem + " (kept the last good colours and text)"] if problem else []):
                 print(f"karabiner-keycast: {w}", file=sys.stderr)
-        out, source, keycast = build(config)
-        err = lint(keycast)
-        if err:
-            print(f"karabiner-keycast: generated rules failed lint; nothing changed\n{err}", file=sys.stderr)
-            return 1
+        source = source_profile(config)
+        reuse = "--rebuild" not in flags and up_to_date(config, source)
+        if not reuse:
+            out, source, keycast = build(config)
+            err = lint(keycast)
+            if err:
+                print(f"karabiner-keycast: generated rules failed lint; nothing changed\n{err}", file=sys.stderr)
+                return 1
         if DISPLAY == "overlay":
             err = overlay_start()
             if err:
@@ -915,12 +948,14 @@ def main(argv):
                 return 1
         else:
             overlay_stop()
-        write_state(source, fingerprint(config, source))
-        write_config(out)
+        if not reuse:
+            write_state(source, fingerprint(config, source))
+            write_config(out)
         r = cli("--select-profile", PROFILE)
         if r.returncode == 0:   # again as Karabiner saved it: it drops default-valued parameters (goku writes them)
-            write_state(source, fingerprint(json.load(open(CONFIG)), source))
-        print(f"Keycast on (from {source}, {DISPLAY})" if r.returncode == 0 else r.stderr.strip())
+            mark_built(source, fingerprint(json.load(open(CONFIG)), source))
+        print(f"Keycast on (from {source}, {DISPLAY}{', unchanged' if reuse else ''})"
+              if r.returncode == 0 else r.stderr.strip())
         return r.returncode
     elif cmd == "keyboard":
         action = argv[2] if len(argv) > 2 else "toggle"
@@ -967,11 +1002,18 @@ def main(argv):
             return 2
         if mode in ("keyboard", "screencast") and os.path.exists(KEYBOARD_TOML):
             read_toml(KEYBOARD_TOML)   # any rerun under another python (for tomllib): now, before detaching
+        start = time.monotonic()
         if not os.isatty(1):
             detach()
+
+        def settle():   # wait out what's left of SWITCH_DELAY, so the hotkey's keys are up
+            time.sleep(max(0.0, SWITCH_DELAY - (time.monotonic() - start)))
+
         show = [argv[0], "keyboard", "show"] + [f for f in flags if f.startswith(("--scale=", "--position="))]
-        if current_profile() == PROFILE:   # screencast or chips: any mode turns it off
-            time.sleep(SWITCH_DELAY)
+        selected = next((p["name"] for p in config["profiles"] if p.get("selected")), None)
+        if selected == PROFILE:   # screencast or chips: any mode turns it off
+            overlay_stop()        # chips and keyboard go at once; the switch follows
+            settle()
             r = main([argv[0], "off"])
             reset_layers()
             return r
@@ -982,12 +1024,17 @@ def main(argv):
             if r == 0 and latch:
                 cli("--set-variables", json.dumps({latch: 1}))
             return r
-        time.sleep(SWITCH_DELAY)
+        if mode == "screencast":
+            main(show)   # first: the keyboard needs no profile switch, and shows meanwhile
+        shown_by = overlay_pid()
+        settle()
         r = main([argv[0], "on"])
         reset_layers()
         if r:
             return r
-        return main(show) if mode == "screencast" else main([argv[0], "keyboard", "hide"])
+        if mode == "chips":
+            return main([argv[0], "keyboard", "hide"])
+        return main(show) if overlay_pid() != shown_by else 0   # on restarted the overlay (a rebuild)
     elif cmd == "off":
         back = read_state() or source_profile(config)
         overlay_stop()
