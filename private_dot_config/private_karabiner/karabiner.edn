@@ -959,6 +959,9 @@
                  [:sidebar-toggle [:!CTs] :notes]            ; notes sidebar
                  [:sidebar-toggle [:!CTs] :mail]             ; mail toggle mailboxes sidebar
                  [:sidebar-toggle [:!CTs] :console]          ; console toggle sources sidebar
+                 [:sidebar-toggle [:!CO1] :devonthink]          ; console toggle sources sidebar
+                 [:sidebar-toggle-alt [:!COi] :devonthink]          ; console toggle sources sidebar
+
                  ;; not working... why? [:sidebar-toggle     [:!Oi]   :numbers-creator-studio] ; toggle inspector
                  ;;[:sidebar-toggle     [:!Cb]]                      ; old default: no-app-match = default cmd-b
 
