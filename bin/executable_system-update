@@ -10,14 +10,17 @@
 #
 # my other systems push to the same dotfiles repo, so order of operations is
 # important:
-# 1. PULL and apply remote changes first (chezmoi update)
+# 1. PULL and apply remote changes first (chezmoi update). A merge conflict
+#    stops the script before anything is applied
 # 3. SYNC apps with the Brewfile one entry at a time: whatever changed on any
 #    Mac (installed or removed) is suggested for every Mac. Before upgrading,
 #    so nothing gets upgraded just to be removed
 # 6. COMMIT the Brewfile and this Mac's Brewfile.<hostname>, pull --rebase,
-#    then push
+#    then push. A merge conflict stops the script before the commit
 #
-# script stops at the first command that fails (ERR_EXIT).
+# script stops at the first command that fails (ERR_EXIT), and at any merge
+# conflict left in the dotfiles repo, even one git didn't fail on
+# (conflict-check).
 ###############################################################################
 
 setopt ERR_EXIT PIPE_FAIL
@@ -29,6 +32,25 @@ export SYSTEM_UPDATE_RUNNING=1
 # figlet fun
 header-print() {
   (( $+commands[figlet] )) && figlet -f cybermedium -- "$*" || print -r -- "==> $*"
+}
+
+# stop if the dotfiles repo has a merge conflict: unmerged files, or conflict
+# markers left in tracked files. git pull --autostash exits 0 even when its
+# autostash conflicts, leaving the markers behind; committing them would push
+# broken files to every Mac.
+conflict-check() {
+  local UNMERGED MARKERS
+  UNMERGED=$(chezmoi git -- diff --name-only --diff-filter=U)
+  # git grep exits 1 when nothing matches (chezmoi would print that)
+  MARKERS=$(chezmoi git -- grep -n -I -E '^(<<<<<<< |>>>>>>> )' 2>/dev/null || true)
+  if [[ -n $UNMERGED || -n $MARKERS ]]; then
+    print "\nMerge conflict in the dotfiles repo. Stopping: nothing is committed or pushed."
+    if [[ -n $UNMERGED ]]; then print -rl -- "Unmerged files:" ${${(f)UNMERGED}/#/  }; fi
+    if [[ -n $MARKERS ]]; then print -rl -- "Conflict markers:" ${${(f)MARKERS}/#/  }; fi
+    print 'Fix it with `chezmoi cd` (then `git stash list`: a conflicted autostash'
+    print 'stays there until dropped), then run system-update again.'
+    exit 1
+  fi
 }
 
 # admin password once, then keep sudo alive until done
@@ -44,11 +66,16 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 # edits survive the pull uncommitted; step 6 commits and pushes them. (No push
 # here: it would be rejected whenever another Mac has pushed since, stopping
 # the script.) A rebase conflict stops the script: fix it with `chezmoi cd`.
+# If those edits conflict with the pull, git still exits 0 and leaves conflict
+# markers in the files, so update only pulls (--apply=false) and conflict-check
+# runs before apply, keeping the markers out of the live files.
 header-print "chezmoi update"
 print "Re-add local edits, then pull and apply. Pay attention to issues and bail out to fix!"
 print
 chezmoi re-add
-chezmoi update
+chezmoi update --apply=false
+conflict-check
+chezmoi apply
 
 
 # =============================================================================
@@ -201,9 +228,12 @@ brew doctor || true   # exits 1 for warnings, usually harmless
 # other edits) back into the chezmoi source. templates are skipped.
 # add (not re-add) for this Mac's Brewfile.<hostname> (step 3): re-add skips
 # files chezmoi doesn't manage yet, as on a Mac's first run
+# conflict-check again before anything is staged or committed: re-add copies
+# live files back into the source, and the repo may have changed since step 1.
 header-print "chezmoi re-add and push"
 chezmoi add "$HOST_BREWFILE"
 chezmoi re-add
+conflict-check
 
 if [[ -n "$(chezmoi git -- status --porcelain)" ]]; then
   chezmoi git -- status --short
