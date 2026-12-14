@@ -1,0 +1,128 @@
+#!/bin/zsh
+# omniwm-open-browser [--background] [--profile <name>]
+#
+# Open a new Safari window on the current OmniWM workspace, in the Safari
+# profile that goes with it:
+#   - with --profile, that profile;
+#   - otherwise the workspace's own profile: the one named like the
+#     workspace (SYS), else the first whose name starts with the
+#     workspace's name and a space (WRK PEL); with neither, Safari's
+#     default profile (the first one under File > New Window).
+# A --profile name falls back the same way, to the first profile whose
+# name starts with it and a space; with no such profile, nothing opens
+# (exit 1).
+#
+# Safari has no URL scheme or AppleScript for profiles, so the window is
+# opened by clicking its profile under Safari's File > New Window menu
+# (System Events, which needs Accessibility permission; Karabiner has it).
+# Then Safari is brought forward, unless --background, which
+# omniwm-workspace-launch-assigned uses to fill a workspace without moving
+# focus. The window is made before Safari comes forward, so OmniWM doesn't
+# first switch to a Safari window on another workspace.
+#
+# If Safari isn't running, it's started. The window it opens as it starts
+# is used if it's on this workspace and already in the profile wanted, or
+# if this workspace has no profile of its own and none was named;
+# otherwise the profile's window is opened as well.
+#
+# Where the window ends up: OmniWM's Safari rules (titleRegex
+# "^SYS( [^—]+)? —" and so on) send a profile's windows to its workspace
+# however they're opened. A profile no rule matches (ANY, the default
+# profile) stays on the workspace it opened on.
+#
+# Examples (Karabiner):
+#   "$HOME/bin/omniwm-open-browser"                 this workspace's profile
+#   "$HOME/bin/omniwm-open-browser --profile ANY"   the ANY profile
+#
+# Karabiner and other launchers run commands with a minimal PATH.
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+
+usage() { print -u2 "usage: ${0:t} [--background] [--profile <name>]"; exit 2 }
+background=0 auto=1 profile=""
+while [[ $1 == --* ]]; do
+  case $1 in
+    --background) background=1 ;;
+    --profile) [[ -n $2 ]] || usage; profile=$2 auto=0; shift ;;
+    *) usage ;;
+  esac
+  shift
+done
+(( $# )) && usage
+
+# The current workspace: its raw name (to find windows on it) and display
+# name (its profile, without --profile; empty for an unnamed workspace).
+read -r ws name < <(omniwmctl query workspaces --current --fields raw-name,display-name --json |
+  jq -r '.result.payload.workspaces[0] | "\(.rawName) \(.displayName // "")"')
+(( auto )) && profile=$name
+
+# Safari not running: start it, and wait (up to 5 s) for the window it opens.
+fresh=0
+if ! pgrep -xq Safari; then
+  if (( background )); then open -gb com.apple.Safari; else open -b com.apple.Safari; fi || exit 1
+  fresh=1
+  for try in {1..25}; do
+    titles=$(omniwmctl query windows --bundle-id com.apple.Safari --fields title,workspace --json |
+      jq -r --arg ws "$ws" '.result.payload.windows[] | select(.workspace.rawName == $ws) | .title // ""')
+    [[ -n $titles ]] && break
+    sleep 0.2
+  done
+  # Already in the profile wanted (or one starting with its name and a space)?
+  if [[ -n $profile ]] && print -r -- "$titles" |
+       jq -Rne --arg re "^$profile( [^—]+)? —" 'any(inputs; test($re))' >/dev/null; then
+    exit 0
+  fi
+fi
+
+# Click the profile. Arguments: the profile wanted (may be empty), 1 to use
+# Safari's default profile when there's no such profile, 1 to bring Safari
+# forward afterwards. Prints ok, or none when there's no such profile.
+pick='on run {wanted, useDefault, bringForward}
+  set target to missing value
+  set hasProfiles to false
+  tell application "System Events" to tell process "Safari"
+    set newWindowItem to menu item 1 of menu 1 of menu bar item 3 of menu bar 1 -- File > New Window
+    if exists menu 1 of newWindowItem then
+      set hasProfiles to true
+      set profileItems to menu items of menu 1 of newWindowItem
+      set startsWithIt to missing value -- the first "New <wanted> ... Window"
+      if wanted is not "" then
+        repeat with profileItem in profileItems
+          set itemName to name of profileItem
+          if itemName is in {"New " & wanted & " Window", wanted} then
+            set target to contents of profileItem
+            exit repeat
+          end if
+          if startsWithIt is missing value and itemName is not missing value then
+            if itemName starts with ("New " & wanted & " ") and itemName ends with " Window" then
+              set startsWithIt to contents of profileItem
+            end if
+          end if
+        end repeat
+      end if
+      if target is missing value then set target to startsWithIt
+      if target is missing value and useDefault is "1" then set target to contents of item 1 of profileItems
+      if target is not missing value then click target
+    end if
+  end tell
+  if target is missing value then
+    if hasProfiles or useDefault is not "1" then return "none"
+    tell application "Safari" to make new document -- Safari has no profiles
+  end if
+  if bringForward is "1" then tell application "Safari" to activate
+  return "ok"
+end run'
+
+# Just started, Safari's menus may not be readable yet: an error is then
+# tried again (up to about 3 s).
+for try in {1..10}; do
+  out=$(osascript -e "$pick" "$profile" $(( auto && ! fresh )) $(( ! background )) 2>/dev/null)
+  [[ $out == ok ]] && exit 0
+  if [[ $out == none ]]; then
+    (( auto )) && exit 0   # just started, for a workspace with no profile: its own window will do
+    print -u2 "${0:t}: Safari has no profile '$profile'"; exit 1
+  fi
+  (( fresh )) || break
+  sleep 0.3
+done
+print -u2 "${0:t}: couldn't open a window from Safari's File menu"
+exit 1

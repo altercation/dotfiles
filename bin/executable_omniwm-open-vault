@@ -1,0 +1,56 @@
+#!/bin/zsh
+# omniwm-open-vault [--background] [--vault <name>]
+#
+# Open an Obsidian vault on the current OmniWM workspace:
+#   - with --vault, that vault, else the first (by name) whose name starts
+#     with it and a space;
+#   - otherwise the workspace's own vault: the one named like the
+#     workspace (SYS), else the first whose name starts with the
+#     workspace's name and a space (SYS Notes).
+# With no such vault, nothing opens (exit 1). A vault's name is its
+# folder's name, as Obsidian's vault switcher shows it.
+#
+# It's opened with obsidian://open?vault=<name>. A vault that's already
+# open is brought to the front instead, wherever it is (which can switch
+# workspaces); omniwm-workspace-launch-assigned moves such a window here
+# first, so it only calls this for vaults with no window. --background
+# keeps Obsidian from coming forward (launch-assigned uses it).
+#
+# Where the window ends up: settings.luau's Obsidian rules (titleRegex
+# "(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$" and so on), applied by the
+# handler in init.luau once the title shows the vault, send a vault's
+# window to its workspace; a vault no rule matches stays where it opened.
+#
+# Example:
+#   omniwm-open-vault --vault "RPG GEN"
+#
+# Karabiner and other launchers run commands with a minimal PATH.
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+VAULTS="$HOME/Library/Application Support/obsidian/obsidian.json"
+
+usage() { print -u2 "usage: ${0:t} [--background] [--vault <name>]"; exit 2 }
+background=0 vault=""
+while [[ $1 == --* ]]; do
+  case $1 in
+    --background) background=1 ;;
+    --vault) [[ -n $2 ]] || usage; vault=$2; shift ;;
+    *) usage ;;
+  esac
+  shift
+done
+(( $# )) && usage
+
+# Without --vault, the current workspace's display name.
+if [[ -z $vault ]]; then
+  vault=$(omniwmctl query workspaces --current --fields display-name --json |
+    jq -r '.result.payload.workspaces[0].displayName // ""')
+  [[ -n $vault ]] || { print -u2 "${0:t}: this workspace has no name"; exit 1 }
+fi
+
+# The vault named exactly that, else the first (by name) starting with it and a space.
+name=$(jq -r --arg v "$vault" '[.vaults[].path | split("/") | last] | sort
+  | (map(select(. == $v)) + map(select(startswith($v + " ")))) | first // empty' "$VAULTS")
+[[ -n $name ]] || { print -u2 "${0:t}: no Obsidian vault '$vault'"; exit 1 }
+
+url="obsidian://open?vault=${name// /%20}"
+if (( background )); then open -g "$url"; else open "$url"; fi

@@ -372,13 +372,14 @@
              :omniwm-kill "$HOME/bin/omniwm-kill"
              :omniwm-scratchpad "$HOME/bin/omniwm-scratchpad %1$s %2$s"   ; in :templates
              :omniwm-float-center "$HOME/bin/omniwm-float-center"
-             :omniwm-center "$HOME/bin/omniwm-center"   ; center-column; a floating window: centered on its display
+             :omniwm-center "$HOME/bin/omniwm-center"   ; align-column center; a floating window: centered on its display
              :omniwm-float "$HOME/bin/omniwm-float"     ; toggle floating; a window that becomes floating is centered
              :omniwm-swap-workspaces "$HOME/bin/omniwm-swap-workspaces"
              :omniwm-move-workspace "$HOME/bin/omniwm-swap-workspaces --move"   ; current ws to the other display, no swap
              :omniwm-split "$HOME/bin/omniwm-split %1$s"
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
+             :omniwm-open-browser "$HOME/bin/omniwm-open-browser %1$s"   ; new Safari window in this workspace's profile, or --profile <name>
              :kc-keyboard "$HOME/bin/karabiner-keycast mode keyboard --scale=150 --position=center --latch=help-mode"
              :kc-screencast "$HOME/bin/karabiner-keycast mode screencast --scale=120 --position=center"   ; Keycast chips + live keyboard
              :kc-chips "$HOME/bin/karabiner-keycast mode chips"                         ; Keycast chips only
@@ -764,10 +765,7 @@
                  [:spacebar :!Cspacebar]                              ;; launcher (currently tuna)
                  [:!CCspacebar [:omniwm-cli "open-command-palette"]]  ;; omniwm command palette
 
-                 ;; Spacebar - universal application palette 
-                 [:app-palette [:!SCp] :vscode]
-                 [:app-palette [:!Ck]  :discord]
-                 [:app-palette [:!SCp] :rex]
+
  
                  ;; / = the on-screen keyboard, centred at 150%, until the next key (HELP-MODE)
                  ;; cmd+/ = screencast: Keycast chips and the live keyboard, at 150%
@@ -777,17 +775,29 @@
                  [:!OOslash [:kc-keyboard]]
                  [:slash [:kc-screencast]]
                  [:!CCslash [:kc-chips]]
-                 [:##slash [:kc-off]]]}
-
-                 ;;
+                 [:##slash [:kc-off]]
                  
+                 ;;
+                 ]}
+        
+        {:des "UNIVERSAL-APP-PALETTE: Modal+Shift+Spacebar for the app palette in most applications."
+         :rules [:modal ;; all rules in this block are for modal
+                 ;; Spacebar - universal application palette 
+                 [:app-palette [:!SCp] :vscode]
+                 [:app-palette [:!Ck]  :discord]
+                 [:app-palette [:!SCp] :rex]
+                 [:app-palette [:!Cp]  :obsidian]
+                 ;;
+                 ]}                 
 
         {:des "OMNIWM-SCRATCHPADS: Scratchpad apps for quick access, no modal key press."
          :rules [;; scratchpad function keys
                  [:escape [:omniwm-cli "toggle-quake-terminal"]]
                  [:f1 [:omniwm-scratchpad 1 "com.apple.Finder"]]
                  [:f2 [:omniwm-scratchpad 2 "com.iconfactory.Tot"]]
-                 [:f3 [:omniwm-scratchpad 3 "com.apple.MobileSMS"]]]}
+                 [:f3 [:omniwm-scratchpad 3 "com.apple.MobileSMS"]]
+                 ;;
+                 ]}
                  ;;
                  
 
@@ -800,7 +810,8 @@
 
                  ;; non-open mode fast new windows
                  [:return_or_enter [:new-window "Ghostty" "new window"]]
-                 [:delete_or_backspace [:new-window "Safari" "make new document"]]
+                 [:delete_or_backspace [:omniwm-open-browser ""]]                  ; Safari, this workspace's profile
+                 [:!CCdelete_or_backspace [:omniwm-open-browser "--profile ANY"]]  ; Safari, the ANY profile (for any workspace)
                  [:backslash [:new-window "Finder" "make new Finder window to home"]]
 
                  ;; Fast reminders entry (via remind me faster)
@@ -948,8 +959,10 @@
                  [:sidebar-toggle [:!COs] :forklift]         ; left nav sidebar
                  [:sidebar-toggle [:!Cb] :vscode]            ; vsc show/hide explorer pane
                  [:sidebar-toggle-alt [:!COb] :vscode]       ; vsc show/hide secondary sidebar
+
                  [:sidebar-toggle [:!COb] :obsidian]         ; obsidian toggle left sidebar (assign in app settings)
                  [:sidebar-toggle-alt [:!CTb] :obsidian]     ; obsidian toggle right sidebar (assign in app settings)
+
                  [:sidebar-toggle [:!Cb] :claude]            ; claude show/hide sidebar
                  [:sidebar-toggle-alt [:!Cperiod] :claude]   ; claude show/hide sidebar
                  [:sidebar-toggle [:!Cu] :discord]           ; discord toggle channel user list

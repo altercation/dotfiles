@@ -26,7 +26,8 @@
 # missing apps are brought in and the columns are put back in order.
 #
 # For each marked app, in order (F15 first, then rule order):
-#   - a window already on the workspace is left alone;
+#   - a window already on the workspace is left alone (or unhidden, if
+#     its app is hidden);
 #   - a window on another workspace is moved here;
 #   - otherwise the app is opened (launched, given a new window, or
 #     unhidden), and its assign rule puts the new window here.
@@ -35,11 +36,39 @@
 # that width.
 #
 # Only rules that match on the bundle ID alone count (AX role/subrole are
-# fine). A rule that also matches a window title or app name is skipped,
-# since opening the app wouldn't satisfy it.
+# fine), plus the Safari profile and Obsidian vault rules below. A rule
+# that matches a window title or app name any other way is skipped, since
+# opening the app wouldn't satisfy it.
 #
-# Needs: OmniWM (omniwmctl) and jq. Tested with OmniWM 0.8.0 and 0.9.0;
-# the rule JSON field names may change in later releases.
+# Safari profiles: Safari window titles start with the profile's name
+# ("WRK ClientA — Inbox"), so a Safari (com.apple.Safari) rule whose
+# title regex starts with ^ and a name stands for that profile's windows:
+#     titleRegex = "^WRK( [^—]+)? — "    profiles WRK, WRK ClientA, ...
+#     titleRegex = "^Personal — "         just the Personal profile
+# (with assignToWorkspaceForAllWindows = true, so OmniWM also sends the
+# profile's windows here when you open them yourself). Such a rule's
+# windows are found and moved like an app's. When there are none,
+# omniwm-open-browser (next to this script) opens a window in the profile
+# named at the start of the regex (WRK, Personal), or, if there's no
+# profile of exactly that name, the first one in Safari's list whose name
+# starts with it and a space (WRK PEL), without bringing Safari forward.
+# Keep profile names to letters, digits and spaces.
+#
+# Obsidian vaults work the same way. Obsidian window titles end
+# "<vault> - Obsidian <version>", so an Obsidian (md.obsidian) rule like
+#     titleRegex = "(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$"   SYS, SYS Notes, ...
+# stands for those vaults' windows, and omniwm-open-vault opens the vault
+# named SYS, else the first starting with "SYS " (SYS Notes), in the
+# background. (Obsidian titles a new window "obsidian" at first, too late
+# for the rule; the handler in init.luau applies the rules again once the
+# vault shows.)
+#
+# --all doesn't include unmarked profile or vault rules: those only route
+# windows, and may name a profile or vault that doesn't exist yet.
+#
+# Needs: OmniWM (omniwmctl) and jq; omniwm-open-browser and
+# omniwm-open-vault for profiles and vaults. Tested with OmniWM 0.8.0 and
+# 0.9.0; the rule JSON field names may change in later releases.
 #
 # Example Karabiner (goku) binding:
 #   [:!CTO7 "$HOME/bin/omniwm-workspace-launch-assigned 7"]
@@ -47,6 +76,7 @@
 # Karabiner and other launchers run commands with a minimal PATH.
 PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
 WAIT=10   # seconds to wait for opened apps' windows to arrive
+bin=${0:A:h}   # this script's directory, where omniwm-open-browser is
 
 force=0 all=0
 while [[ $1 == --* ]]; do
@@ -87,42 +117,73 @@ if (( ! force )); then
 fi
 
 # 2. The workspace's assigned apps that are marked (or all with --all), one
-#    "<bundle-id> <width % or ->" per line. OmniWM picks the width rule by
-#    most specific, then first listed.
-apps=() widths=()
+#    "<bundle-id> <width % or -> <opener or -> <title regex or ->" per line,
+#    tab-separated, where the opener is "safari:<profile>" or
+#    "obsidian:<vault>" for those title rules. OmniWM picks the width rule
+#    by most specific, then first listed; a title rule's own width comes
+#    first.
+apps=() widths=() openers=() regexes=()
 omniwmctl query rules --json | jq -r --arg ws "$ws" --argjson all $all '
-  [.result.payload.rules[] | select(.isValid and .appNameSubstring == null
-      and .titleSubstring == null and .titleRegex == null)] as $rules
-  | [$rules[] | select(.assignToWorkspace == $ws)
-      | {b: .bundleId, p: .position,     # k: its lowest F15-F20 key, or null
+  # a Safari profile or Obsidian vault rule: "safari:<profile>" or
+  # "obsidian:<vault>", the name at the start of its title regex; else null.
+  # (OmniWM trims a trailing space from the regex.)
+  def profile:
+    (.bundleId // "" | ascii_downcase) as $b
+    | if .titleSubstring != null or .titleRegex == null then null
+      elif $b == "com.apple.safari" then
+        [.titleRegex | capture("^\\^(?<n>[A-Za-z0-9 ]+?)(\\(| —)") | "safari:" + .n] | first
+      elif $b == "md.obsidian" then
+        [.titleRegex | capture("^\\(\\^\\| - \\)(?<n>[A-Za-z0-9 ]+?)(\\(| - Obsidian)") | "obsidian:" + .n] | first
+      else null end;
+  def okspan: (.initialContainerPrimarySpan // 0) >= 0.05 and .initialContainerPrimarySpan <= 1;
+  [.result.payload.rules[] | select(.isValid and .appNameSubstring == null)] as $valid
+  | [$valid[] | select(.titleSubstring == null and .titleRegex == null)] as $rules
+  | [$valid[] | select(.assignToWorkspace == $ws
+                and ((.titleSubstring == null and .titleRegex == null) or profile))
+      | {b: .bundleId, p: .position, prof: profile, re: .titleRegex,
+         span: (if okspan then .initialContainerPrimarySpan else null end),
+         # k: its lowest F15-F20 key, or null
          k: ([.passThrough // [] | .[] | ascii_downcase | select(test("^f(1[5-9]|20)$")) | .[1:] | tonumber] | min)}
-      | select(.k or $all == 1)] | sort_by(.k // 99, .p) | map(.b)
-  | reduce .[] as $b ([]; if any(.[]; ascii_downcase == ($b | ascii_downcase)) then . else . + [$b] end)
-  | .[] as $b
-  | ([$rules[] | select((.bundleId | ascii_downcase) == ($b | ascii_downcase)
-        and (.initialContainerPrimarySpan // 0) >= 0.05 and .initialContainerPrimarySpan <= 1)]
-     | sort_by(-.specificity, .position) | first | .initialContainerPrimarySpan) as $span
-  | "\($b) \(if $span then $span * 100 else "-" end)"' |
-while read -r bid width; do apps+=($bid); widths+=($width); done
+      | select(.k or ($all == 1 and .prof == null))] | sort_by(.k // 99, .p)   # --all: not unmarked profiles or vaults
+  | reduce .[] as $i ([]; if any(.[]; (.b | ascii_downcase) == ($i.b | ascii_downcase) and .prof == $i.prof)
+                          then . else . + [$i] end)
+  | .[] as $i
+  | (if $i.prof and $i.span then $i.span
+     else [$rules[] | select((.bundleId | ascii_downcase) == ($i.b | ascii_downcase) and okspan)]
+          | sort_by(-.specificity, .position) | first | .initialContainerPrimarySpan end) as $span
+  | [$i.b, (if $span then $span * 100 | tostring else "-" end), $i.prof // "-", $i.re // "-"] | join("\t")' |
+while IFS=$'\t' read -r bid width opener re; do
+  apps+=($bid) widths+=($width) openers+=("${opener:#-}") regexes+=("${re:#-}")
+done
 (( $#apps )) || exit 0   # nothing assigned here
 
-# "<workspace> <window id> <app hidden>" for each window of an app
+# "<workspace> <window id> <app hidden>" for each window of an app ($1), or
+# with a title regex ($2), each of its windows whose title matches
 wins_of() {
-  omniwmctl query windows --bundle-id "$1" --fields id,workspace,is-app-hidden --json |
-    jq -r '.result.payload.windows[] | "\(.workspace.rawName) \(.id) \(.isAppHidden)"'
+  omniwmctl query windows --bundle-id "$1" --fields id,workspace,is-app-hidden,title --json |
+    jq -r --arg re "$2" '.result.payload.windows[] | select($re == "" or (.title // "" | test($re)))
+      | "\(.workspace.rawName) \(.id) \(.isAppHidden)"'
 }
 
 # 3. Bring each app here.
 failed=()
-for bid in $apps; do
-  wins=$(wins_of "$bid")
-  print -r -- "$wins" | grep -q "^$ws .* false$" && continue       # already here
+for i in {1..$#apps}; do
+  bid=$apps[i] re=$regexes[i]
+  wins=$(wins_of "$bid" "$re")
+  print -r -- "$wins" | grep -q "^$ws .* false$" && continue                    # already here
+  if print -r -- "$wins" | grep -q "^$ws "; then open -b "$bid"; continue; fi   # here, but hidden
   read -r elsewhere hidden < <(print -r -- "$wins" | awk -v ws="$ws" '$1 != ws && $1 != "null" {print $2, $3; exit}')
   if [[ -n $elsewhere ]]; then
     omniwmctl window move-to-workspace "$elsewhere" "$ws" >/dev/null
     [[ $hidden == true ]] && open -b "$bid"                           # unhide it
+  elif [[ $openers[i] == safari:* ]]; then
+    $bin/omniwm-open-browser --background --profile "${openers[i]#*:}" 2>/dev/null ||
+      failed+=($i)                                                    # no such profile?
+  elif [[ $openers[i] == obsidian:* ]]; then
+    $bin/omniwm-open-vault --background --vault "${openers[i]#*:}" 2>/dev/null ||
+      failed+=($i)                                                    # no such vault?
   else
-    open -b "$bid" 2>/dev/null || failed+=($bid)                      # not installed?
+    open -b "$bid" 2>/dev/null || failed+=($i)                        # not installed?
   fi
 done
 
@@ -131,11 +192,10 @@ done
 (( deadline = SECONDS + WAIT ))
 col=1
 for i in {1..$#apps}; do
-  bid=$apps[i]
-  (( ${failed[(Ie)$bid]} )) && continue
+  (( ${failed[(Ie)$i]} )) && continue
   id=""
   while true; do
-    id=$(wins_of "$bid" | awk -v ws="$ws" '$1 == ws {print $2; exit}')
+    id=$(wins_of "$apps[i]" "$regexes[i]" | awk -v ws="$ws" '$1 == ws {print $2; exit}')
     [[ -n $id ]] || (( SECONDS >= deadline )) && break
     sleep 0.2
   done

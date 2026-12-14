@@ -142,7 +142,7 @@ f9  = "VIDEO"
 f11 = "SOUND SOURCE"
 hyphen              = "FLOAT TOGGLE"
 equal_sign          = "FLOAT RAISE & RESCUE"
-delete_or_backspace = "BROWSER"
+delete_or_backspace = { text = "BROWSER", command = "ANY BROWSER" }
 tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MOVE" }
 q = "MODAL QUIT"
 w = "CLOSE WINDOW"

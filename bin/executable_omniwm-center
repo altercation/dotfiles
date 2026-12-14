@@ -2,14 +2,14 @@
 # omniwm-center [<window-id>]
 #
 # Center the focused window on its display.
-#   - Tiled: OmniWM's center-column, which runs first, so the common case is
-#     immediate.
-#   - Floating (center-column does nothing to these): center it in the
+#   - Tiled: OmniWM's `align-column center` (called center-column before
+#     0.9.5), which runs first, so the common case is immediate.
+#   - Floating (align-column does nothing to these): center it in the
 #     display's usable area (below the menu bar and the workspace bar). A window
 #     bigger than that, less a MARGIN on each side, is shrunk to fit; windows
 #     are never made bigger.
 # With a window id (OmniWM's opaque id), center that window instead and skip
-# center-column: omniwm-scratchpad uses this for a newly launched app. The
+# align-column: omniwm-scratchpad uses this for a newly launched app. The
 # helper still moves that app's focused window, which is the same window there.
 #
 # The frame is applied by ~/.config/karabiner/helpers/ax-window-frame (Swift,
@@ -23,7 +23,7 @@ MARGIN=0.07     # gap each side, as a fraction of the usable height (top/bottom)
 if [[ -n $1 ]]; then
   sel=(--window $1)
 else
-  omniwmctl command center-column >/dev/null 2>&1
+  omniwmctl command align-column center >/dev/null 2>&1
   sel=(--focused)
 fi
 
