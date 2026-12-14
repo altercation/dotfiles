@@ -30,13 +30,8 @@
 [keyboard]
 case      = "#0000007E"   # black at 45% (the default); "#00000000": none
 case-holes = true         # test: keys cut out of the case
-<<<<<<< Updated upstream
 case-glass = "regular"    # test: a glass case
 key       = "#2c2b2b00"   # test: no keycap colour
-=======
-case-glass = "clear"    # test: a glass case
-key       = "#2020203f"   # test: no keycap colour
->>>>>>> Stashed changes
 glass     = "clear"     # test: Liquid Glass keys
 colour-as = "fill"        # test: or "fill", "outline", ["outline", "text"]
 #colour-as = "text"        # test: or "fill", "outline", ["outline", "text"]
