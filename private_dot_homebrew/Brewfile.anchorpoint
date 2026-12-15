@@ -163,7 +163,7 @@ cask "macwhisper"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # Tiling window manager
-cask "omniwm"
+cask "omniwm@canary"
 # Route links, emails, and files to your preferred apps
 cask "openin"
 # Desktop virtualization software
