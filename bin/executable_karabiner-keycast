@@ -190,7 +190,7 @@ TAP_OTHER = "{by} tap"            # a tap that only runs something
 # Finished labels to replace, exactly as `karabiner-keycast labels` prints
 # them (after everything above). Applies everywhere the label appears.
 RENAME = {
-    "esc": "tty (esc)",           # plain esc toggles the quake terminal
+    "f1": "tty (f1)",             # plain F1 toggles the quake terminal
 }
 
 

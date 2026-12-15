@@ -792,10 +792,10 @@
 
         {:des "OMNIWM-SCRATCHPADS: Scratchpad apps for quick access, no modal key press."
          :rules [;; scratchpad function keys
-                 [:escape [:omniwm-cli "toggle-quake-terminal"]]
-                 [:f1 [:omniwm-scratchpad 1 "com.apple.Finder"]]
-                 [:f2 [:omniwm-scratchpad 2 "com.iconfactory.Tot"]]
-                 [:f3 [:omniwm-scratchpad 3 "com.apple.MobileSMS"]]
+                 [:f1 [:omniwm-cli "toggle-quake-terminal"]]
+                 [:f2 [:omniwm-scratchpad 2 "com.apple.Finder"]]       ; slot = F-key number,
+                 [:f3 [:omniwm-scratchpad 3 "com.iconfactory.Tot"]]    ; as in settings.luau's
+                 [:f4 [:omniwm-scratchpad 4 "com.apple.MobileSMS"]]    ; app rules (Tot 3, Messages 4)
                  ;;
                  ]}
                  ;;
