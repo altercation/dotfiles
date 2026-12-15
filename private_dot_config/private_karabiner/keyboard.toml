@@ -1,6 +1,6 @@
-# karabiner-keycast keyboard colours and help text. Reread each time the
-# keyboard is shown: after editing, `karabiner-keycast keyboard show` (no
-# rebuild or restart). `karabiner-keycast keyboard show modal` pins a layer.
+# osd-keys keyboard colours and help text. Reread each time the keyboard is
+# shown: after editing, `osd-keys keyboard reload` (no rebuild or restart).
+# `osd-keys keyboard static modal` shows it with a layer pinned.
 
 # The keyboard itself, as "#RRGGBBAA". Leave a line out for the default.
 #   case: behind the keys ("#00000000": none, and no outline; default

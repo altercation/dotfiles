@@ -1,69 +1,61 @@
 #!/usr/bin/env python3
-"""karabiner-keycast: show what Karabiner-Elements rules you trigger, on screen.
+"""osd-keys: on-screen keys for Karabiner-Elements: a keyboard of your
+layers, and chips naming the rules you trigger.
 
-    karabiner-keycast on      build the Keycast profile from your current one,
-                              switch to it, and start the overlay
-    karabiner-keycast on --notify
-                              the same, with Karabiner's notification window
-                              in place of the overlay
-    karabiner-keycast on --no-combos
-                              without labels for plain modifier combos
-                              (see COMBOS)
-    karabiner-keycast on --no-keys
-                              without key down/up reports (see KEY_EVENTS)
-    karabiner-keycast on --verbose
-                              the overlay logs key reports to overlay.log
-                              (takes effect when the overlay starts)
-    karabiner-keycast on --rebuild
-                              build the Keycast profile again even if nothing
-                              it's built from has changed (otherwise `on`
-                              just selects the one it built last time)
-    karabiner-keycast on --all-keys
-                              the keyboard lights every key pressed, not
-                              just your rules' (when the overlay starts)
-    karabiner-keycast off     switch back to the profile you came from and
-                              stop the overlay
-    karabiner-keycast status  which profile is selected; is the overlay running;
-                              warns if your profile changed (goku) since `on`
-    karabiner-keycast keyboard [toggle|show|hide|reload] [LAYER] [--scale=PERCENT] [--position=bottom|center]
-                              the life-size keyboard (starts the overlay if
-                              it isn't running; keys light up while the
-                              Keycast profile is on), with colours and help
-                              text from ~/.config/karabiner/keyboard.toml,
-                              reread each time it's shown (reload: reread
-                              into a showing keyboard, without moving it). It follows the
-                              layer you hold; LAYER pins one instead (until
-                              the next show or toggle). --scale (100 = life
-                              size) and --position override keyboard.toml's
-                              scale and position the same way
-    karabiner-keycast mode keyboard|screencast|chips|off [--scale=..] [--position=..] [--latch=VAR]
-                              for hotkeys: if Keycast is on, turn it off
-                              (whichever mode is given); otherwise
-                                keyboard    show the keyboard (no chips) and set
-                                            the Karabiner variable VAR to 1, for
-                                            a latched layer whose next key
-                                            runs `keyboard hide`
-                                screencast  on, and show the keyboard
-                                chips       on, keyboard hidden
-                                off         nothing
-                              Run from a hotkey (not a terminal), it carries
-                              on in the background and logs to mode.log
-    karabiner-keycast labels  print each rule's labels (changes nothing);
+    osd-keys                  the live keyboard and the keypress chips
+    osd-keys keyboard         the live keyboard only
+    osd-keys keyboard static [LAYER]
+                              the static keyboard: your layers' colours and
+                              help text from ~/.config/karabiner/keyboard.toml,
+                              following the layer you hold (LAYER pins one).
+                              No profile switch, so keys don't light up
+    osd-keys chips            the keypress chips only
+                              These four are for hotkeys. Live means the
+                              OSD Keys profile is on: a copy of your profile
+                              that reports each rule you trigger. If it's on
+                              already, each of them turns it off instead. Run
+                              from a hotkey (not a terminal), they carry on
+                              in the background and log to mode.log. Options:
+        --scale=PERCENT (25-400), --position=bottom|center
+                              the keyboard's size and place for this showing,
+                              in place of keyboard.toml's scale and position
+        --latch=VAR           static only: set the Karabiner variable VAR to
+                              1 once it shows, for a latched layer whose next
+                              key runs `osd-keys keyboard hide`
+        --notify              the chips in Karabiner's notification window
+                              instead of the overlay
+        --no-combos           no labels for plain modifier combos (COMBOS)
+        --no-keys             no key down/up reports (KEY_EVENTS)
+        --rebuild             build the OSD Keys profile again even if
+                              nothing it's built from has changed
+        --all-keys            the keyboard lights every key pressed, not just
+                              your rules' (when the overlay starts)
+        --verbose             the overlay logs key reports to overlay.log
+                              (when it starts)
+    osd-keys keyboard hide    hide the keyboard
+    osd-keys keyboard reload  reread keyboard.toml into a showing keyboard,
+                              without moving it
+    osd-keys off              stop the overlay, and switch back to the
+                              profile you came from if OSD Keys is on
+    osd-keys status           which profile is selected; is the overlay
+                              running; warns if your profile changed (goku)
+                              since OSD Keys was built from it
+    osd-keys labels           print each rule's labels (changes nothing);
                               --all lists every combo label too
-    karabiner-keycast build FILE
-                              write the generated karabiner.json to FILE
+    osd-keys build FILE       write the generated karabiner.json to FILE
                               instead (changes nothing)
+    osd-keys help             this list
 
 Keystroke-overlay apps only see the keys Karabiner sends out, and many rules
 send none (a held layer key only sets a variable; a binding may only run a
 shell command). So this asks Karabiner itself to say what happened: it copies
-your current profile to one named "Keycast" and adds a label event to each
+your current profile to one named "OSD Keys" and adds a label event to each
 rule there ("modal-p" for caps + p when caps sets the variable "modal").
 Your own profile is never changed. Goku only rewrites the profiles named in
-its config, so it leaves Keycast alone; `on` rebuilds it every time, so it
-always matches your current rules.
+its config, so it leaves OSD Keys alone; turning it on rebuilds it whenever
+your profile has changed, so it always matches your current rules.
 
-Labels go to keycast-overlay (built from overlay/*.swift on first use) as
+Labels go to osd-keys-overlay (built from overlay/*.swift on first use) as
 send_user_command payloads; with --notify, to Karabiner's own notification
 window (set_notification_message) instead. Both get the same fields: id,
 text, duration_milliseconds.
@@ -85,31 +77,31 @@ import time
 
 CONFIG = os.path.expanduser(os.environ.get("KARABINER_JSON", "~/.config/karabiner/karabiner.json"))
 CLI = "/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
-STATE = os.path.expanduser("~/.local/state/karabiner-keycast")
-PROFILE = "Keycast"
+STATE = os.path.expanduser("~/.local/state/osd-keys")
+PROFILE = "OSD Keys"
 # The keyboard's colours and help text, by layer (format in the README). Read
 # each time the keyboard is shown and handed to the overlay as JSON. No file:
 # plain keys.
-KEYBOARD_TOML = os.path.expanduser(os.environ.get("KEYCAST_KEYBOARD", "~/.config/karabiner/keyboard.toml"))
+KEYBOARD_TOML = os.path.expanduser(os.environ.get("OSD_KEYS_KEYBOARD", "~/.config/karabiner/keyboard.toml"))
 KEYBOARD_JSON = os.path.join(STATE, "keyboard.json")
 
 # The overlay: in the repo, built from overlay/*.swift and rebuilt when any
-# source is newer; in a flat copy (this script and keycast-overlay side by
-# side, e.g. in ~/bin), the keycast-overlay beside it, used as it is.
+# source is newer; in a flat copy (this script and osd-keys-overlay side by
+# side, e.g. in ~/bin), the osd-keys-overlay beside it, used as it is.
 HERE = os.path.dirname(os.path.realpath(__file__))
 OVERLAY_SRCS = sorted(glob.glob(os.path.join(HERE, "overlay", "*.swift")))
-OVERLAY_BIN = os.path.join(HERE, "overlay", ".build", "keycast-overlay")
+OVERLAY_BIN = os.path.join(HERE, "overlay", ".build", "osd-keys-overlay")
 if not OVERLAY_SRCS:
-    OVERLAY_BIN = os.path.join(HERE, "keycast-overlay")
+    OVERLAY_BIN = os.path.join(HERE, "osd-keys-overlay")
 SOCKET = f"/Library/Application Support/org.pqrs/tmp/user/{os.getuid()}/user_command_receiver.sock"
 OVERLAY_ARGS = []          # e.g. ["--size", "32", "--bottom"]; "--all-keys": light every key
 
-DISPLAY = "overlay"        # or "notify"; set by `on --notify`
+DISPLAY = "overlay"        # or "notify"; set by --notify
 
 # Plain modifier combos (⌘o, ⌃⌥k) that no rule of yours handles: label them
 # too. They're matched by rules added after yours, one per key and set of
 # modifiers, that send the same combo back out (so yours still win). Shift
-# alone is typing, so it isn't labelled. `on --no-combos` / `--combos`
+# alone is typing, so it isn't labelled. `--no-combos` / `--combos`
 # override this for one run.
 COMBOS = True
 COMBO_MODIFIERS = ["control", "option", "shift", "command"]
@@ -135,7 +127,7 @@ COMBO_SKIP = [("command", "tab")]
 # reported. A key down from one of your rules that shows a label (a chord,
 # layer or latch chip) adds "labelled": true; the keyboard lights only those
 # keys, and modifiers held with them, unless the overlay has --all-keys.
-# Overlay display only. `on --no-keys` / `--keys` override this.
+# Overlay display only. `--no-keys` / `--keys` override this.
 KEY_EVENTS = True
 PASS_KEYS = COMBO_KEYS + [f"f{n}" for n in range(1, 13)] + [
     "caps_lock", "fn",
@@ -143,9 +135,9 @@ PASS_KEYS = COMBO_KEYS + [f"f{n}" for n in range(1, 13)] + [
     "left_option", "right_option", "left_command", "right_command",
 ]
 DURATIONS = {"overlay": 2000, "notify": 1500}  # ms a chord label stays up
-CHORD_ID = "keycast"       # notification ids: chords, and held layers
-LAYER_ID = "keycast-layer"
-LATCH_ID = "keycast-latch-"  # + variable: one line per latched layer
+CHORD_ID = "osd-keys"      # notification ids: chords, and held layers
+LAYER_ID = "osd-keys-layer"
+LATCH_ID = "osd-keys-latch-"  # + variable: one line per latched layer
 
 # Layer names, by variable and value. A rule whose conditions include one of
 # these shows the name first ("modal-p"); a key that sets one to 1 shows it
@@ -187,7 +179,7 @@ KEYS = {
 TAP_SENDS = "{sent} ({by} tap)"   # tapping caps: "esc (modal tap)"
 TAP_OTHER = "{by} tap"            # a tap that only runs something
 
-# Finished labels to replace, exactly as `karabiner-keycast labels` prints
+# Finished labels to replace, exactly as `osd-keys labels` prints
 # them (after everything above). Applies everywhere the label appears.
 RENAME = {
     "f1": "tty (f1)",             # plain F1 toggles the quake terminal
@@ -396,7 +388,7 @@ def combo_rule():
         for key in COMBO_KEYS for mods in sets
         if not any(m in mods and k == key for m, k in COMBO_SKIP)
     ]
-    return {"description": "KEYCAST-COMBOS: label plain modifier combos (added by karabiner-keycast)",
+    return {"description": "OSD-KEYS-COMBOS: label plain modifier combos (added by osd-keys)",
             "manipulators": manipulators}
 
 
@@ -443,18 +435,18 @@ def pass_rule():
     """One rule per key in PASS_KEYS, last: send the key back out with
     whatever modifiers are held, untouched (no mandatory modifiers, so none
     are lifted), so report_keys can report keys none of your rules handle."""
-    return {"description": "KEYCAST-KEYS: report keys your rules don't handle (added by karabiner-keycast)",
+    return {"description": "OSD-KEYS-REPORT: report keys your rules don't handle (added by osd-keys)",
             "manipulators": [{"type": "basic",
                               "from": {"key_code": k, "modifiers": {"optional": ["any"]}},
                               "to": [{"key_code": k}]} for k in PASS_KEYS]}
 
 
 def build(config):
-    """The config with a fresh Keycast profile made from the source profile."""
+    """The config with a fresh OSD Keys profile made from the source profile."""
     source = source_profile(config)
-    keycast = copy.deepcopy(next(p for p in config["profiles"] if p["name"] == source))
-    keycast["name"], keycast["selected"] = PROFILE, False
-    rules = keycast.get("complex_modifications", {}).get("rules", [])
+    osd = copy.deepcopy(next(p for p in config["profiles"] if p["name"] == source))
+    osd["name"], osd["selected"] = PROFILE, False
+    rules = osd.get("complex_modifications", {}).get("rules", [])
     latched = latched_vars(m for r in rules for m in r["manipulators"])
     for rule in rules:
         rule["manipulators"] = [instrument(m, latched) for m in rule["manipulators"]]
@@ -463,12 +455,12 @@ def build(config):
     if KEY_EVENTS and DISPLAY == "overlay":
         rules.append(pass_rule())    # after the combos: only what nothing else matched
         for rule in rules:
-            yours = not rule.get("description", "").startswith("KEYCAST-")   # not the combos or pass-through
+            yours = not rule.get("description", "").startswith("OSD-KEYS-")   # not the combos or pass-through
             for m in rule["manipulators"]:
                 report_keys(m, yours and has_label(m))
     out = copy.deepcopy(config)
-    out["profiles"] = [p for p in out["profiles"] if p["name"] != PROFILE] + [keycast]
-    return out, source, keycast
+    out["profiles"] = [p for p in out["profiles"] if p["name"] != PROFILE] + [osd]
+    return out, source, osd
 
 
 # --- profiles and files -----------------------------------------------------------
@@ -482,8 +474,8 @@ def current_profile():
 
 
 def source_profile(config):
-    """The profile to copy: the selected one, or (while Keycast is selected)
-    the one `on` came from."""
+    """The profile to copy: the selected one, or (while OSD Keys is selected)
+    the one it was turned on from."""
     names = [p["name"] for p in config["profiles"]]
     cur = next((p["name"] for p in config["profiles"] if p.get("selected")), names[0])
     if cur != PROFILE:
@@ -508,7 +500,7 @@ def write_state(name, fingerprint):
 
 
 def build_stamp(source_fingerprint):
-    """What a built Keycast profile depends on: its source profile, this
+    """What a built OSD Keys profile depends on: its source profile, this
     script, and the settings that change what it builds."""
     with open(os.path.realpath(__file__), "rb") as f:
         script = f.read()
@@ -516,14 +508,14 @@ def build_stamp(source_fingerprint):
 
 
 def mark_built(source, source_fingerprint):
-    """Record what the Keycast profile now in karabiner.json was built from."""
+    """Record what the OSD Keys profile now in karabiner.json was built from."""
     write_state(source, source_fingerprint)
     with open(os.path.join(STATE, "built-stamp"), "w") as f:
         f.write(build_stamp(source_fingerprint) + "\n")
 
 
 def up_to_date(config, source):
-    """Whether the Keycast profile in karabiner.json is the one `on` would build
+    """Whether the OSD Keys profile in karabiner.json is the one turning it on would build
     now, so it can just be selected (no build, lint or rewrite)."""
     try:
         stamp = open(os.path.join(STATE, "built-stamp")).read().strip()
@@ -535,7 +527,7 @@ def up_to_date(config, source):
 
 def fingerprint(config, name):
     """A hash of profile `name`'s settings (not its name or selection), to
-    tell whether it has changed since Keycast was built from it."""
+    tell whether it has changed since OSD Keys was built from it."""
     p = next((p for p in config["profiles"] if p["name"] == name), None)
     if p is None:
         return ""
@@ -544,23 +536,23 @@ def fingerprint(config, name):
 
 
 def stale_warning(config):
-    """A warning if Keycast is selected but its source profile has changed
-    since `on` built it (e.g. goku recompiled it), else ''."""
+    """A warning if OSD Keys is selected but its source profile has changed
+    since it was built (e.g. goku recompiled it), else ''."""
     source = read_state()
     try:
         built_from = open(os.path.join(STATE, "source-fingerprint")).read().strip()
     except OSError:
         return ""   # built before fingerprints were kept
     if source and fingerprint(config, source) != built_from:
-        return (f"warning: {source} has changed since Keycast was built from it, so the active rules are"
-                f" out of date. Run `karabiner-keycast on` to rebuild, or `off` to go back to {source}.")
+        return (f"warning: {source} has changed since OSD Keys was built from it, so the active rules are"
+                f" out of date. Run `osd-keys off`, then turn it on again to rebuild.")
     return ""
 
 
 def lint(profile):
     """Validate the generated rules with karabiner_cli. Returns error text or ''."""
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-        json.dump({"title": "karabiner-keycast", "rules": profile["complex_modifications"]["rules"]}, f)
+        json.dump({"title": "osd-keys", "rules": profile["complex_modifications"]["rules"]}, f)
     try:
         r = cli("--lint-complex-modifications", f.name)
         return "" if r.returncode == 0 else (r.stdout + r.stderr).strip()
@@ -586,7 +578,7 @@ def overlay_pid():
     try:
         pid = int(open(os.path.join(STATE, "overlay.pid")).read())
         name = subprocess.run(["ps", "-o", "comm=", "-p", str(pid)], capture_output=True, text=True).stdout
-        return pid if name.strip().endswith("keycast-overlay") else None
+        return pid if name.strip().endswith("osd-keys-overlay") else None
     except (OSError, ValueError):
         return None
 
@@ -596,12 +588,12 @@ def overlay_start():
     it detached (if it isn't running). Returns an error message or ''."""
     if not OVERLAY_SRCS:   # a flat copy: nothing to build
         if not os.access(OVERLAY_BIN, os.X_OK):
-            return (f"no keycast-overlay beside this script ({OVERLAY_BIN}); copy it from the repo's"
+            return (f"no osd-keys-overlay beside this script ({OVERLAY_BIN}); copy it from the repo's"
                     " overlay/.build/, or use --notify")
     elif (not os.path.exists(OVERLAY_BIN)
           or os.path.getmtime(OVERLAY_BIN) < max(os.path.getmtime(f) for f in OVERLAY_SRCS)):
         os.makedirs(os.path.dirname(OVERLAY_BIN), exist_ok=True)
-        print("building keycast-overlay...")
+        print("building osd-keys-overlay...")
         r = subprocess.run(["xcrun", "swiftc", "-O", "-swift-version", "5", "-o", OVERLAY_BIN, *OVERLAY_SRCS],
                            capture_output=True, text=True)
         if r.returncode:
@@ -672,12 +664,12 @@ def read_toml(path):
     try:
         import tomllib
     except ImportError:
-        if not os.environ.get("KEYCAST_REEXEC"):
+        if not os.environ.get("OSD_KEYS_REEXEC"):
             for py in ("/opt/homebrew/bin/python3", "/usr/local/bin/python3"):
                 if os.access(py, os.X_OK):
-                    os.environ["KEYCAST_REEXEC"] = "1"
+                    os.environ["OSD_KEYS_REEXEC"] = "1"
                     os.execv(py, [py, os.path.realpath(__file__), *sys.argv[1:]])
-        sys.exit(f"karabiner-keycast: reading {path} needs Python 3.11 or later (tomllib)")
+        sys.exit(f"osd-keys: reading {path} needs Python 3.11 or later (tomllib)")
     with open(path, "rb") as f:
         return tomllib.load(f)
 
@@ -882,6 +874,137 @@ def reset_layers():
     cli("--set-variables", json.dumps(dict.fromkeys(sorted(names), 0)))
 
 
+def turn_on(config, flags):
+    """Build the OSD Keys profile (unless it's up to date), start the overlay
+    and switch to the profile. Returns an exit status."""
+    if DISPLAY == "overlay":   # first: it may re-run this under another python
+        warnings, problem, _ = keyboard_config()   # for chip colours and help text
+        for w in warnings + ([problem + " (kept the last good colours and text)"] if problem else []):
+            print(f"osd-keys: {w}", file=sys.stderr)
+    source = source_profile(config)
+    reuse = "--rebuild" not in flags and up_to_date(config, source)
+    if not reuse:
+        out, source, osd = build(config)
+        err = lint(osd)
+        if err:
+            print(f"osd-keys: generated rules failed lint; nothing changed\n{err}", file=sys.stderr)
+            return 1
+    if DISPLAY == "overlay":
+        err = overlay_start()
+        if err:
+            print(f"osd-keys: {err}\nnothing changed", file=sys.stderr)
+            return 1
+    else:
+        overlay_stop()
+    if not reuse:
+        write_state(source, fingerprint(config, source))
+        write_config(out)
+    r = cli("--select-profile", PROFILE)
+    if r.returncode == 0:   # again as Karabiner saved it: it drops default-valued parameters (goku writes them)
+        mark_built(source, fingerprint(json.load(open(CONFIG)), source))
+    print(f"OSD Keys on (from {source}, {DISPLAY}{', unchanged' if reuse else ''})"
+          if r.returncode == 0 else r.stderr.strip())
+    return r.returncode
+
+
+def turn_off(config):
+    """Stop the overlay and, if the OSD Keys profile is selected, switch back
+    to the profile it was built from (no switch otherwise: a key held now,
+    caps, would lose its layer)."""
+    overlay_stop()
+    if current_profile() != PROFILE:
+        return 0
+    back = read_state() or source_profile(config)
+    r = cli("--select-profile", back)
+    print(f"OSD Keys off ({back})" if r.returncode == 0 else r.stderr.strip())
+    return r.returncode
+
+
+def keyboard(action, layer=None, place=None):
+    """show, hide or reload the keyboard. show: LAYER pins a layer, and place
+    has its scale and position for this showing. Returns an exit status."""
+    if not overlay_pid() and action == "hide":
+        return 0
+    msg, problem = {"type": "keyboard", "action": action}, ""
+    if action != "hide":   # first: it may re-run this under another python
+        warnings, problem, names = keyboard_config()
+        if layer and names and layer not in names:
+            warnings.append(f"no layer {layer} in {os.path.basename(KEYBOARD_TOML)}"
+                            f" ({', '.join(names)}); following the held layer")
+        for w in warnings:
+            print(f"osd-keys: {w}", file=sys.stderr)
+        msg["config"] = KEYBOARD_JSON
+        if layer:
+            msg["layer"] = layer
+        msg.update(place or {})
+    if action == "reload" and not overlay_pid():   # nothing showing to reload
+        err = ""
+    else:
+        err = ("" if overlay_pid() else overlay_start()) or overlay_send(msg)
+    if err:
+        print(f"osd-keys: {err}", file=sys.stderr)
+        return 1
+    if problem and overlay_pid():   # also in the bar, for a hotkey with no terminal
+        print(f"osd-keys: {problem} (kept the last good colours and text)", file=sys.stderr)
+        overlay_send({"id": CHORD_ID, "text": problem, "duration_milliseconds": 6000})
+        return 1
+    return 0
+
+
+def chips(action):
+    """show or hide the chips, if the overlay is running (the live keyboard
+    alone hides them)."""
+    if overlay_pid():
+        overlay_send({"type": "chips", "action": action})
+
+
+def hotkey(mode, layer, flags, config):
+    """all, keyboard (live), static or chips; if OSD Keys is on, turn it off
+    instead. Returns an exit status."""
+    place, bad = placement(flags)
+    latch = next((f.partition("=")[2] for f in flags if f.startswith("--latch=")), None)
+    if bad or latch == "" or (latch and mode != "static") or (place and mode == "chips"):
+        print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
+        return 2
+    if mode != "chips" and os.path.exists(KEYBOARD_TOML):
+        read_toml(KEYBOARD_TOML)   # any rerun under another python (for tomllib): now, before detaching
+    start = time.monotonic()
+    if not os.isatty(1):
+        detach()
+
+    def settle():   # wait out what's left of SWITCH_DELAY, so the hotkey's keys are up
+        time.sleep(max(0.0, SWITCH_DELAY - (time.monotonic() - start)))
+
+    selected = next((p["name"] for p in config["profiles"] if p.get("selected")), None)
+    if selected == PROFILE:   # live: any of them turns it off
+        overlay_stop()        # chips and keyboard go at once; the switch follows
+        settle()
+        r = turn_off(config)
+        reset_layers()
+        return r
+    if mode == "static":
+        r = keyboard("show", layer, place)
+        if r == 0 and latch:
+            cli("--set-variables", json.dumps({latch: 1}))
+        return r
+    if mode != "chips":   # first: the keyboard needs no profile switch, and shows meanwhile
+        keyboard("show", None, place)
+        chips("hide" if mode == "keyboard" else "show")
+    shown_by = overlay_pid()
+    settle()
+    r = turn_on(config, flags)
+    reset_layers()
+    if r:
+        return r
+    if mode == "chips":
+        chips("show")
+        return keyboard("hide")
+    if overlay_pid() != shown_by:   # turning on restarted the overlay (a rebuild)
+        r = keyboard("show", None, place)
+        chips("hide" if mode == "keyboard" else "show")
+    return r
+
+
 def main(argv):
     global DISPLAY, COMBOS, KEY_EVENTS
     flags = {a for a in argv if a.startswith("--")}
@@ -899,11 +1022,14 @@ def main(argv):
         KEY_EVENTS = False
     elif "--keys" in flags:
         KEY_EVENTS = True
-    argv = [a for a in argv if a not in flags]
-    cmd = argv[1] if len(argv) > 1 else "status"
+    words = [a for a in argv[1:] if a not in flags]
+    usage = __doc__.strip().split("\n\n")[1]
+    if "--help" in flags or words[:1] in (["help"], ["-h"]):
+        print(usage)
+        return 0
     config = json.load(open(CONFIG))
 
-    if cmd == "status":
+    if words == ["status"]:
         pid = overlay_pid()
         cur = current_profile()
         print(cur + (f" (overlay running, pid {pid})" if pid else ""))
@@ -911,10 +1037,10 @@ def main(argv):
         if warning:
             print(warning, file=sys.stderr)
             return 1
-    elif cmd == "labels":
-        _, source, keycast = build(config)
+    elif words == ["labels"]:
+        _, source, osd = build(config)
         print(f"# from profile {source}; [x] = a latched layer's own line, up until it's turned off")
-        for rule in keycast["complex_modifications"]["rules"]:
+        for rule in osd["complex_modifications"]["rules"]:
             shown = []
             for m in rule["manipulators"]:
                 for holder, f in event_lists(m):
@@ -925,137 +1051,32 @@ def main(argv):
                             continue   # not one of ours (your rules' own notifications)
                         shown.append(f"[{text}]" if ident.startswith(LATCH_ID) else text)
             shown = list(dict.fromkeys(shown))
-            if rule["description"].startswith("KEYCAST-KEYS"):
+            if rule["description"].startswith("OSD-KEYS-REPORT"):
                 line = f"{len(rule['manipulators'])} keys pass through, reporting down/up (no labels)"
-            elif rule["description"].startswith("KEYCAST-COMBOS") and "--all" not in flags:
+            elif rule["description"].startswith("OSD-KEYS-COMBOS") and "--all" not in flags:
                 skipped = ", ".join(f"{m}+{k}" for m, k in COMBO_SKIP) or "none"
                 line = (f"{len(shown)} combos: {len(COMBO_KEYS)} keys with each set of ⌃⌥⇧⌘ but shift alone"
                         f" (skipped: {skipped}); {shown[0]} … {shown[-1]}; --all lists them")
             else:
                 line = ", ".join(shown) or "(no labels)"
             print(f"{rule['description'][:60]}\n    {line}")
-    elif cmd == "build" and len(argv) > 2:
-        out, _, keycast = build(config)
-        err = lint(keycast)
-        with open(argv[2], "w") as f:
+    elif len(words) == 2 and words[0] == "build":
+        out, _, osd = build(config)
+        err = lint(osd)
+        with open(words[1], "w") as f:
             json.dump(out, f, indent=4, ensure_ascii=False)
-        print(f"wrote {argv[2]}" + (f"\nlint: {err}" if err else " (lint ok)"))
+        print(f"wrote {words[1]}" + (f"\nlint: {err}" if err else " (lint ok)"))
         return 1 if err else 0
-    elif cmd == "on":
-        if DISPLAY == "overlay":   # first: it may re-run this under another python
-            warnings, problem, _ = keyboard_config()   # for chip colours and help text
-            for w in warnings + ([problem + " (kept the last good colours and text)"] if problem else []):
-                print(f"karabiner-keycast: {w}", file=sys.stderr)
-        source = source_profile(config)
-        reuse = "--rebuild" not in flags and up_to_date(config, source)
-        if not reuse:
-            out, source, keycast = build(config)
-            err = lint(keycast)
-            if err:
-                print(f"karabiner-keycast: generated rules failed lint; nothing changed\n{err}", file=sys.stderr)
-                return 1
-        if DISPLAY == "overlay":
-            err = overlay_start()
-            if err:
-                print(f"karabiner-keycast: {err}\nnothing changed", file=sys.stderr)
-                return 1
-        else:
-            overlay_stop()
-        if not reuse:
-            write_state(source, fingerprint(config, source))
-            write_config(out)
-        r = cli("--select-profile", PROFILE)
-        if r.returncode == 0:   # again as Karabiner saved it: it drops default-valued parameters (goku writes them)
-            mark_built(source, fingerprint(json.load(open(CONFIG)), source))
-        print(f"Keycast on (from {source}, {DISPLAY}{', unchanged' if reuse else ''})"
-              if r.returncode == 0 else r.stderr.strip())
-        return r.returncode
-    elif cmd == "keyboard":
-        action = argv[2] if len(argv) > 2 else "toggle"
-        layer = argv[3] if len(argv) > 3 else None
-        place, bad = placement(flags)
-        if (action not in ("toggle", "show", "hide", "reload") or len(argv) > 4 or bad
-                or (action in ("reload", "hide") and (layer or place))):
-            print("usage: karabiner-keycast keyboard [toggle|show|hide|reload] [LAYER]"
-                  f" [--scale=PERCENT ({SCALES[0]}-{SCALES[1]})] [--position=bottom|center]", file=sys.stderr)
-            return 2
-        if not overlay_pid() and action == "hide":
-            return 0
-        msg, problem = {"type": "keyboard", "action": action}, ""
-        if action != "hide":   # first: it may re-run this under another python
-            warnings, problem, names = keyboard_config()
-            if layer and names and layer not in names:
-                warnings.append(f"no layer {layer} in {os.path.basename(KEYBOARD_TOML)}"
-                                f" ({', '.join(names)}); following the held layer")
-            for w in warnings:
-                print(f"karabiner-keycast: {w}", file=sys.stderr)
-            msg["config"] = KEYBOARD_JSON
-            if layer:
-                msg["layer"] = layer
-            msg.update(place)
-        if action == "reload" and not overlay_pid():   # nothing showing to reload
-            err = ""
-        else:
-            err = ("" if overlay_pid() else overlay_start()) or overlay_send(msg)
-        if err:
-            print(f"karabiner-keycast: {err}", file=sys.stderr)
-            return 1
-        if problem and overlay_pid():   # also in the bar, for a hotkey with no terminal
-            print(f"karabiner-keycast: {problem} (kept the last good colours and text)", file=sys.stderr)
-            overlay_send({"id": CHORD_ID, "text": problem, "duration_milliseconds": 6000})
-            return 1
-    elif cmd == "mode":
-        mode = argv[2] if len(argv) > 2 else ""
-        place, bad = placement(flags)
-        latch = next((f.partition("=")[2] for f in flags if f.startswith("--latch=")), None)
-        if (mode not in ("keyboard", "screencast", "chips", "off") or len(argv) > 3 or bad
-                or latch == "" or (latch and mode != "keyboard") or (place and mode not in ("keyboard", "screencast"))):
-            print("usage: karabiner-keycast mode keyboard|screencast|chips|off"
-                  " [--scale=PERCENT] [--position=bottom|center] [--latch=VAR]", file=sys.stderr)
-            return 2
-        if mode in ("keyboard", "screencast") and os.path.exists(KEYBOARD_TOML):
-            read_toml(KEYBOARD_TOML)   # any rerun under another python (for tomllib): now, before detaching
-        start = time.monotonic()
-        if not os.isatty(1):
-            detach()
-
-        def settle():   # wait out what's left of SWITCH_DELAY, so the hotkey's keys are up
-            time.sleep(max(0.0, SWITCH_DELAY - (time.monotonic() - start)))
-
-        show = [argv[0], "keyboard", "show"] + [f for f in flags if f.startswith(("--scale=", "--position="))]
-        selected = next((p["name"] for p in config["profiles"] if p.get("selected")), None)
-        if selected == PROFILE:   # screencast or chips: any mode turns it off
-            overlay_stop()        # chips and keyboard go at once; the switch follows
-            settle()
-            r = main([argv[0], "off"])
-            reset_layers()
-            return r
-        if mode == "off":
-            return 0
-        if mode == "keyboard":
-            r = main(show)
-            if r == 0 and latch:
-                cli("--set-variables", json.dumps({latch: 1}))
-            return r
-        if mode == "screencast":
-            main(show)   # first: the keyboard needs no profile switch, and shows meanwhile
-        shown_by = overlay_pid()
-        settle()
-        r = main([argv[0], "on"])
-        reset_layers()
-        if r:
-            return r
-        if mode == "chips":
-            return main([argv[0], "keyboard", "hide"])
-        return main(show) if overlay_pid() != shown_by else 0   # on restarted the overlay (a rebuild)
-    elif cmd == "off":
-        back = read_state() or source_profile(config)
-        overlay_stop()
-        r = cli("--select-profile", back)
-        print(f"Keycast off ({back})" if r.returncode == 0 else r.stderr.strip())
-        return r.returncode
+    elif words in (["keyboard", "hide"], ["keyboard", "reload"]):
+        return keyboard(words[1])
+    elif words == ["off"]:
+        return turn_off(config)
+    elif words in ([], ["keyboard"], ["chips"]):
+        return hotkey((words or ["all"])[0], None, flags, config)
+    elif words[:2] == ["keyboard", "static"] and len(words) <= 3:
+        return hotkey("static", words[2] if len(words) == 3 else None, flags, config)
     else:
-        print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
+        print(usage, file=sys.stderr)
         return 2
     return 0
 
