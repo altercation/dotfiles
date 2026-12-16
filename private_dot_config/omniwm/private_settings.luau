@@ -124,14 +124,14 @@ local settings: OmniWMSettings = {
             },
         },
         {
-            assignToWorkspace = "11",
+            assignToWorkspace = "12",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "org.whispersystems.signal-desktop",
             id = "09789F0D-92D7-4589-92D2-D20D57A18644",
         },
         {
-            assignToWorkspace = "11",
+            assignToWorkspace = "12",
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "org.whispersystems.signal-desktop-beta",
@@ -210,19 +210,19 @@ local settings: OmniWMSettings = {
             titleRegex = "^ORG( [^—]+)? — ",
         },
         {
-            assignToWorkspace = "7",
+            assignToWorkspace = "8",
             assignToWorkspaceForAllWindows = true,
             bundleId = "com.apple.Safari",
             titleRegex = "^PRO( [^—]+)? — ",
         },
         {
-            assignToWorkspace = "8",
+            assignToWorkspace = "9",
             assignToWorkspaceForAllWindows = true,
             bundleId = "com.apple.Safari",
             titleRegex = "^RPG( [^—]+)? — ",
         },
         {
-            assignToWorkspace = "9",
+            assignToWorkspace = "10",
             assignToWorkspaceForAllWindows = true,
             bundleId = "com.apple.Safari",
             passThrough = {
@@ -231,19 +231,19 @@ local settings: OmniWMSettings = {
             titleRegex = "^SYS( [^—]+)? — ",
         },
         {
-            assignToWorkspace = "10",
+            assignToWorkspace = "11",
             assignToWorkspaceForAllWindows = true,
             bundleId = "com.apple.Safari",
             titleRegex = "^TXT( [^—]+)? — ",
         },
         {
-            assignToWorkspace = "11",
+            assignToWorkspace = "12",
             assignToWorkspaceForAllWindows = true,
             bundleId = "com.apple.Safari",
             titleRegex = "^VOL( [^—]+)? — ",
         },
         {
-            assignToWorkspace = "12",
+            assignToWorkspace = "13",
             assignToWorkspaceForAllWindows = true,
             bundleId = "com.apple.Safari",
             passThrough = {
@@ -288,19 +288,10 @@ local settings: OmniWMSettings = {
             titleRegex = "(^| - )ORG( [^-]+)? - Obsidian [0-9.]+$",
         },
         {
-            assignToWorkspace = "7",
-            assignToWorkspaceForAllWindows = true,
-            bundleId = "md.obsidian",
-            titleRegex = "(^| - )PRO( [^-]+)? - Obsidian [0-9.]+$",
-        },
-        {
             assignToWorkspace = "8",
             assignToWorkspaceForAllWindows = true,
             bundleId = "md.obsidian",
-            passThrough = {
-                "F16",
-            },
-            titleRegex = "(^| - )RPG( [^-]+)? - Obsidian [0-9.]+$",
+            titleRegex = "(^| - )PRO( [^-]+)? - Obsidian [0-9.]+$",
         },
         {
             assignToWorkspace = "9",
@@ -309,22 +300,31 @@ local settings: OmniWMSettings = {
             passThrough = {
                 "F16",
             },
-            titleRegex = "(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$",
+            titleRegex = "(^| - )RPG( [^-]+)? - Obsidian [0-9.]+$",
         },
         {
             assignToWorkspace = "10",
             assignToWorkspaceForAllWindows = true,
             bundleId = "md.obsidian",
-            titleRegex = "(^| - )TXT( [^-]+)? - Obsidian [0-9.]+$",
+            passThrough = {
+                "F16",
+            },
+            titleRegex = "(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$",
         },
         {
             assignToWorkspace = "11",
             assignToWorkspaceForAllWindows = true,
             bundleId = "md.obsidian",
-            titleRegex = "(^| - )VOL( [^-]+)? - Obsidian [0-9.]+$",
+            titleRegex = "(^| - )TXT( [^-]+)? - Obsidian [0-9.]+$",
         },
         {
             assignToWorkspace = "12",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "md.obsidian",
+            titleRegex = "(^| - )VOL( [^-]+)? - Obsidian [0-9.]+$",
+        },
+        {
+            assignToWorkspace = "13",
             assignToWorkspaceForAllWindows = true,
             bundleId = "md.obsidian",
             titleRegex = "(^| - )WRK( [^-]+)? - Obsidian [0-9.]+$",
@@ -1796,13 +1796,22 @@ local settings: OmniWMSettings = {
             name = "6",
         },
         {
+            displayName = "OUT",
+            id = "291A4E66-C44F-44F5-8FEF-CDAC531D6828",
+            layoutType = "default",
+            monitorAssignment = {
+                type = "main",
+            },
+            name = "7",
+        },
+        {
             displayName = "PRO",
             id = "6EF3F411-1186-4E8E-A1B8-66A61A3E8988",
             layoutType = "default",
             monitorAssignment = {
                 type = "main",
             },
-            name = "7",
+            name = "8",
         },
         {
             displayName = "RPG",
@@ -1811,7 +1820,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
-            name = "8",
+            name = "9",
         },
         {
             displayName = "SYS",
@@ -1820,7 +1829,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "secondary",
             },
-            name = "9",
+            name = "10",
         },
         {
             displayName = "TXT",
@@ -1829,7 +1838,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
-            name = "10",
+            name = "11",
         },
         {
             displayName = "VOL",
@@ -1838,7 +1847,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
-            name = "11",
+            name = "12",
         },
         {
             displayName = "WRK",
@@ -1847,7 +1856,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
-            name = "12",
+            name = "13",
         },
     },
 }

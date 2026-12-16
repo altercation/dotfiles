@@ -4,24 +4,24 @@ layers, and chips naming the rules you trigger.
 
     osd-keys                  the live keyboard and the keypress chips
     osd-keys keyboard         the live keyboard only
-    osd-keys keyboard static [LAYER]
-                              the static keyboard: your layers' colours and
-                              help text from ~/.config/karabiner/keyboard.toml,
-                              following the layer you hold (LAYER pins one).
-                              No profile switch, so keys don't light up
     osd-keys chips            the keypress chips only
-                              These four are for hotkeys. Live means the
+                              These three are for hotkeys. Live means the
                               OSD Keys profile is on: a copy of your profile
                               that reports each rule you trigger. If it's on
                               already, each of them turns it off instead. Run
                               from a hotkey (not a terminal), they carry on
-                              in the background and log to mode.log. Options:
+                              in the background and log to mode.log
+    osd-keys release          for the same hotkey's key-up: a hold (HOLD,
+                              0.3 s or longer) turns it off as you let go;
+                              a tap leaves it on
+    osd-keys keyboard static [LAYER]
+                              the keyboard without the profile switch, so
+                              keys don't light: keyboard.toml's default layer
+                              (LAYER pins another), for the colour picker.
+                              Options for the four above:
         --scale=PERCENT (25-400), --position=bottom|center
                               the keyboard's size and place for this showing,
                               in place of keyboard.toml's scale and position
-        --latch=VAR           static only: set the Karabiner variable VAR to
-                              1 once it shows, for a latched layer whose next
-                              key runs `osd-keys keyboard hide`
         --notify              the chips in Karabiner's notification window
                               instead of the overlay
         --no-combos           no labels for plain modifier combos (COMBOS)
@@ -75,9 +75,11 @@ import sys
 import tempfile
 import time
 
+T0 = float(os.environ.setdefault("OSD_KEYS_T0", repr(time.time())))   # when this started (a hotkey's press)
 CONFIG = os.path.expanduser(os.environ.get("KARABINER_JSON", "~/.config/karabiner/karabiner.json"))
 CLI = "/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
 STATE = os.path.expanduser("~/.local/state/osd-keys")
+RELEASED = os.path.join(STATE, "released")   # when the hotkey's key last came up (osd-keys release)
 PROFILE = "OSD Keys"
 # The keyboard's colours and help text, by layer (format in the README). Read
 # each time the keyboard is shown and handed to the overlay as JSON. No file:
@@ -150,7 +152,6 @@ LAYERS = {
     ("ws-latch", 2): "tab› 0",
     ("ws-tens", 1): "0",
     ("quit-mode", 1): "quit",
-    ("help-mode", 1): "help",
 }
 # Variables that stand for a held modifier: shown with the key ("tab-⌘o").
 MODIFIER_VARS = {("ws-cmd", 1): "⌘"}
@@ -654,7 +655,9 @@ KEYBOARD_OPACITIES = ("legend-behind-help", "legend-unassigned", "help-dim", "ca
 KEYBOARD_OTHER = ("glass", "case-glass", "case-holes", "colour-as", "default-layer", "scale", "position",
                   "pressed-outline-width")
 SCALES = (25, 400)   # keyboard scale, percent of life size
-SWITCH_DELAY = 0.4   # mode: seconds for the hotkey's keys to go up before switching profiles
+SWITCH_DELAY = 0.4   # hotkeys: seconds before switching profiles (a hold let go of by then needs none)
+HOLD = 0.3           # hotkeys: seconds held before letting go turns it off (shorter: a tap, it stays on)
+RELEASE_WAIT = 60    # hotkeys: seconds to wait for the key-up (osd-keys release); none by then: it stays on
 
 
 def read_toml(path):
@@ -864,14 +867,33 @@ def detach():
     os.dup2(log, 2)
     sys.stdout = os.fdopen(1, "w", buffering=1)
     sys.stderr = os.fdopen(2, "w", buffering=1)
-    print(time.strftime("%Y-%m-%d %H:%M:%S"), " ".join(sys.argv[1:]))
+    os.environ["OSD_KEYS_DETACHED"] = "1"
+    print(stamp(), " ".join(sys.argv[1:]))
 
 
-def reset_layers():
-    """Turn off every layer variable after a profile switch: a key held through
-    the switch (caps) never sees its release in the new profile."""
-    names = {name for name, _ in LAYERS} | {name for name, _ in MODIFIER_VARS}
-    cli("--set-variables", json.dumps(dict.fromkeys(sorted(names), 0)))
+def stamp():
+    """T0 for mode.log, to the millisecond."""
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(T0)) + f".{int(T0 * 1000) % 1000:03d}"
+
+
+def release():
+    """The hotkey's key-up: note when, for the press waiting in hotkey()."""
+    os.makedirs(STATE, exist_ok=True)
+    with open(RELEASED + ".tmp", "w") as f:
+        f.write(repr(T0))
+    os.replace(RELEASED + ".tmp", RELEASED)
+    with open(os.path.join(STATE, "mode.log"), "a") as log:   # a press with no line above was cut short
+        log.write(f"{stamp()} release\n")
+
+
+def released():
+    """When this press's key came up (osd-keys release), or None: so far, it
+    hasn't (an earlier press's release is older than T0)."""
+    try:
+        t = float(open(RELEASED).read())
+    except (OSError, ValueError):
+        return None
+    return t if t >= T0 else None
 
 
 def turn_on(config, flags):
@@ -960,49 +982,51 @@ def chips(action):
 
 def hotkey(mode, layer, flags, config):
     """all, keyboard (live), static or chips; if OSD Keys is on, turn it off
-    instead. Returns an exit status."""
+    instead. A live one waits for its key-up (osd-keys release): after a hold,
+    it turns off again. Returns an exit status."""
     place, bad = placement(flags)
-    latch = next((f.partition("=")[2] for f in flags if f.startswith("--latch=")), None)
-    if bad or latch == "" or (latch and mode != "static") or (place and mode == "chips"):
+    if bad or (place and mode == "chips"):
         print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
         return 2
     if mode != "chips" and os.path.exists(KEYBOARD_TOML):
-        read_toml(KEYBOARD_TOML)   # any rerun under another python (for tomllib): now, before detaching
-    start = time.monotonic()
-    if not os.isatty(1):
-        detach()
-
-    def settle():   # wait out what's left of SWITCH_DELAY, so the hotkey's keys are up
-        time.sleep(max(0.0, SWITCH_DELAY - (time.monotonic() - start)))
+        read_toml(KEYBOARD_TOML)   # any rerun under another python (for tomllib): now, not mid-way
 
     selected = next((p["name"] for p in config["profiles"] if p.get("selected")), None)
     if selected == PROFILE:   # live: any of them turns it off
         overlay_stop()        # chips and keyboard go at once; the switch follows
-        settle()
-        r = turn_off(config)
-        reset_layers()
-        return r
+        return turn_off(config)
     if mode == "static":
-        r = keyboard("show", layer, place)
-        if r == 0 and latch:
-            cli("--set-variables", json.dumps({latch: 1}))
-        return r
+        return keyboard("show", layer, place)
     if mode != "chips":   # first: the keyboard needs no profile switch, and shows meanwhile
         keyboard("show", None, place)
         chips("hide" if mode == "keyboard" else "show")
     shown_by = overlay_pid()
-    settle()
+    time.sleep(max(0.0, T0 + SWITCH_DELAY - time.time()))
+    up = released()
+    if up is not None and up - T0 >= HOLD:   # a short hold, over already: no switch
+        print(f"held {up - T0:.2f}s: no switch")
+        return 0 if mode == "chips" else keyboard("hide")
     r = turn_on(config, flags)
-    reset_layers()
     if r:
         return r
     if mode == "chips":
         chips("show")
-        return keyboard("hide")
-    if overlay_pid() != shown_by:   # turning on restarted the overlay (a rebuild)
+        r = keyboard("hide")
+    elif overlay_pid() != shown_by:   # turning on restarted the overlay (a rebuild)
         r = keyboard("show", None, place)
         chips("hide" if mode == "keyboard" else "show")
-    return r
+    while up is None and time.time() < T0 + RELEASE_WAIT:
+        time.sleep(0.05)
+        up = released()
+    if up is None or up - T0 < HOLD:   # a tap (or no key-up): it stays on
+        return r
+    print(f"held {up - T0:.2f}s: off")
+    overlay_stop()
+    return turn_off(config)
+
+
+KNOWN_FLAGS = {"--notify", "--combos", "--no-combos", "--keys", "--no-keys", "--rebuild", "--all-keys",
+               "--verbose", "--all", "--help"}   # and --scale=, --position=
 
 
 def main(argv):
@@ -1027,6 +1051,17 @@ def main(argv):
     if "--help" in flags or words[:1] in (["help"], ["-h"]):
         print(usage)
         return 0
+    unknown = sorted(f for f in flags if f not in KNOWN_FLAGS and not f.startswith(("--scale=", "--position=")))
+    if unknown:   # a hotkey with a stale option fails here, not quietly
+        print(f"osd-keys: unknown option {', '.join(unknown)}\n{usage}", file=sys.stderr)
+        return 2
+    if words == ["release"]:
+        release()
+        return 0
+    hotkey_words = words in ([], ["keyboard"], ["chips"]) or (words[:2] == ["keyboard", "static"] and len(words) <= 3)
+    if hotkey_words and not os.isatty(1) and not os.environ.get("OSD_KEYS_DETACHED"):
+        detach()   # first, before anything slow: the hotkey's key-up (osd-keys release) starts a
+                   # shell_command about 0.1 s after a tap, and Karabiner kills one still running
     config = json.load(open(CONFIG))
 
     if words == ["status"]:
