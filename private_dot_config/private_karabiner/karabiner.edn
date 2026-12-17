@@ -335,6 +335,7 @@
                 :mail ["^com\\.apple\\.mail$"]
                 :music ["^com\\.apple\\.Music$"]
                 :console ["^com\\.apple\\.Console$"]
+                :home ["^com\\.apple\\.Home$"]
                 ;;
                 ;; APPS TO OVERRIDE HJKL BEHAVIOR (use as arrow keys)
                 :hjkl-arrow-apps ["^com\\.brnbw\\.Tuna$"
@@ -774,6 +775,8 @@
                  [:f2 [:omniwm-scratchpad 2 "com.apple.Finder"]]       ; slot = F-key number,
                  [:f3 [:omniwm-scratchpad 3 "com.iconfactory.Tot"]]    ; as in settings.luau's
                  [:f4 [:omniwm-scratchpad 4 "com.apple.MobileSMS"]]    ; app rules (Tot 3, Messages 4)
+                 [:f5 [:omniwm-scratchpad 5 "com.apple.Home"]]    ; app rules (Tot 3, Messages 4)
+
                  ;;
                  ]}
                  ;;
