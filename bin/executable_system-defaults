@@ -93,7 +93,10 @@ osascript -e 'tell application "System Settings" to quit'
 # Ask for the administrator password once, then keep sudo alive until done.
 if (( ! DRY_RUN )); then
   sudo -v
-  while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+  # -v refreshes the timestamp without running a command, and the loop is cut off
+  # from the terminal: sudo runs commands in a pty by default (use_pty), which
+  # took the terminal from the script and suspended it ("suspended (tty output)")
+  while true; do sudo -n -v; sleep 60; kill -0 "$$" || exit; done </dev/null &>/dev/null &
 fi
 
 ###############################################################################
