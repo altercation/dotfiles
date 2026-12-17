@@ -6,6 +6,8 @@ brew "betterleaks"
 brew "btop"
 # Manage your dotfiles across multiple diverse machines, securely
 brew "chezmoi"
+# Apjanke's fork of the classic cowsay project
+brew "cowsay"
 # Tool for managing dock items
 brew "dockutil"
 # Modern, maintained replacement for ls
