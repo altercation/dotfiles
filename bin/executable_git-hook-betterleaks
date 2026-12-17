@@ -19,4 +19,9 @@ elif [[ -r $HOME/.config/betterleaks/config.private ]]; then
   CONFIG=(-c "$HOME/.config/betterleaks/config.private")
 fi
 
-exec betterleaks git --pre-commit --staged --redact --no-banner "${CONFIG[@]}" .
+# betterleaks v2 no longer runs git: hand it the staged changes as a patch
+# (the command from its v2 migration guide). PIPE_FAIL: if git diff fails,
+# the hook fails instead of passing an empty scan.
+setopt PIPE_FAIL
+git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+  betterleaks stdin --git-diff --redact --no-banner "${CONFIG[@]}"

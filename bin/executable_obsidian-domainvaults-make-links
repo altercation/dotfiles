@@ -1,0 +1,150 @@
+#!/bin/zsh
+# obsidian-domainvaults-make-links
+#
+# Find Obsidian config folders named _obsidian_<Vault> under ~/dat and make
+# sure each sibling vault folder <Vault> has a `.obsidian` symlink pointing
+# to it (relative: .obsidian -> ../_obsidian_<Vault>).
+#
+# Why: DEVONthink indexes and syncs the real _obsidian_<Vault> folder but
+# skips dot-folders and doesn't carry symlinks, so the link has to be
+# made once on each Mac.
+#
+# Usage: obsidian-domainvaults-make-links [-y] [-n] [-h] [root]
+#   root  folder to scan (default: ~/dat)
+#   -y    answer yes to every prompt (create and fix without asking)
+#   -n    dry run: report only, change nothing
+#   -h    show this help
+#
+# Exit status: 0 if every vault is linked correctly at the end, 1 otherwise.
+
+emulate -L zsh
+setopt no_unset
+
+usage() { sed -n '2,/^$/s/^# \{0,1\}//p' "$0" | sed '/^$/d'; }
+
+assume_yes=0 dry_run=0
+while getopts ":ynh" opt; do
+  case $opt in
+    y) assume_yes=1 ;;
+    n) dry_run=1 ;;
+    h) usage; exit 0 ;;
+    *) print -u2 "Unknown option: -$OPTARG"; usage >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+root=${1:-$HOME/dat}
+if [[ ! -d $root ]]; then
+  print -u2 "Not a folder: $root"
+  exit 2
+fi
+root=${root:A}
+
+# Colors only when writing to a terminal.
+if [[ -t 1 ]]; then
+  ok=$'\e[32m✓\e[0m' warn=$'\e[33m!\e[0m' err=$'\e[31m✗\e[0m' fix=$'\e[36m→\e[0m'
+else
+  ok='OK  ' warn='WARN' err='ERR ' fix='FIX '
+fi
+
+# Ask a yes/no question. $1 = prompt, $2 = default (y or n).
+# Returns 0 for yes. With -y it is always yes. Without a terminal it is
+# always no, so nothing changes unattended unless -y was given.
+confirm() {
+  local prompt=$1 default=$2 reply hint
+  (( assume_yes )) && return 0
+  (( has_tty )) || return 1
+  [[ $default == y ]] && hint='[Y/n]' || hint='[y/N]'
+  read "reply?    $prompt $hint " </dev/tty || return 1
+  reply=${reply:-$default}
+  [[ $reply == [Yy]* ]]
+}
+
+# Make (or replace) the link. $1 = vault folder, $2 = config folder name.
+make_link() {
+  local vault=$1 cfgname=$2
+  if (( dry_run )); then
+    print "    $fix dry run: would run ln -sfn ../$cfgname \"$vault/.obsidian\""
+    return 0
+  fi
+  ln -sfn "../$cfgname" "$vault/.obsidian" && print "    $fix linked .obsidian -> ../$cfgname"
+}
+
+# Prompts read from /dev/tty because stdin is the list of folders.
+has_tty=0
+{ : </dev/tty } 2>/dev/null && has_tty=1
+
+typeset -i found=0 good=0 problems=0
+
+# Skip dot-folders, DEVONthink databases and other bundles where vaults
+# never live. -prune on a match stops find descending into _obsidian_*.
+find "$root" -mindepth 1 \
+    \( -name '.*' -o -name '*.dtBase2' -o -name '*.app' -o -name 'node_modules' \) -prune \
+    -o -type d -name '_obsidian_*' -print -prune 2>/dev/null |
+  sort |
+  while IFS= read -r cfg; do
+    found+=1
+    parent=${cfg:h}
+    cfgname=${cfg:t}
+    vaultname=${cfgname#_obsidian_}
+    vault=$parent/$vaultname
+    rel=${parent#$root/}; [[ $parent == $root ]] && rel=.
+
+    print "$rel/$cfgname"
+
+    if [[ -z $vaultname ]]; then
+      print "    $err folder name has no vault name after _obsidian_"
+      problems+=1; continue
+    fi
+
+    if [[ ! -d $vault ]]; then
+      print "    $err no vault folder \"$vaultname\" next to it"
+      problems+=1; continue
+    fi
+
+    link=$vault/.obsidian
+
+    if [[ -L $link ]]; then
+      target=$(readlink "$link")
+      # Correct if it resolves to this config folder (relative or absolute).
+      if [[ -e $link && ${link:A} == ${cfg:A} ]]; then
+        print "    $ok $vaultname/.obsidian -> $target"
+        good+=1; continue
+      fi
+      if [[ -e $link ]]; then
+        print "    $warn $vaultname/.obsidian points to the wrong place: $target"
+      else
+        print "    $warn $vaultname/.obsidian is a broken link: $target"
+      fi
+      if { (( dry_run )) || confirm "Fix it to point to ../$cfgname?" n } && make_link "$vault" "$cfgname" && (( ! dry_run )); then
+        good+=1
+      else
+        problems+=1
+      fi
+      continue
+    fi
+
+    if [[ -e $link ]]; then
+      # A real folder or file: Obsidian probably opened the vault before
+      # the link existed. Don't touch it; the user has to merge or remove.
+      [[ -d $link ]] && kind=folder || kind=file
+      print "    $err $vaultname/.obsidian is a real $kind, not a link"
+      print "      Move it aside (or merge its contents into $cfgname), then run this again."
+      problems+=1; continue
+    fi
+
+    print "    $warn $vaultname/.obsidian is missing"
+    if { (( dry_run )) || confirm "Create .obsidian -> ../$cfgname?" y } && make_link "$vault" "$cfgname" && (( ! dry_run )); then
+      good+=1
+    else
+      problems+=1
+    fi
+  done
+
+print
+if (( found == 0 )); then
+  print "No _obsidian_* folders found under $root"
+  exit 0
+fi
+print "$found config folder(s): $good linked correctly, $problems need attention."
+(( problems == 0 ))
