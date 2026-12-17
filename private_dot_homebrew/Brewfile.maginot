@@ -100,8 +100,6 @@ cask "claude"
 cask "claude-code"
 # Image, video and clipboard optimiser
 cask "clop"
-# Ghostty-based terminal with vertical tabs and notifications for AI coding agents
-cask "cmux"
 # API documentation browser and code snippet manager
 cask "dash"
 # Collect, organise, edit and annotate documents
