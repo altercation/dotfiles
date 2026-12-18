@@ -8,7 +8,7 @@
 -- vault a moment later ("<note> - SYS Notes - Obsidian 1.15.1"). OmniWM
 -- places a window as it appears and doesn't move it when its title
 -- changes, so settings.luau's vault rules (titleRegex
--- "(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$" and so on) never match in
+-- "(?i)(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$" and so on) never match in
 -- time. So the first time an Obsidian window's title names a vault, apply
 -- the rules to it again: a vault rule then moves it to its workspace.
 -- Only once per window, so a vault window you move elsewhere stays there.

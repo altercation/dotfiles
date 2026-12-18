@@ -42,26 +42,28 @@
 #
 # Safari profiles: Safari window titles start with the profile's name
 # ("WRK ClientA — Inbox"), so a Safari (com.apple.Safari) rule whose
-# title regex starts with ^ and a name stands for that profile's windows:
-#     titleRegex = "^WRK( [^—]+)? — "    profiles WRK, WRK ClientA, ...
-#     titleRegex = "^Personal — "         just the Personal profile
+# title regex starts with ^ and a name (after an optional (?i), which
+# makes it ignore case) stands for that profile's windows:
+#     titleRegex = "(?i)^WRK( [^—]+)? — "  profiles WRK, wrk, WRK ClientA, ...
+#     titleRegex = "^Personal — "           just the Personal profile
 # (with assignToWorkspaceForAllWindows = true, so OmniWM also sends the
 # profile's windows here when you open them yourself). Such a rule's
 # windows are found and moved like an app's. When there are none,
 # omniwm-open-browser (next to this script) opens a window in the profile
 # named at the start of the regex (WRK, Personal), or, if there's no
 # profile of exactly that name, the first one in Safari's list whose name
-# starts with it and a space (WRK PEL), without bringing Safari forward.
-# Keep profile names to letters, digits and spaces.
+# starts with it and a space (WRK PEL), without bringing Safari forward;
+# it ignores case either way. Keep profile names to letters, digits and
+# spaces.
 #
 # Obsidian vaults work the same way. Obsidian window titles end
 # "<vault> - Obsidian <version>", so an Obsidian (md.obsidian) rule like
-#     titleRegex = "(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$"   SYS, SYS Notes, ...
+#     titleRegex = "(?i)(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$"   SYS, sys notes, ...
 # stands for those vaults' windows, and omniwm-open-vault opens the vault
-# named SYS, else the first starting with "SYS " (SYS Notes), in the
-# background. (Obsidian titles a new window "obsidian" at first, too late
-# for the rule; the handler in init.luau applies the rules again once the
-# vault shows.)
+# named SYS, else the first starting with "SYS " (sys notes), ignoring
+# case, in the background. (Obsidian titles a new window "obsidian" at
+# first, too late for the rule; the handler in init.luau applies the
+# rules again once the vault shows.)
 #
 # DEVONthink databases too. A DEVONthink main window's title is its
 # database's name ('<database> — "<group>"' inside a group), so a
@@ -138,14 +140,15 @@ omniwmctl query rules --json | jq -r --arg ws "$ws" --argjson all $all '
   # a Safari profile, Obsidian vault or DEVONthink database rule:
   # "safari:<profile>", "obsidian:<vault>" or "devonthink:<database>", the
   # name at the start of its title regex; else null.
-  # (OmniWM trims a trailing space from the regex.)
+  # (OmniWM trims a trailing space from the regex. A leading (?i), for
+  # ignoring case, is allowed.)
   def profile:
     (.bundleId // "" | ascii_downcase) as $b
     | if .titleSubstring != null or .titleRegex == null then null
       elif $b == "com.apple.safari" then
-        [.titleRegex | capture("^\\^(?<n>[A-Za-z0-9 ]+?)(\\(| —)") | "safari:" + .n] | first
+        [.titleRegex | capture("^(\\(\\?i\\))?\\^(?<n>[A-Za-z0-9 ]+?)(\\(| —)") | "safari:" + .n] | first
       elif $b == "md.obsidian" then
-        [.titleRegex | capture("^\\(\\^\\| - \\)(?<n>[A-Za-z0-9 ]+?)(\\(| - Obsidian)") | "obsidian:" + .n] | first
+        [.titleRegex | capture("^(\\(\\?i\\))?\\(\\^\\| - \\)(?<n>[A-Za-z0-9 ]+?)(\\(| - Obsidian)") | "obsidian:" + .n] | first
       elif $b == "com.devon-technologies.think" then
         [.titleRegex | capture("^\\(\\?i\\)\\^(?<n>[A-Za-z0-9 ]+?)\\(") | "devonthink:" + .n] | first
       else null end;

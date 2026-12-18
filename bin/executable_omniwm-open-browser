@@ -26,7 +26,7 @@
 # otherwise the profile's window is opened as well.
 #
 # Where the window ends up: OmniWM's Safari rules (titleRegex
-# "^SYS( [^—]+)? —" and so on) send a profile's windows to its workspace
+# "(?i)^SYS( [^—]+)? —" and so on) send a profile's windows to its workspace
 # however they're opened. A profile no rule matches (ANY, the default
 # profile) stays on the workspace it opened on.
 #
@@ -68,7 +68,7 @@ if ! pgrep -xq Safari; then
   done
   # Already in the profile wanted (or one starting with its name and a space)?
   if [[ -n $profile ]] && print -r -- "$titles" |
-       jq -Rne --arg re "^$profile( [^—]+)? —" 'any(inputs; test($re))' >/dev/null; then
+       jq -Rne --arg re "(?i)^$profile( [^—]+)? —" 'any(inputs; test($re))' >/dev/null; then
     exit 0
   fi
 fi

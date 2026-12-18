@@ -6,9 +6,10 @@
 #     with it and a space;
 #   - otherwise the workspace's own vault: the one named like the
 #     workspace (SYS), else the first whose name starts with the
-#     workspace's name and a space (SYS Notes).
-# With no such vault, nothing opens (exit 1). A vault's name is its
-# folder's name, as Obsidian's vault switcher shows it.
+#     workspace's name and a space (sys notes).
+# Case doesn't matter ("sys notes" is SYS's). With no such vault, nothing
+# opens (exit 1). A vault's name is its folder's name, as Obsidian's vault
+# switcher shows it.
 #
 # It's opened with obsidian://open?vault=<name>. A vault that's already
 # open is brought to the front instead, wherever it is (which can switch
@@ -17,7 +18,7 @@
 # keeps Obsidian from coming forward (launch-assigned uses it).
 #
 # Where the window ends up: settings.luau's Obsidian rules (titleRegex
-# "(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$" and so on), applied by the
+# "(?i)(^| - )SYS( [^-]+)? - Obsidian [0-9.]+$" and so on), applied by the
 # handler in init.luau once the title shows the vault, send a vault's
 # window to its workspace; a vault no rule matches stays where it opened.
 #
@@ -47,9 +48,12 @@ if [[ -z $vault ]]; then
   [[ -n $vault ]] || { print -u2 "${0:t}: this workspace has no name"; exit 1 }
 fi
 
-# The vault named exactly that, else the first (by name) starting with it and a space.
-name=$(jq -r --arg v "$vault" '[.vaults[].path | split("/") | last] | sort
-  | (map(select(. == $v)) + map(select(startswith($v + " ")))) | first // empty' "$VAULTS")
+# The vault named exactly that, else the first (by name) starting with it
+# and a space, ignoring case.
+name=$(jq -r --arg v "$vault" '($v | ascii_downcase) as $v
+  | [.vaults[].path | split("/") | last] | sort_by(ascii_downcase)
+  | (map(select(ascii_downcase == $v)) + map(select(ascii_downcase | startswith($v + " "))))
+  | first // empty' "$VAULTS")
 [[ -n $name ]] || { print -u2 "${0:t}: no Obsidian vault '$vault'"; exit 1 }
 
 url="obsidian://open?vault=${name// /%20}"
