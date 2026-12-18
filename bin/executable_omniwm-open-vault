@@ -28,7 +28,7 @@
 PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
 VAULTS="$HOME/Library/Application Support/obsidian/obsidian.json"
 
-usage() { print -u2 "usage: ${0:t} [--background] [--vault <name>]"; exit 2 }
+usage() { print -u2 "usage: ${ZSH_ARGZERO:t} [--background] [--vault <name>]"; exit 2 }
 background=0 vault=""
 while [[ $1 == --* ]]; do
   case $1 in

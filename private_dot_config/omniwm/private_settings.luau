@@ -329,6 +329,87 @@ local settings: OmniWMSettings = {
             bundleId = "md.obsidian",
             titleRegex = "(^| - )WRK( [^-]+)? - Obsidian [0-9.]+$",
         },
+        {
+            assignToWorkspace = "1",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^ALL( |$)",
+        },
+        {
+            assignToWorkspace = "2",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^COM( |$)",
+        },
+        {
+            assignToWorkspace = "3",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^DEV( |$)",
+        },
+        {
+            assignToWorkspace = "4",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^HAM( |$)",
+        },
+        {
+            assignToWorkspace = "5",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^MDA( |$)",
+        },
+        {
+            assignToWorkspace = "6",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^ORG( |$)",
+        },
+        {
+            assignToWorkspace = "8",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^PRO( |$)",
+        },
+        {
+            assignToWorkspace = "9",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            passThrough = {
+                "F17",
+            },
+            titleRegex = "(?i)^RPG( |$)",
+        },
+        {
+            assignToWorkspace = "10",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            passThrough = {
+                "F17",
+            },
+            titleRegex = "(?i)^SYS( |$)",
+        },
+        {
+            assignToWorkspace = "11",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            passThrough = {
+                "F17",
+            },
+            titleRegex = "(?i)^TXT( |$)",
+        },
+        {
+            assignToWorkspace = "12",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^VOL( |$)",
+        },
+        {
+            assignToWorkspace = "13",
+            assignToWorkspaceForAllWindows = true,
+            bundleId = "com.devon-technologies.think",
+            titleRegex = "(?i)^WRK( |$)",
+        },
     },
     appTheming = {
         custom = {},

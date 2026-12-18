@@ -37,7 +37,7 @@
 # Karabiner and other launchers run commands with a minimal PATH.
 PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
 
-usage() { print -u2 "usage: ${0:t} [--background] [--profile <name>]"; exit 2 }
+usage() { print -u2 "usage: ${ZSH_ARGZERO:t} [--background] [--profile <name>]"; exit 2 }
 background=0 auto=1 profile=""
 while [[ $1 == --* ]]; do
   case $1 in

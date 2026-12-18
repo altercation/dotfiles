@@ -1,0 +1,116 @@
+#!/bin/zsh
+# omniwm-open-database [--background] [--database <name>]
+#
+# Open a DEVONthink database in a window of its own on the current OmniWM
+# workspace:
+#   - with --database, that database, else the first (by name) whose name
+#     starts with it and a space;
+#   - otherwise the workspace's own database: the one named like the
+#     workspace (SYS), else the first whose name starts with the
+#     workspace's name and a space (WRK ClientA).
+# Case doesn't matter ("sys" is SYS's). Only databases DEVONthink has open
+# count: they're your active set, and DEVONthink reopens them at launch.
+# Close a database in DEVONthink (File > Close Database) to keep it from
+# being opened here; open it there once to bring it back. With no such
+# database, nothing opens (exit 1). DEVONthink's global Inbox never counts.
+#
+# A window already showing the database (at its top or in any group) is
+# brought to the front instead, wherever it is (which can switch
+# workspaces); with --background it's left alone (launch-assigned moves
+# such a window itself, so it only calls this when there's none).
+# Otherwise a new main window opens (AppleScript: open window for record
+# (root of database) with enforcement) on the current workspace.
+# DEVONthink comes forward with it either way; scripting can't stop that.
+#
+# Where windows end up later: a main window's title is its database's
+# name, or '<database> — "<group>"' inside a group, so settings.luau's
+# DEVONthink rules (titleRegex "^(?i)SYS( |$)" and so on) send a
+# database's windows to its workspace.
+#
+# Example:
+#   omniwm-open-database --database "WRK ClientA"
+#
+# Karabiner and other launchers run commands with a minimal PATH.
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+
+usage() { print -u2 "usage: ${ZSH_ARGZERO:t} [--background] [--database <name>]"; exit 2 }
+background=0 database=""
+while [[ $1 == --* ]]; do
+  case $1 in
+    --background) background=1 ;;
+    --database) [[ -n $2 ]] || usage; database=$2; shift ;;
+    *) usage ;;
+  esac
+  shift
+done
+(( $# )) && usage
+
+# Without --database, the current workspace's display name.
+if [[ -z $database ]]; then
+  database=$(omniwmctl query workspaces --current --fields display-name --json |
+    jq -r '.result.payload.workspaces[0].displayName // ""')
+  [[ -n $database ]] || { print -u2 "${0:t}: this workspace has no name"; exit 1 }
+fi
+
+# Pick the database and open (or find) its window, in one AppleScript run.
+# AppleScript compares text ignoring case, so "is" and "starts with" do too.
+read -r -d '' applescript <<'EOF'
+on run argv
+	-- (variable names avoid DEVONthink's terms: "best" is one)
+	set wantedName to item 1 of argv
+	set bringForward to (item 2 of argv) is "1"
+	tell application id "com.devon-technologies.think"
+		set exactDB to missing value
+		set prefixDB to missing value
+		-- (by index: "contents of" a loop item would ask DEVONthink for the
+		-- database's contents)
+		set dbList to every database
+		repeat with i from 1 to count of dbList
+			set aDB to item i of dbList
+			if (path of aDB) does not end with "/Library/Application Support/DEVONthink/Inbox.dtBase2" then
+				set dbName to name of aDB
+				if dbName is wantedName then
+					set exactDB to aDB
+					exit repeat
+				else if dbName starts with (wantedName & " ") then
+					if prefixDB is missing value then
+						set prefixDB to aDB
+					else if dbName < (name of prefixDB) then
+						set prefixDB to aDB
+					end if
+				end if
+			end if
+		end repeat
+		if exactDB is missing value then set exactDB to prefixDB
+		if exactDB is missing value then return "none"
+		set dbUUID to uuid of exactDB
+		repeat with aWin in main windows
+			try
+				if uuid of database of (root of aWin) is dbUUID then
+					if bringForward then
+						activate
+						set index of aWin to 1
+					end if
+					return "existing " & (name of exactDB)
+				end if
+			end try
+		end repeat
+		open window for record (root of exactDB) with enforcement
+		return "opened " & (name of exactDB)
+	end tell
+end run
+EOF
+
+# If DEVONthink isn't running, this starts it; give it a few seconds to
+# reopen its databases before deciding there's no match.
+pgrep -xq DEVONthink && tries=1 || tries=8
+repeat $tries; do
+  result=$(osascript -e "$applescript" "$database" $(( ! background )) 2>&1)
+  [[ $result == none ]] || break
+  (( --tries )) && sleep 1
+done
+case $result in
+  opened\ *|existing\ *) exit 0 ;;
+  none) print -u2 "${0:t}: no open DEVONthink database '$database'"; exit 1 ;;
+  *) print -u2 "${0:t}: $result"; exit 1 ;;
+esac

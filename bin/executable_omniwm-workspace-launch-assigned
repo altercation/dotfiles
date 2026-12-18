@@ -36,9 +36,9 @@
 # that width.
 #
 # Only rules that match on the bundle ID alone count (AX role/subrole are
-# fine), plus the Safari profile and Obsidian vault rules below. A rule
-# that matches a window title or app name any other way is skipped, since
-# opening the app wouldn't satisfy it.
+# fine), plus the Safari profile, Obsidian vault and DEVONthink database
+# rules below. A rule that matches a window title or app name any other
+# way is skipped, since opening the app wouldn't satisfy it.
 #
 # Safari profiles: Safari window titles start with the profile's name
 # ("WRK ClientA — Inbox"), so a Safari (com.apple.Safari) rule whose
@@ -63,12 +63,23 @@
 # for the rule; the handler in init.luau applies the rules again once the
 # vault shows.)
 #
-# --all doesn't include unmarked profile or vault rules: those only route
-# windows, and may name a profile or vault that doesn't exist yet.
+# DEVONthink databases too. A DEVONthink main window's title is its
+# database's name ('<database> — "<group>"' inside a group), so a
+# DEVONthink (com.devon-technologies.think) rule like
+#     titleRegex = "(?i)^SYS( |$)"    sys, SYS, SYS Archive, ...
+# stands for those databases' windows (case ignored), and
+# omniwm-open-database opens a window on the open database named SYS,
+# else the first open one starting with "SYS ". Only databases open in
+# DEVONthink count, so close one there to keep it from being opened here.
+# (DEVONthink comes forward when it opens the window.)
 #
-# Needs: OmniWM (omniwmctl) and jq; omniwm-open-browser and
-# omniwm-open-vault for profiles and vaults. Tested with OmniWM 0.8.0 and
-# 0.9.0; the rule JSON field names may change in later releases.
+# --all doesn't include unmarked profile, vault or database rules: those
+# only route windows, and may name one that doesn't exist yet.
+#
+# Needs: OmniWM (omniwmctl) and jq; omniwm-open-browser,
+# omniwm-open-vault and omniwm-open-database for profiles, vaults and
+# databases. Tested with OmniWM 0.8.0 to 0.9.5; the rule JSON field names
+# may change in later releases.
 #
 # Example Karabiner (goku) binding:
 #   [:!CTO7 "$HOME/bin/omniwm-workspace-launch-assigned 7"]
@@ -118,14 +129,15 @@ fi
 
 # 2. The workspace's assigned apps that are marked (or all with --all), one
 #    "<bundle-id> <width % or -> <opener or -> <title regex or ->" per line,
-#    tab-separated, where the opener is "safari:<profile>" or
-#    "obsidian:<vault>" for those title rules. OmniWM picks the width rule
-#    by most specific, then first listed; a title rule's own width comes
-#    first.
+#    tab-separated, where the opener is "safari:<profile>",
+#    "obsidian:<vault>" or "devonthink:<database>" for those title rules.
+#    OmniWM picks the width rule by most specific, then first listed; a
+#    title rule's own width comes first.
 apps=() widths=() openers=() regexes=()
 omniwmctl query rules --json | jq -r --arg ws "$ws" --argjson all $all '
-  # a Safari profile or Obsidian vault rule: "safari:<profile>" or
-  # "obsidian:<vault>", the name at the start of its title regex; else null.
+  # a Safari profile, Obsidian vault or DEVONthink database rule:
+  # "safari:<profile>", "obsidian:<vault>" or "devonthink:<database>", the
+  # name at the start of its title regex; else null.
   # (OmniWM trims a trailing space from the regex.)
   def profile:
     (.bundleId // "" | ascii_downcase) as $b
@@ -134,6 +146,8 @@ omniwmctl query rules --json | jq -r --arg ws "$ws" --argjson all $all '
         [.titleRegex | capture("^\\^(?<n>[A-Za-z0-9 ]+?)(\\(| —)") | "safari:" + .n] | first
       elif $b == "md.obsidian" then
         [.titleRegex | capture("^\\(\\^\\| - \\)(?<n>[A-Za-z0-9 ]+?)(\\(| - Obsidian)") | "obsidian:" + .n] | first
+      elif $b == "com.devon-technologies.think" then
+        [.titleRegex | capture("^\\(\\?i\\)\\^(?<n>[A-Za-z0-9 ]+?)\\(") | "devonthink:" + .n] | first
       else null end;
   def okspan: (.initialContainerPrimarySpan // 0) >= 0.05 and .initialContainerPrimarySpan <= 1;
   [.result.payload.rules[] | select(.isValid and .appNameSubstring == null)] as $valid
@@ -182,6 +196,9 @@ for i in {1..$#apps}; do
   elif [[ $openers[i] == obsidian:* ]]; then
     $bin/omniwm-open-vault --background --vault "${openers[i]#*:}" 2>/dev/null ||
       failed+=($i)                                                    # no such vault?
+  elif [[ $openers[i] == devonthink:* ]]; then
+    $bin/omniwm-open-database --background --database "${openers[i]#*:}" 2>/dev/null ||
+      failed+=($i)                                                    # not open in DEVONthink?
   else
     open -b "$bid" 2>/dev/null || failed+=($i)                        # not installed?
   fi
