@@ -4,7 +4,8 @@ layers, and chips naming the rules you trigger.
 
     osd-keys                  the live keyboard and the keypress chips
     osd-keys keyboard         the live keyboard only
-    osd-keys chips            the keypress chips only
+    osd-keys chips            the keypress chips only, with a chip as
+                              they go on ("osd keys active") and off
                               These three are for hotkeys. Live means the
                               OSD Keys profile is on: a copy of your profile
                               that reports each rule you trigger. If it's on
@@ -80,6 +81,9 @@ CONFIG = os.path.expanduser(os.environ.get("KARABINER_JSON", "~/.config/karabine
 CLI = "/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
 STATE = os.path.expanduser("~/.local/state/osd-keys")
 RELEASED = os.path.join(STATE, "released")   # when the hotkey's key last came up (osd-keys release)
+PRESSED = os.path.join(STATE, "pressed")     # emptied by the hotkey's shell as its key goes down
+CHIPS_ONLY = os.path.join(STATE, "chips-only")   # there while OSD Keys is on with the chips alone
+STOPPING = os.path.join(STATE, "stopping")       # an off's pid, while the overlay shows its last chip
 PROFILE = "OSD Keys"
 # The keyboard's colours and help text, by layer (format in the README). Read
 # each time the keyboard is shown and handed to the overlay as JSON. No file:
@@ -658,6 +662,8 @@ SCALES = (25, 400)   # keyboard scale, percent of life size
 SWITCH_DELAY = 0.4   # hotkeys: seconds before switching profiles (a hold let go of by then needs none)
 HOLD = 0.3           # hotkeys: seconds held before letting go turns it off (shorter: a tap, it stays on)
 RELEASE_WAIT = 60    # hotkeys: seconds to wait for the key-up (osd-keys release); none by then: it stays on
+STATUS_CHIPS = ("osd keys active", "osd keys inactive")   # chips alone: a chip as they go on, and off
+STATUS_MS = 1500     # how long those chips stay up
 
 
 def read_toml(path):
@@ -876,6 +882,21 @@ def stamp():
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(T0)) + f".{int(T0 * 1000) % 1000:03d}"
 
 
+def key_down():
+    """A hotkey's press: T0 from when its shell emptied PRESSED (: >pressed),
+    if that was just now. The hotkey runs this in the background, so Python
+    can start well after the key went down: from cold, after its key-up's
+    osd-keys release even, which would otherwise look older than the press."""
+    global T0
+    try:
+        t = os.stat(PRESSED).st_mtime
+    except OSError:
+        return
+    if 0 <= T0 - t < 10:
+        T0 = t
+        os.environ["OSD_KEYS_T0"] = repr(t)   # for any rerun under another python
+
+
 def release():
     """The hotkey's key-up: note when, for the press waiting in hotkey()."""
     os.makedirs(STATE, exist_ok=True)
@@ -929,17 +950,49 @@ def turn_on(config, flags):
     return r.returncode
 
 
+def discard(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def status_chip(text):
+    """A chip saying OSD Keys is on or off, for the chips alone (the keyboard
+    says so itself)."""
+    overlay_send({"id": CHORD_ID, "text": text, "duration_milliseconds": STATUS_MS}, wait=0.5)
+
+
 def turn_off(config):
     """Stop the overlay and, if the OSD Keys profile is selected, switch back
     to the profile it was built from (no switch otherwise: a key held now,
-    caps, would lose its layer)."""
-    overlay_stop()
-    if current_profile() != PROFILE:
-        return 0
-    back = read_state() or source_profile(config)
-    r = cli("--select-profile", back)
-    print(f"OSD Keys off ({back})" if r.returncode == 0 else r.stderr.strip())
-    return r.returncode
+    caps, would lose its layer). With the chips alone, a last chip says it's
+    off: the switch comes first, and the overlay stops once the chip has gone
+    (unless something turned it on again meanwhile)."""
+    last_chip = os.path.exists(CHIPS_ONLY) and overlay_pid()
+    discard(CHIPS_ONLY)
+    if last_chip:
+        status_chip(STATUS_CHIPS[1])
+    else:
+        overlay_stop()
+    status = 0
+    if current_profile() == PROFILE:
+        back = read_state() or source_profile(config)
+        r = cli("--select-profile", back)
+        print(f"OSD Keys off ({back})" if r.returncode == 0 else r.stderr.strip())
+        status = r.returncode
+    if last_chip:
+        with open(STOPPING, "w") as f:
+            f.write(f"{os.getpid()}\n")
+        time.sleep(STATUS_MS / 1000 + 0.5)   # it fades in 0.4 s
+        try:
+            mine = int(open(STOPPING).read()) == os.getpid()
+        except (OSError, ValueError):
+            mine = False   # a hotkey turned it on again: it cleared this
+        if mine:
+            discard(STOPPING)
+            overlay_stop()
+    return status
 
 
 def keyboard(action, layer=None, place=None):
@@ -993,8 +1046,9 @@ def hotkey(mode, layer, flags, config):
 
     selected = next((p["name"] for p in config["profiles"] if p.get("selected")), None)
     if selected == PROFILE:   # live: any of them turns it off
-        overlay_stop()        # chips and keyboard go at once; the switch follows
-        return turn_off(config)
+        return turn_off(config)   # chips and keyboard go at once; the switch follows
+    discard(STOPPING)     # an off waiting to stop the overlay: leave it running
+    discard(CHIPS_ONLY)
     if mode == "static":
         return keyboard("show", layer, place)
     if mode != "chips":   # first: the keyboard needs no profile switch, and shows meanwhile
@@ -1012,6 +1066,9 @@ def hotkey(mode, layer, flags, config):
     if mode == "chips":
         chips("show")
         r = keyboard("hide")
+        if overlay_pid():   # nothing else shows it's on
+            open(CHIPS_ONLY, "w").close()
+            status_chip(STATUS_CHIPS[0])
     elif overlay_pid() != shown_by:   # turning on restarted the overlay (a rebuild)
         r = keyboard("show", None, place)
         chips("hide" if mode == "keyboard" else "show")
@@ -1021,7 +1078,6 @@ def hotkey(mode, layer, flags, config):
     if up is None or up - T0 < HOLD:   # a tap (or no key-up): it stays on
         return r
     print(f"held {up - T0:.2f}s: off")
-    overlay_stop()
     return turn_off(config)
 
 
@@ -1059,9 +1115,16 @@ def main(argv):
         release()
         return 0
     hotkey_words = words in ([], ["keyboard"], ["chips"]) or (words[:2] == ["keyboard", "static"] and len(words) <= 3)
-    if hotkey_words and not os.isatty(1) and not os.environ.get("OSD_KEYS_DETACHED"):
+    if (hotkey_words or words == ["off"]) and not os.isatty(1) and not os.environ.get("OSD_KEYS_DETACHED"):
+        if hotkey_words:
+            key_down()
         detach()   # first, before anything slow: the hotkey's key-up (osd-keys release) starts a
                    # shell_command about 0.1 s after a tap, and Karabiner kills one still running
+                   # (the hotkey also runs this in the background, for a slow start from cold);
+                   # off too, as it can wait for its last chip to go
+    elif os.environ.get("OSD_KEYS_DETACHED"):   # detached, then rerun under another python (read_toml):
+        sys.stdout.reconfigure(line_buffering=True)   # still a line at a time into mode.log
+        sys.stderr.reconfigure(line_buffering=True)
     config = json.load(open(CONFIG))
 
     if words == ["status"]:

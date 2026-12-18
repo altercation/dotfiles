@@ -381,9 +381,13 @@
              :omniwm-workspace-preset "$HOME/bin/omniwm-workspace-preset %1$s"
              :omniwm-workspace-launch-assigned "$HOME/bin/omniwm-workspace-launch-assigned %1$s"
              :omniwm-open-browser "$HOME/bin/omniwm-open-browser %1$s"   ; new Safari window in this workspace's profile, or --profile <name>
-             :osd-keysall-live "$HOME/bin/osd-keys --scale=120 --position=center"          ; live keyboard + chips
-             :osd-keyboard-live "$HOME/bin/osd-keys keyboard --scale=120 --position=center"   ; live keyboard, no chips
-             :osd-chips "$HOME/bin/osd-keys chips"                                         ; keypress chips only
+             ;; The three hotkeys note the key-down time (: >pressed) and run osd-keys in the
+             ;; background (&, output to mode.log), so Karabiner's command ends at once: the
+             ;; key-up's osd-release can start 34 ms after a tap, and Karabiner kills a command
+             ;; still running, which lost the first press after hours idle (a slow cold start).
+             :osd-keysall-live ": >$HOME/.local/state/osd-keys/pressed; $HOME/bin/osd-keys --scale=120 --position=center </dev/null >>$HOME/.local/state/osd-keys/mode.log 2>&1 &"          ; live keyboard + chips
+             :osd-keyboard-live ": >$HOME/.local/state/osd-keys/pressed; $HOME/bin/osd-keys keyboard --scale=120 --position=center </dev/null >>$HOME/.local/state/osd-keys/mode.log 2>&1 &"   ; live keyboard, no chips
+             :osd-chips ": >$HOME/.local/state/osd-keys/pressed; $HOME/bin/osd-keys chips </dev/null >>$HOME/.local/state/osd-keys/mode.log 2>&1 &"                                         ; keypress chips only
              :osd-release "$HOME/bin/osd-keys release"                                     ; their key-up: after a hold (0.3 s+), off again
              :osd-off "$HOME/bin/osd-keys off"                                             ; overlay off (and OSD Keys, if on)
              :ws-jump "$HOME/bin/omniwm-workspace-jump %1$s"   ; workspace layer (WS-HELD, WS-LATCH)
