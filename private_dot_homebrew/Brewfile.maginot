@@ -186,6 +186,8 @@ cask "soundsource"
 cask "steam"
 # Music player
 cask "swinsian"
+# Real time file synchronisation software
+cask "syncthing-app"
 # Edit plain text tables in place: Markdown, CSV, JSON. LaTeX and HTML export
 cask "tableflip"
 # Teleprompter that highlights scripts in real time as you speak
