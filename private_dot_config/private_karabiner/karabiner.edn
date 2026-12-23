@@ -960,7 +960,7 @@
                  [:sidebar-toggle-alt [:!COi] :devonthink]   ; devonthink console info+ panes
                  [:sidebar-toggle [:!COs] :swinsian]         ; swinsian toggle sources sidebar
                  [:sidebar-toggle-alt [:!Ci] :swinsian]      ; swinsian toggle info panel
-
+                 [:sidebar-toggle-alt [:!COi] :messages]     ; messages toggle details pane
                  ;; not working... why? [:sidebar-toggle     [:!Oi]   :numbers-creator-studio] ; toggle inspector
                  ;;[:sidebar-toggle     [:!Cb]]                      ; old default: no-app-match = default cmd-b
 
