@@ -14,5 +14,8 @@ if ! command -v goku &>/dev/null; then
   echo "goku not installed yet; skipping (system-deployment runs it later)."
   exit 0
 fi
-goku
+# script: run goku in its own pseudo-terminal. goku lints with `zsh -i -c joker`,
+# which takes the terminal and never gives it back, so system-update was
+# suspended at its next prompt ("suspended (tty output)").
+script -q /dev/null goku
 {{ end -}}

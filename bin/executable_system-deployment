@@ -82,9 +82,7 @@ read "?Press Enter to start, or Ctrl-C to cancel. "
 
 # Ask for the administrator password once, then keep sudo alive until done.
 sudo -v
-# -v refreshes the timestamp without running a command, and the loop is cut off
-# from the terminal: sudo runs commands in a pty by default (use_pty), which
-# took the terminal from the script and suspended it ("suspended (tty output)")
+# -v refreshes the timestamp without running a command; the loop needs no terminal
 while true; do sudo -n -v; sleep 60; kill -0 "$$" || exit; done </dev/null &>/dev/null &
 
 
@@ -546,7 +544,9 @@ if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " 
   print "==> $STEP"
 
   # this run started before chezmoi set up .zshenv, so set the path goku needs here
-  GOKU_EDN_CONFIG_FILE="$HOME/.config/karabiner/karabiner.edn" goku
+  # script: own pseudo-terminal, so goku can't keep this one and get the next
+  # prompt suspended (see run_onchange_after_goku)
+  GOKU_EDN_CONFIG_FILE="$HOME/.config/karabiner/karabiner.edn" script -q /dev/null goku
 
   date > "$STATE/$STEP"
 fi
