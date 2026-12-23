@@ -10,6 +10,8 @@ brew "chezmoi"
 brew "cowsay"
 # Tool for managing dock items
 brew "dockutil"
+# Perl lib for reading and writing EXIF metadata
+brew "exiftool"
 # Modern, maintained replacement for ls
 brew "eza"
 # Simple, fast and user-friendly alternative to find
@@ -30,8 +32,12 @@ brew "gping"
 brew "htop"
 # Configurable static site generator
 brew "hugo"
+# Tools and libraries to manipulate images in select formats
+brew "imagemagick"
 # Tool to set default openers for file formats and url schemes on macOS
 brew "infat"
+# Extract Digicam setting info from EXIF JPEG headers
+brew "jhead"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
 # Mac App Store command-line interface
