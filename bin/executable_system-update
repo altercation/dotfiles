@@ -80,6 +80,36 @@ chezmoi apply
 
 
 # =============================================================================
+# 1b. Agent rules: sync the private repo that Claude reads its rules from
+# =============================================================================
+# ~/.claude/CLAUDE.md (in the dotfiles) only imports personal-CLAUDE.md from
+# here, because the dotfiles repo is public. Agents edit these files too, so
+# read the diff before saying yes. If the rebase hits a conflict, the script
+# stops: fix it in ~/dat/bot/agent-rules, then `git rebase --continue` and
+# `git push`.
+header-print "Agent rules"
+AGENT_RULES="$HOME/dat/bot/agent-rules"
+if [[ ! -d $AGENT_RULES/.git ]]; then
+  git clone git@github.com:altercation/agent-rules.git "$AGENT_RULES"
+else
+  if [[ -n "$(git -C "$AGENT_RULES" status --porcelain)" ]]; then
+    git -C "$AGENT_RULES" add -A
+    git -C "$AGENT_RULES" --no-pager diff --cached
+    if read -q "?Commit and push these agent rules changes? [y/n] "; then
+      print
+      git -C "$AGENT_RULES" commit -m "system-update on $(scutil --get LocalHostName), $(date +%F)"
+    fi
+  fi
+  if git -C "$AGENT_RULES" diff --cached --quiet; then
+    git -C "$AGENT_RULES" pull --rebase
+    git -C "$AGENT_RULES" push
+  else
+    print "\nNot committed, so not synced. The changes stay in $AGENT_RULES."
+  fi
+fi
+
+
+# =============================================================================
 # 2. Homebrew update
 # =============================================================================
 # refresh Homebrew's package lists only, so step 3's installs get current
