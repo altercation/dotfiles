@@ -12,10 +12,10 @@
 # important:
 # 1. PULL and apply remote changes first (chezmoi update). A merge conflict
 #    stops the script before anything is applied
-# 3. SYNC apps with the Brewfile one entry at a time: whatever changed on any
+# 4. SYNC apps with the Brewfile one entry at a time: whatever changed on any
 #    Mac (installed or removed) is suggested for every Mac. Before upgrading,
 #    so nothing gets upgraded just to be removed
-# 6. COMMIT the Brewfile and this Mac's Brewfile.<hostname>, pull --rebase,
+# 7. COMMIT the Brewfile and this Mac's Brewfile.<hostname>, pull --rebase,
 #    then push. A merge conflict stops the script before the commit
 #
 # script stops at the first command that fails (ERR_EXIT), and at any merge
@@ -29,10 +29,19 @@ BREWFILE="$HOME/.homebrew/Brewfile"
 # Keeps the Brewfile-changed notice (.chezmoiscripts/run_onchange_after_brewfile-changed) quiet during this run.
 export SYSTEM_UPDATE_RUNNING=1
 
-# figlet fun
+# section headers: a solid bar with the title and step count. The step also
+# shows in the tab title, and as a progress bar in terminals that have one
+# (Ghostty); header-clear removes both when the script ends, however it ends.
+HEADERS=$(grep -c '^header-print "' "$0")   # total, counted from this file
+HEADER=0
 header-print() {
-  (( $+commands[figlet] )) && figlet -f cybermedium -- "$*" || print -r -- "==> $*"
+  local COUNT="$(( ++HEADER ))/$HEADERS " WIDTH=$(( COLUMNS > 0 && COLUMNS < 80 ? COLUMNS : 80 ))
+  print -r -- $'\n\e[36;7;1m'" ${(r:WIDTH - $#COUNT - 1:)1}$COUNT"$'\e[0m'
+  if [[ -t 1 ]]; then print -n "\e]2;[${COUNT% }] $1\a\e]9;4;1;$(( 100 * HEADER / HEADERS ))\a"; fi
 }
+header-clear() { if [[ -t 1 ]]; then print -n "\e]2;\a\e]9;4;0\a"; fi }
+trap header-clear EXIT
+trap 'exit 130' INT   # so Ctrl-C runs the EXIT trap too
 
 # stop if the dotfiles repo has a merge conflict: unmerged files, or conflict
 # markers left in tracked files. git pull --autostash exits 0 even when its
@@ -64,7 +73,7 @@ while true; do sudo -n -v; sleep 60; kill -0 "$$" || exit; done </dev/null &>/de
 # =============================================================================
 # re-add first: it copies local edits into the chezmoi source, so update can't
 # overwrite them. update pulls with git pull --autostash --rebase, so those
-# edits survive the pull uncommitted; step 6 commits and pushes them. (No push
+# edits survive the pull uncommitted; step 7 commits and pushes them. (No push
 # here: it would be rejected whenever another Mac has pushed since, stopping
 # the script.) A rebase conflict stops the script: fix it with `chezmoi cd`.
 # If those edits conflict with the pull, git still exits 0 and leaves conflict
@@ -80,7 +89,7 @@ chezmoi apply
 
 
 # =============================================================================
-# 1b. Agent rules: sync the private repo that Claude reads its rules from
+# 2. Agent rules: sync the private repo that Claude reads its rules from
 # =============================================================================
 # ~/.claude/CLAUDE.md (in the dotfiles) only imports personal-CLAUDE.md from
 # here, because the dotfiles repo is public. Agents edit these files too, so
@@ -110,16 +119,16 @@ fi
 
 
 # =============================================================================
-# 2. Homebrew update
+# 3. Homebrew update
 # =============================================================================
-# refresh Homebrew's package lists only, so step 3's installs get current
-# versions. Upgrades wait for step 4.
+# refresh Homebrew's package lists only, so step 4's installs get current
+# versions. Upgrades wait for step 5.
 header-print "Homebrew update"
 brew update
 
 
 # =============================================================================
-# 3. Brewfile sync: every Mac gets the same apps
+# 4. Brewfile sync: every Mac gets the same apps
 # =============================================================================
 # Three lists, compared package by package (type and name, e.g. cask "ghostty"):
 #   here    what's installed on this Mac now (brew bundle dump)
@@ -227,7 +236,7 @@ cp "$BREWFILE" "$HOST_BREWFILE"
 
 
 # =============================================================================
-# 4. Upgrade: Homebrew, uv tools, App Store
+# 5. Upgrade: Homebrew, uv tools, App Store
 # =============================================================================
 header-print "Upgrade"
 brew upgrade
@@ -238,14 +247,14 @@ mas upgrade
 
 
 # =============================================================================
-# 5. Clean up
+# 6. Clean up
 # =============================================================================
 header-print "Clean up"
 print '`brew autoremove` and `brew cleanup`, followed by `brew doctor`'
 print 'Again, read carefully!'
 print
 # autoremove: formulae installed only as dependencies that nothing needs now
-# (e.g. after step 3 removed what needed them). Brewfile formulae count as
+# (e.g. after step 4 removed what needed them). Brewfile formulae count as
 # installed on request, so it never removes those.
 brew autoremove
 brew cleanup
@@ -253,11 +262,11 @@ brew doctor || true   # exits 1 for warnings, usually harmless
 
 
 # =============================================================================
-# 6. Dotfiles: save local changes and push
+# 7. Dotfiles: save local changes and push
 # =============================================================================
 # re-add copies every managed file that changed here (the Brewfile, plus any
 # other edits) back into the chezmoi source. templates are skipped.
-# add (not re-add) for this Mac's Brewfile.<hostname> (step 3): re-add skips
+# add (not re-add) for this Mac's Brewfile.<hostname> (step 4): re-add skips
 # files chezmoi doesn't manage yet, as on a Mac's first run
 # conflict-check again before anything is staged or committed: re-add copies
 # live files back into the source, and the repo may have changed since step 1.
@@ -291,7 +300,7 @@ chezmoi apply --include=scripts
 
 
 # =============================================================================
-# 7. macOS updates (last: installing restarts the Mac)
+# 8. macOS updates (last: installing restarts the Mac)
 # =============================================================================
 header-print "macOS updates"
 print "Checking for updates..."

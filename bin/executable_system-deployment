@@ -351,7 +351,7 @@ if [[ ! -e "$STATE/$STEP" ]] || { read "?$STEP already done. Run again? [y/N] " 
   # --verbose shows each install's output as it runs (brew bundle hides it
   # otherwise, until something fails), so a long install doesn't look stalled
   brew bundle check --file "$BREWFILE" || brew bundle install --verbose --file "$BREWFILE"
-  # Start this Mac's Brewfile sync record (system-update step 3): the Brewfile
+  # Start this Mac's Brewfile sync record (system-update step 4): the Brewfile
   # it now matches. Replaces any old copy from an earlier install under this name.
   cp "$BREWFILE" "$BREWFILE.$(scutil --get LocalHostName)"
 
