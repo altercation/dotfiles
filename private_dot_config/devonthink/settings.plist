@@ -55,33 +55,11 @@
 		</dict>
 		<dict>
 			<key>identifier</key>
-			<string>project</string>
-			<key>title</key>
-			<string>Project</string>
-			<key>type</key>
-			<string>bool</string>
-		</dict>
-		<dict>
-			<key>identifier</key>
 			<string>transient</string>
 			<key>title</key>
 			<string>Transient</string>
 			<key>type</key>
 			<string>bool</string>
-		</dict>
-		<dict>
-			<key>identifier</key>
-			<string>type</string>
-			<key>title</key>
-			<string>Type</string>
-			<key>type</key>
-			<string>string</string>
-			<key>values</key>
-			<array>
-				<string>project</string>
-				<string>reference</string>
-				<string>transient</string>
-			</array>
 		</dict>
 		<dict>
 			<key>identifier</key>
@@ -253,18 +231,18 @@
 		<key>FormViewBackgroundDark</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>colorSpace</key>
 			<string>NSCalibratedWhiteColorSpace</string>
 			<key>white</key>
-			<real>0.1</real>
+			<real>0.10000000000000001</real>
 		</dict>
 		<key>FormattedNoteThumbsPref</key>
 		<true/>
 		<key>FullScreenBackgroundColor</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.0</real>
 			<key>colorSpace</key>
@@ -277,13 +255,13 @@
 		<key>FullScreenForegroundColor</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.024886835366487503</real>
 			<key>colorSpace</key>
 			<string>NSCalibratedRGBColorSpace</string>
 			<key>green</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>red</key>
 			<real>0.13525280356407166</real>
 		</dict>
@@ -292,7 +270,7 @@
 		<key>HighlightColor-0</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.026940008625388145</real>
 			<key>colorSpace</key>
@@ -305,20 +283,20 @@
 		<key>HighlightColor-1</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.024886835366487503</real>
 			<key>colorSpace</key>
 			<string>NSCalibratedRGBColorSpace</string>
 			<key>green</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>red</key>
 			<real>0.13525280356407166</real>
 		</dict>
 		<key>HighlightColor-2</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.9981992244720459</real>
 			<key>colorSpace</key>
@@ -331,33 +309,33 @@
 		<key>HighlightColor-3</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
-			<real>0.04139120131731033</real>
+			<real>0.041391201317310333</real>
 			<key>colorSpace</key>
 			<string>NSCalibratedRGBColorSpace</string>
 			<key>green</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>red</key>
-			<real>1.0</real>
+			<real>1</real>
 		</dict>
 		<key>HighlightColor-4</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
-			<real>0.03181087598204613</real>
+			<real>0.031810875982046127</real>
 			<key>colorSpace</key>
 			<string>NSCalibratedRGBColorSpace</string>
 			<key>green</key>
-			<real>0.4153304100036621</real>
+			<real>0.41533041000366211</real>
 			<key>red</key>
-			<real>0.9892322421073914</real>
+			<real>0.98923224210739136</real>
 		</dict>
 		<key>HighlightColor-5</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.424305260181427</real>
 			<key>colorSpace</key>
@@ -370,15 +348,15 @@
 		<key>HighlightColor-6</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
-			<real>0.9991356134414673</real>
+			<real>0.99913561344146729</real>
 			<key>colorSpace</key>
 			<string>NSCalibratedRGBColorSpace</string>
 			<key>green</key>
 			<real>0.0</real>
 			<key>red</key>
-			<real>0.984743595123291</real>
+			<real>0.98474359512329102</real>
 		</dict>
 		<key>HighlightDescription-0</key>
 		<string>Red</string>
@@ -399,7 +377,7 @@
 		<key>ImageBackground</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.42467236518859863</real>
 			<key>colorSpace</key>
@@ -454,7 +432,7 @@
 		<key>PDFBackground</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.42467236518859863</real>
 			<key>colorSpace</key>
@@ -471,7 +449,7 @@
 		<key>QuickTimeBackground</key>
 		<dict>
 			<key>alpha</key>
-			<real>1.0</real>
+			<real>1</real>
 			<key>blue</key>
 			<real>0.0</real>
 			<key>colorSpace</key>
