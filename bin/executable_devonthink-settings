@@ -156,6 +156,8 @@ function run([mode, profilePath, domain, running, dry, ...names]) {
       }
       const plist = $.NSArray.arrayWithContentsOfFile(expand('~/Library/Application Support/DEVONthink/CustomMetaData.plist'));
       const live = plist.isNil() ? [] : ObjC.deepUnwrap(plist).filter(f => !f.disabled);
+      // DEVONthink sometimes stores a field without its title. Keep the list's title then.
+      for (const h of live) if (!h.title) h.title = (fields.find(x => 'md' + x.identifier === h.identifier) || { title: h.identifier.replace(/^md/, '') }).title;
       for (const h of live) {
         const f = { identifier: h.identifier.replace(/^md/, ''), title: h.title, type: h.type };
         for (const p of ['format', 'currency']) if (h[p]) f[p] = h[p];

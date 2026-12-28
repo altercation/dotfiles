@@ -15,7 +15,9 @@
 # 4. SYNC apps with the Brewfile one entry at a time: whatever changed on any
 #    Mac (installed or removed) is suggested for every Mac. Before upgrading,
 #    so nothing gets upgraded just to be removed
-# 7. COMMIT the Brewfile and this Mac's Brewfile.<hostname>, pull --rebase,
+# 7. DEVONTHINK settings: save them to the dotfiles or apply the dotfiles' list.
+#    After the pull, so the list is current; before the push, so a save goes out
+# 8. COMMIT the Brewfile and this Mac's Brewfile.<hostname>, pull --rebase,
 #    then push. A merge conflict stops the script before the commit
 #
 # script stops at the first command that fails (ERR_EXIT), and at any merge
@@ -73,7 +75,7 @@ while true; do sudo -n -v; sleep 60; kill -0 "$$" || exit; done </dev/null &>/de
 # =============================================================================
 # re-add first: it copies local edits into the chezmoi source, so update can't
 # overwrite them. update pulls with git pull --autostash --rebase, so those
-# edits survive the pull uncommitted; step 7 commits and pushes them. (No push
+# edits survive the pull uncommitted; step 8 commits and pushes them. (No push
 # here: it would be rejected whenever another Mac has pushed since, stopping
 # the script.) A rebase conflict stops the script: fix it with `chezmoi cd`.
 # If those edits conflict with the pull, git still exits 0 and leaves conflict
@@ -262,7 +264,44 @@ brew doctor || true   # exits 1 for warnings, usually harmless
 
 
 # =============================================================================
-# 7. Dotfiles: save local changes and push
+# 7. DEVONthink settings: compare this Mac with the list in the dotfiles
+# =============================================================================
+# devonthink-settings can't tell which side is newer, so read the differences
+# before choosing. Its two checks cover different things: the plain one finds
+# settings and fields that differ or are missing here, the --save dry run also
+# finds fields that are only on this Mac. A problem here never stops the update.
+header-print "DEVONthink settings"
+if (( ! $+commands[devonthink-settings] )) || ! defaults read com.devon-technologies.think &>/dev/null; then
+  print "DEVONthink isn't set up on this Mac. Skipping."
+elif ! DT_CHECK=$(devonthink-settings 2>&1) || ! DT_SAVE=$(devonthink-settings --dry-run --save 2>&1); then
+  print -r -- "$DT_CHECK"$'\n'"${DT_SAVE:-}"
+  print "Couldn't check DEVONthink's settings. Skipping."
+elif [[ $DT_CHECK == *"Nothing to change."* && $DT_SAVE == *"The list already matches this Mac."* ]]; then
+  print "DEVONthink's settings match the list."
+else
+  print "To make this Mac match the list (this Mac -> list):"
+  print -r -- "$DT_CHECK"
+  print "\nTo make the list match this Mac (list -> this Mac):"
+  print -r -- "$DT_SAVE"
+  print "\nThe list is public, in the dotfiles repo."
+  DT_CHOICE=
+  read -k 1 "DT_CHOICE?Save this Mac's settings to the list, apply the list to this Mac, or skip? [s/a/k] " || true
+  print
+  case $DT_CHOICE in
+    [sS]) devonthink-settings --save || print "Not saved. Continuing." ;;
+    [aA])
+      if pgrep -xq DEVONthink; then
+        read -k 1 "?Quit DEVONthink, then press any key. " || true
+        print
+      fi
+      devonthink-settings --apply || print "Not applied. Continuing." ;;
+    *) print "Skipped. Nothing was changed." ;;
+  esac
+fi
+
+
+# =============================================================================
+# 8. Dotfiles: save local changes and push
 # =============================================================================
 # re-add copies every managed file that changed here (the Brewfile, plus any
 # other edits) back into the chezmoi source. templates are skipped.
@@ -300,7 +339,7 @@ chezmoi apply --include=scripts
 
 
 # =============================================================================
-# 8. macOS updates (last: installing restarts the Mac)
+# 9. macOS updates (last: installing restarts the Mac)
 # =============================================================================
 header-print "macOS updates"
 print "Checking for updates..."

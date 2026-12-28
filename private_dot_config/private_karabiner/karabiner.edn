@@ -430,7 +430,9 @@
         {:des "CONSUMER-KEYS: f7 prev, f8 play/pause, f9 next, f10 mute, f11 vol down, f12 vol up"
          :rules [;;
                  [:f1           :display_brightness_decrement :modal]
-                 [:f2           :display_brightness_increment :modal] 
+                 [:f2           :display_brightness_increment :modal]
+                 [:!Cf1         :!CTOf1 :modal]
+                 [:!Cf2         :!CTOf1 :modal] ;; note that I'm using f1 for both outputs here for better display
                  [:#CCTTOOSSf7  :rewind]
                  [:#CCTTOOSSf8  :play_or_pause]
                  [:#CCTTOOSSf9  :fast_forward]
