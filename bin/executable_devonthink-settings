@@ -1,0 +1,93 @@
+#!/bin/zsh
+# devonthink-settings: check that DEVONthink on this Mac has Ethan's standard settings, and set them if asked.
+#   devonthink-settings            Dry run. Shows what differs from ~/.config/devonthink/settings.plist and changes nothing.
+#   devonthink-settings --apply    Changes what the dry run listed. Quit DEVONthink first.
+# On a new Mac: open DEVONthink once, quit it, run --apply, and only then turn on sync.
+# Leaves alone: API keys, licenses, sync locations, fonts, window layouts and folder paths.
+# A field that already exists is never changed, only reported, because syncing a field's type
+# or values can drop data. Old values are saved before a change, in
+# ~/Library/Application Support/devonthink-settings/.
+
+# Overrides for testing only.
+profile="${DEVONTHINK_SETTINGS_PROFILE:-$HOME/.config/devonthink/settings.plist}"
+domain="${DEVONTHINK_SETTINGS_DOMAIN:-com.devon-technologies.think}"
+case "$1" in
+  "") mode=check ;;
+  --apply) mode=apply ;;
+  *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
+[[ -r "$profile" ]] || { print -u2 "Can't read $profile"; exit 1; }
+if [[ $mode == apply && $domain == com.devon-technologies.think ]] && pgrep -xq DEVONthink; then
+  print -u2 "Quit DEVONthink first. It can overwrite settings that change while it's open."
+  exit 1
+fi
+osascript -l JavaScript - "$mode" "$profile" "$domain" <<'JXA'
+ObjC.import('Foundation');
+function run([mode, profilePath, domain]) {
+  const out = [], secret = /apikey|key$|token|passw|secret|licen[sc]e|serial/i;
+  const expand = p => $(p).stringByExpandingTildeInPath;
+  const show = o => o.isNil() ? '(not set)' : ObjC.unwrap(o.description).replace(/\s+/g, ' ').slice(0, 60);
+  const profile = $.NSDictionary.dictionaryWithContentsOfFile(profilePath);
+  if (profile.isNil()) throw new Error("~/.config/devonthink/settings.plist isn't a valid property list");
+  const now = $.NSUserDefaults.standardUserDefaults.persistentDomainForName(domain);
+  if (now.isNil()) return "DEVONthink has no settings on this Mac yet. Open it once, quit it, then run this again.";
+
+  // Settings
+  const want = profile.objectForKey('settings'), store = $.NSUserDefaults.alloc.initWithSuiteName(domain);
+  const keys = ObjC.deepUnwrap(want.allKeys).sort(), diff = [];
+  for (const k of keys) {
+    if (secret.test(k)) throw new Error('The profile must not hold ' + k);
+    const a = now.objectForKey(k);
+    if (a.isNil() || !a.isEqual(want.objectForKey(k))) diff.push(k);
+  }
+  out.push(keys.length - diff.length + ' of ' + keys.length + ' settings already match.');
+  for (const k of diff) out.push('  ' + k + ': ' + show(now.objectForKey(k)) + ' -> ' + show(want.objectForKey(k)));
+  if (mode === 'apply' && diff.length) {
+    const old = $.NSMutableDictionary.dictionary, unset = [];
+    for (const k of diff) { const a = now.objectForKey(k); a.isNil() ? unset.push(k) : old.setObjectForKey(a, k); }
+    const undo = $.NSMutableDictionary.dictionary;
+    undo.setObjectForKey(old, 'previous'); undo.setObjectForKey($(unset), 'previouslyNotSet');
+    const dir = expand('~/Library/Application Support/devonthink-settings');
+    $.NSFileManager.defaultManager.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(dir, true, $(), null);
+    const file = ObjC.unwrap(dir) + '/before-' + new Date().toISOString().replace(/[:.]/g, '-') + '.plist';
+    if (!undo.writeToFileAtomically(file, true)) throw new Error("Couldn't save the old values, so nothing was changed.");
+    for (const k of diff) store.setObjectForKey(want.objectForKey(k), k);
+    store.synchronize;
+    out.push('Changed ' + diff.length + ' settings. Old values: ' + file);
+  }
+
+  // Custom fields. Existing ones are only reported.
+  const plist = $.NSArray.arrayWithContentsOfFile(expand('~/Library/Application Support/DEVONthink/CustomMetaData.plist'));
+  const have = {};
+  if (!plist.isNil()) for (const f of ObjC.deepUnwrap(plist)) have[f.identifier] = f;
+  const fields = ObjC.deepUnwrap(profile.objectForKey('fields')), missing = [];
+  let fine = 0;
+  for (const f of fields) {
+    const h = have['md' + f.identifier];
+    if (!h) { missing.push(f); continue; }
+    const why = [];
+    if (h.type !== f.type) why.push('type is ' + h.type + ', expected ' + f.type);
+    if (JSON.stringify(h.values || []) !== JSON.stringify(f.values || [])) why.push('values are [' + (h.values || []).join(', ') + '], expected [' + (f.values || []).join(', ') + ']');
+    if (h.disabled) why.push('turned off');
+    if (why.length) out.push('  Field ' + f.title + ': ' + why.join('; ') + '. Change it by hand in Settings > Data.'); else fine++;
+  }
+  out.push(fine + ' of ' + fields.length + ' custom fields already match.');
+  for (const f of missing) out.push('  Field ' + f.title + ' (' + f.type + ') is missing.');
+  if (mode === 'apply' && missing.length) {
+    if (domain !== 'com.devon-technologies.think') out.push('Test run: no fields added.');
+    else {
+      const dt = Application('com.devon-technologies.think');
+      dt.launch(); delay(5);
+      for (const f of missing) {
+        const o = { as: f.type, title: f.title };
+        if (f.values) o.values = f.values;
+        if (f.format) o.format = f.format;
+        dt.defineCustomMetaData(f.identifier, o);
+      }
+      out.push('Added ' + missing.length + ' fields. Run devonthink-settings again to check them.');
+    }
+  }
+  if (mode === 'check') out.push(diff.length || missing.length ? 'Dry run: nothing was changed. Use --apply to make these changes.' : 'Nothing to change.');
+  return out.join('\n');
+}
+JXA
