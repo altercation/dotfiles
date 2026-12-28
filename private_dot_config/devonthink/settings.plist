@@ -83,6 +83,30 @@
 				<string>transient</string>
 			</array>
 		</dict>
+		<dict>
+			<key>identifier</key>
+			<string>state</string>
+			<key>title</key>
+			<string>State</string>
+			<key>type</key>
+			<string>string</string>
+			<key>values</key>
+			<array>
+				<string>active</string>
+				<string>on-hold</string>
+				<string>backlog</string>
+				<string>blocked</string>
+				<string>complete</string>
+			</array>
+		</dict>
+		<dict>
+			<key>identifier</key>
+			<string>parent</string>
+			<key>title</key>
+			<string>Parent</string>
+			<key>type</key>
+			<string>crosslink</string>
+		</dict>
 	</array>
 	<key>settings</key>
 	<dict>

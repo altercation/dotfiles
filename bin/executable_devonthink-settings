@@ -2,7 +2,7 @@
 # devonthink-settings: keep DEVONthink's settings the same on every Mac, using the list in
 # ~/.config/devonthink/settings.plist.
 #   devonthink-settings            Show how this Mac differs from the list. Changes nothing.
-#   devonthink-settings --apply    Make this Mac match the list. Quit DEVONthink first.
+#   devonthink-settings --apply    Make this Mac match the list. If settings differ, quit DEVONthink first.
 #   devonthink-settings --save     Make the list match this Mac: settings already in it, and custom fields.
 #   devonthink-settings --new      Show settings on this Mac that aren't in the list. Changes nothing.
 #   devonthink-settings --add NAME ...      Add settings from this Mac to the list.
@@ -30,13 +30,11 @@ esac
 (( $# )) && shift
 if [[ -n $dry && $mode == apply ]]; then mode=check; fi
 [[ -r "$profile" ]] || { print -u2 "Can't read $profile"; exit 1; }
-if [[ $mode == apply && $domain == com.devon-technologies.think ]] && pgrep -xq DEVONthink; then
-  print -u2 "Quit DEVONthink first. It can overwrite settings that change while it's open."
-  exit 1
-fi
-osascript -l JavaScript - "$mode" "$profile" "$domain" "$dry" "$@" <<'JXA'
+running=""
+if [[ $domain == com.devon-technologies.think ]] && pgrep -xq DEVONthink; then running=1; fi
+osascript -l JavaScript - "$mode" "$profile" "$domain" "$running" "$dry" "$@" <<'JXA'
 ObjC.import('Foundation');
-function run([mode, profilePath, domain, dry, ...names]) {
+function run([mode, profilePath, domain, running, dry, ...names]) {
   const out = [], secret = /apikey|key$|token|passw|secret|licen[sc]e|serial/i;
   const expand = p => $(p).stringByExpandingTildeInPath;
   const show = o => o.isNil() ? '(not set)' : ObjC.unwrap(o.description).replace(/\s+/g, ' ').slice(0, 60);
@@ -57,6 +55,10 @@ function run([mode, profilePath, domain, dry, ...names]) {
   }
   out.push(keys.length - diff.length + ' of ' + keys.length + ' settings already match.');
   for (const k of diff) out.push('  ' + k + ': ' + show(now.objectForKey(k)) + ' -> ' + show(want.objectForKey(k)));
+  if (mode === 'apply' && diff.length && running) {
+    out.push('Nothing was changed. Quit DEVONthink and run this again: it can overwrite settings that change while it\'s open.');
+    return out.join('\n');
+  }
   if (mode === 'apply' && diff.length) {
     const old = $.NSMutableDictionary.dictionary, unset = [];
     for (const k of diff) { const a = now.objectForKey(k); a.isNil() ? unset.push(k) : old.setObjectForKey(a, k); }
@@ -92,7 +94,7 @@ function run([mode, profilePath, domain, dry, ...names]) {
     if (domain !== 'com.devon-technologies.think') out.push('Test run: no fields added.');
     else {
       const dt = Application('com.devon-technologies.think');
-      dt.launch(); delay(5);
+      if (!running) { dt.launch(); delay(5); }
       for (const f of missing) {
         const o = { as: f.type, title: f.title };
         if (f.values) o.values = f.values;
