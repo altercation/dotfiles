@@ -1,29 +1,42 @@
 #!/bin/zsh
-# devonthink-settings: check that DEVONthink on this Mac has Ethan's standard settings, and set them if asked.
-#   devonthink-settings            Dry run. Shows what differs from ~/.config/devonthink/settings.plist and changes nothing.
-#   devonthink-settings --apply    Changes what the dry run listed. Quit DEVONthink first.
+# devonthink-settings: keep DEVONthink's settings the same on every Mac, using the list in
+# ~/.config/devonthink/settings.plist.
+#   devonthink-settings            Show how this Mac differs from the list. Changes nothing.
+#   devonthink-settings --apply    Make this Mac match the list. Quit DEVONthink first.
+#   devonthink-settings --save     Make the list match this Mac: settings already in it, and custom fields.
+#   devonthink-settings --new      Show settings on this Mac that aren't in the list. Changes nothing.
+#   devonthink-settings --add NAME ...      Add settings from this Mac to the list.
+#   devonthink-settings --remove NAME ...   Take settings or custom fields out of the list.
+# Put --dry-run first to see what --save, --add or --remove would do.
 # On a new Mac: open DEVONthink once, quit it, run --apply, and only then turn on sync.
 # Leaves alone: API keys, licenses, sync locations, fonts, window layouts and folder paths.
-# A field that already exists is never changed, only reported, because syncing a field's type
-# or values can drop data. Old values are saved before a change, in
+# --apply never changes a field that already exists, only reports it, because syncing a field's
+# type or values can drop data. It saves the old settings before changing any, in
 # ~/Library/Application Support/devonthink-settings/.
+# The list is in the public dotfiles, so nothing that looks private is ever added to it.
 
 # Overrides for testing only.
 profile="${DEVONTHINK_SETTINGS_PROFILE:-$HOME/.config/devonthink/settings.plist}"
 domain="${DEVONTHINK_SETTINGS_DOMAIN:-com.devon-technologies.think}"
+dry=""
+if [[ "$1" == --dry-run ]]; then dry=1; shift; fi
+usage() { sed -n '2,16s/^# \{0,1\}//p' "$ZSH_ARGZERO"; exit 2 }
 case "$1" in
   "") mode=check ;;
-  --apply) mode=apply ;;
-  *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2 ;;
+  --apply|--save|--new) (( $# == 1 )) || usage; mode="${1#--}" ;;
+  --add|--remove) (( $# > 1 )) || usage; mode="${1#--}" ;;
+  *) usage ;;
 esac
+(( $# )) && shift
+if [[ -n $dry && $mode == apply ]]; then mode=check; fi
 [[ -r "$profile" ]] || { print -u2 "Can't read $profile"; exit 1; }
 if [[ $mode == apply && $domain == com.devon-technologies.think ]] && pgrep -xq DEVONthink; then
   print -u2 "Quit DEVONthink first. It can overwrite settings that change while it's open."
   exit 1
 fi
-osascript -l JavaScript - "$mode" "$profile" "$domain" <<'JXA'
+osascript -l JavaScript - "$mode" "$profile" "$domain" "$dry" "$@" <<'JXA'
 ObjC.import('Foundation');
-function run([mode, profilePath, domain]) {
+function run([mode, profilePath, domain, dry, ...names]) {
   const out = [], secret = /apikey|key$|token|passw|secret|licen[sc]e|serial/i;
   const expand = p => $(p).stringByExpandingTildeInPath;
   const show = o => o.isNil() ? '(not set)' : ObjC.unwrap(o.description).replace(/\s+/g, ' ').slice(0, 60);
@@ -31,6 +44,8 @@ function run([mode, profilePath, domain]) {
   if (profile.isNil()) throw new Error("~/.config/devonthink/settings.plist isn't a valid property list");
   const now = $.NSUserDefaults.standardUserDefaults.persistentDomainForName(domain);
   if (now.isNil()) return "DEVONthink has no settings on this Mac yet. Open it once, quit it, then run this again.";
+
+  if (mode !== 'check' && mode !== 'apply') return edit();
 
   // Settings
   const want = profile.objectForKey('settings'), store = $.NSUserDefaults.alloc.initWithSuiteName(domain);
@@ -82,6 +97,7 @@ function run([mode, profilePath, domain]) {
         const o = { as: f.type, title: f.title };
         if (f.values) o.values = f.values;
         if (f.format) o.format = f.format;
+        if (f.currency) o.currency = f.currency;
         dt.defineCustomMetaData(f.identifier, o);
       }
       out.push('Added ' + missing.length + ' fields. Run devonthink-settings again to check them.');
@@ -89,5 +105,77 @@ function run([mode, profilePath, domain]) {
   }
   if (mode === 'check') out.push(diff.length || missing.length ? 'Dry run: nothing was changed. Use --apply to make these changes.' : 'Nothing to change.');
   return out.join('\n');
+
+  // --save, --new, --add and --remove: these only read DEVONthink and only write the list.
+  function edit() {
+    // Not settings, or different on each Mac on purpose.
+    const skip = /^(NS|QL|WebKit|Apple|AV|TB|SU|UCC|DT(UCC|Extras)|Did|Last|OCRPlugin|ContentsBrowser|ContentWindow|TableView|ListColumns|SearchColumns|SidebarNav|SidebarNavigation|Installation|Installed|RemovedExtras|StandardError|SyncDefaults|Keychain|LSRegister|WhatsNew|Workspace|UnifiedCaptureExpanded|PreferencesPanel|SupportFeed|SearchPaneRecents|TakeNote|com\.|isRunning|jk3|sj4)|(Divider|Width|Frame|Splitter|Visible|LastCheck|Directory|FontName|PointSize|Done)$|DTSyncConfig\.schedule|Destinations?$|ImprinterDefaults|[0-9A-F]{8}-[0-9A-F]{4}-/;
+    const isPrivate = (k, o) => {
+      const v = ObjC.unwrap(o.description);
+      if (secret.test(k) || /identifier$|email|account/i.test(k)) return 'the name looks private';
+      if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(v)) return 'it contains an email address';
+      if (/\/Users\/|file:\/\//.test(v)) return 'it contains a folder path';
+      if (/\b(sk|pk|ghp|xox[a-z])[-_][A-Za-z0-9]{8}|[A-Za-z0-9+\/_-]{40,}/.test(v)) return 'it contains something like a key';
+      if (o.isKindOfClass($.NSData.class) || o.isKindOfClass($.NSDate.class)) return 'it is a date or raw data';
+      if (v.includes('\r')) return 'the list can\'t store its line endings';
+      return '';
+    };
+    const s = $.NSMutableDictionary.dictionaryWithDictionary(profile.objectForKey('settings'));
+    let fields = ObjC.deepUnwrap(profile.objectForKey('fields'));
+    const listed = new Set(ObjC.deepUnwrap(s.allKeys)), has = k => !now.objectForKey(k).isNil();
+    const fresh = ObjC.deepUnwrap(now.allKeys).sort().filter(k => !listed.has(k) && !skip.test(k) && !isPrivate(k, now.objectForKey(k)));
+    const freshNote = () => fresh.length + ' other settings on this Mac aren\'t in the list. See them with --new.';
+    if (mode === 'new') {
+      for (const k of fresh) out.push('  ' + k + ': ' + show(now.objectForKey(k)));
+      out.push(fresh.length ? 'To add one: devonthink-settings --add "NAME"' : 'Nothing new.');
+      return out.join('\n');
+    }
+    let count = 0, refused = 0;
+    const put = k => {
+      const o = now.objectForKey(k), why = isPrivate(k, o);
+      if (why) { refused++; out.push('  Not saved: ' + k + ', because ' + why + '.'); return; }
+      if (listed.has(k) && o.isEqual(s.objectForKey(k))) { out.push('  ' + k + ' is already in the list.'); return; }
+      out.push('  ' + k + ': ' + show(s.objectForKey(k)) + ' -> ' + show(o));
+      s.setObjectForKey(o, k); count++;
+    };
+    if (mode === 'add') for (const k of names) {
+      if (has(k)) put(k); else { refused++; out.push('  ' + k + ' isn\'t set on this Mac. Names must match exactly; see --new.'); }
+    }
+    if (mode === 'remove') for (const k of names) {
+      const f = fields.find(x => x.title === k || x.identifier === k);
+      if (listed.has(k)) { s.removeObjectForKey(k); count++; out.push('  Removed ' + k); }
+      else if (f) { fields = fields.filter(x => x !== f); count++; out.push('  Removed field ' + f.title); }
+      else { refused++; out.push('  ' + k + ' isn\'t in the list.'); }
+    }
+    if (mode === 'save') {
+      for (const k of [...listed].sort()) {
+        if (!has(k)) out.push('  ' + k + ' isn\'t set on this Mac, so it was left as it is.');
+        else if (!now.objectForKey(k).isEqual(s.objectForKey(k))) put(k);
+      }
+      const plist = $.NSArray.arrayWithContentsOfFile(expand('~/Library/Application Support/DEVONthink/CustomMetaData.plist'));
+      const live = plist.isNil() ? [] : ObjC.deepUnwrap(plist).filter(f => !f.disabled);
+      for (const h of live) {
+        const f = { identifier: h.identifier.replace(/^md/, ''), title: h.title, type: h.type };
+        for (const p of ['format', 'currency']) if (h[p]) f[p] = h[p];
+        if (h.values && h.values.length) f.values = h.values;
+        const i = fields.findIndex(x => x.identifier === f.identifier), sorted = o => JSON.stringify(o, ['identifier', 'title', 'type', 'format', 'currency', 'values']) + (o.values || []).join('|');
+        if (i >= 0 && sorted(fields[i]) === sorted(f)) continue;
+        out.push('  Field ' + f.title + ': ' + (i < 0 ? 'added' : 'updated') + ' (' + f.type + (f.values ? ', ' + f.values.join(', ') : '') + ')');
+        if (i < 0) fields.push(f); else fields[i] = f;
+        count++;
+      }
+      for (const f of fields) if (!live.some(h => h.identifier === 'md' + f.identifier)) out.push('  Field ' + f.title + ' is off or missing on this Mac, but was kept in the list. To take it out: --remove "' + f.title + '"');
+    }
+    if (count && !dry) {
+      const p = $.NSMutableDictionary.dictionary;
+      p.setObjectForKey(s, 'settings'); p.setObjectForKey($(fields), 'fields');
+      if (!p.writeToFileAtomically($(profilePath).stringByResolvingSymlinksInPath, true)) throw new Error("Couldn't write the list.");
+    }
+    if (!count) out.push(refused ? 'The list wasn\'t changed.' : 'The list already matches this Mac.');
+    else if (dry) out.push('Dry run: ' + count + ' changes not saved.');
+    else out.push('Saved ' + count + ' changes to the list. To share them with your other Macs: chezmoi re-add ~/.config/devonthink/settings.plist, then commit and push.');
+    if (mode === 'save' && fresh.length) out.push(freshNote());
+    return out.join('\n');
+  }
 }
 JXA
