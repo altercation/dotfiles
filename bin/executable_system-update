@@ -94,10 +94,10 @@ chezmoi apply
 # ~/.claude/CLAUDE.md (in the dotfiles) only imports AGENTS.md from
 # here, because the dotfiles repo is public. Agents edit these files too, so
 # read the diff before saying yes. If the rebase hits a conflict, the script
-# stops: fix it in ~/dat/bot/agents, then `git rebase --continue` and
+# stops: fix it in ~/.agents, then `git rebase --continue` and
 # `git push`.
 header-print "Agent rules"
-AGENT_RULES="$HOME/dat/bot/agents"
+AGENT_RULES="$HOME/.agents"
 if [[ ! -d $AGENT_RULES/.git ]]; then
   git clone git@github.com:altercation/agents.git "$AGENT_RULES"
 else

@@ -1,2 +1,2 @@
 <!-- Edit the imported file, not this one. This file is in the public dotfiles repo. -->
-@~/dat/bot/agents/AGENTS.md
+@~/.agents/AGENTS.md
