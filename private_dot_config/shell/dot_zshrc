@@ -15,6 +15,7 @@ alias lsa='ls -la'
 alias brewdump='brew bundle dump --global --force'
 alias ssh='ghostty +ssh --' # https://ghostty.org/docs/features/ssh
 alias tailscale='/Applications/Tailscale.app/Contents/MacOS/Tailscale'
+alias sysup='system-update'
 
 # COMPLETIONS ---------------------------------------------------------
 autoload -Uz compinit && compinit
