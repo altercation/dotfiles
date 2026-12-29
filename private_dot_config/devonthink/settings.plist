@@ -85,6 +85,38 @@
 			<key>type</key>
 			<string>crosslink</string>
 		</dict>
+		<dict>
+			<key>identifier</key>
+			<string>agentcreated</string>
+			<key>title</key>
+			<string>Agent Created</string>
+			<key>type</key>
+			<string>bool</string>
+		</dict>
+		<dict>
+			<key>identifier</key>
+			<string>agentimported</string>
+			<key>title</key>
+			<string>Agent Imported</string>
+			<key>type</key>
+			<string>bool</string>
+		</dict>
+		<dict>
+			<key>identifier</key>
+			<string>agentmodified</string>
+			<key>title</key>
+			<string>Agent Modified</string>
+			<key>type</key>
+			<string>bool</string>
+		</dict>
+		<dict>
+			<key>identifier</key>
+			<string>agentname</string>
+			<key>title</key>
+			<string>Agent Name</string>
+			<key>type</key>
+			<string>uuid</string>
+		</dict>
 	</array>
 	<key>settings</key>
 	<dict>
