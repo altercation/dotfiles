@@ -73,6 +73,7 @@ window    = "#FF00C6B7"   # pink: window operations
 # it, and text for modifiers held with it (shown dimmed until they're held):
 #   h = { text = "NAV LEFT", command = "MOVE COL", "shift+command" = "..." }
 #   left_control = { text = "CURSOR MOVE", note = "+HJKL" }
+#   q = { text = "MODAL QUIT", top = "+O ..." }   # top: plain text at the key's top
 #   caps_lock = { text = "MODAL", size = 25 }   # text 25% of the key's height
 #                                                 (the usual is 12; 5 to 60)
 # Modifiers: control, option, shift, command, fn, joined with +.
@@ -88,6 +89,8 @@ window    = "#FF00C6B7"   # pink: window operations
 no-caps   = ["f1", "f2", "f3", "f4", "f5", "tab"]
 
 [layers.base.text]
+left_shift  = { top = "⇧⇧ TOGGLE CAPSLOCK" }   # both shifts together
+right_shift = { top = "⇧⇧ TOGGLE CAPSLOCK" }
 f1  = "QUAKE TERM"
 f2  = "FILES SCRATCHPAD"
 f3  = "TEXT NOTES SCRATCHPAD"
@@ -102,12 +105,16 @@ tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC" }
 workspaces = "no-caps"
 
 [layers.ws-held.text]
+left_shift  = { top = "⇧⇧ TOGGLE CAPSLOCK" }   # both shifts together
+right_shift = { top = "⇧⇧ TOGGLE CAPSLOCK" }
 tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MOVE" }
 
 [layers.ws-latch]          # caps + tab tapped: until the pick
 workspaces = "no-caps"
 
 [layers.ws-latch.text]
+left_shift  = { top = "⇧⇧ TOGGLE CAPSLOCK" }   # both shifts together
+right_shift = { top = "⇧⇧ TOGGLE CAPSLOCK" }
 tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MOVE"}
 
 [layers.modal.colours]    # caps held: help.pdf's map
@@ -115,7 +122,7 @@ tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MO
 no-caps   = ["f1", "f2", "f3", "f4", "f5", "tab"]
 muscle    = ["q", "w", "t", "open_bracket", "close_bracket", "a", "s",
              "z", "x", "c", "v", "n", "slash", "spacebar"]
-fast-apps = ["f7", "f8", "f9", "f11", "delete_or_backspace", "e", "r", "backslash",
+fast-apps = ["escape", "f7", "f8", "f9", "f11", "delete_or_backspace", "e", "r", "backslash",
              "return_or_enter", "right_shift"]
 nav       = ["h", "j", "k", "l", "left_shift", "left_control", "left_option", "left_command",
              "left_arrow", "up_arrow", "down_arrow", "right_arrow"]
@@ -128,7 +135,9 @@ window    = ["hyphen", "equal_sign", "u", "i", "o", "p", "f", "semicolon", "quot
 caps_lock = "#FFFFFFFF"
 
 [layers.modal.text]       # help.pdf's labels
-f1  = "QUAKE TERM"
+escape = "LOCK SCREEN"
+# f1, f2: what they do without caps, on purpose (caps+f1/f2 is brightness)
+f1  = { text = "QUAKE TERM", command = "DISPLAY RESET" }
 f2  = "FILES SCRATCHPAD"
 f3  = "TEXT NOTES SCRATCHPAD"
 f4  = "MESSAGES SCRATCHPAD"
@@ -141,13 +150,13 @@ hyphen              = "FLOAT TOGGLE"
 equal_sign          = "FLOAT RAISE & RESCUE"
 delete_or_backspace = { text = "BROWSER", command = "ANY BROWSER" }
 tab = { text = "WORKSPACE JUMP", note = "+ALPHANUMERIC", command = "WORKSPACE MOVE" }
-q = "MODAL QUIT"
+q = { text = "MODAL QUIT", top = "+O RESTART OMNIWM" }
 w = "CLOSE WINDOW"
 e = "TAILSCALE EXIT NODE"
 r = { text = "RELOAD ASSIGNED APPS", command = "RELOAD ALL ASSIGNED" }
-t = { text = "NEW TAB", shift = "UNCLOSE TAB" }
-u = { text = "WORKSPACE PREV", command = "MOVE WORKSP." }
-i = { text = "WORKSPACE NEXT", command = "MOVE WORKSP." }
+t = { text = "NEW TAB", shift = "UNCLOSE TAB", command = "TABBED COLUMN" }
+u = { text = "WORKSPACE PREV", command = "MOVE WIN" }
+i = { text = "WORKSPACE NEXT", command = "MOVE WIN" }
 o = "WORKSPACE OVERVIEW"
 p = { text = "SWAP MONITORS", command = "PUSH WORKSP." }
 open_bracket  = "TAB LEFT"
@@ -159,14 +168,14 @@ s = "SAVE"
 f = { text = "FULL WIDTH", shift = "FULL SCREEN" }
 # HJKL: every modifier works on every key (karabiner.edn's modal rules).
 h = { text = "LEFT", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE START" }
-j = { text = "DOWN", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "WORD PREV" }
-k = { text = "UP", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "WORD NEXT" }
+j = { text = "DOWN", command = "MOVE WIN", option = "MOVE WIN", control = "MOVE CUR", shift = "WORD PREV" }
+k = { text = "UP", command = "MOVE WIN", option = "MOVE WIN", control = "MOVE CUR", shift = "WORD NEXT" }
 l = { text = "RIGHT", command = "MOVE COL", option = "MOVE WIN", control = "MOVE CUR", shift = "LINE END" }
 
 semicolon       = { text = "CYCLE SPLIT SIZE", shift = "CYCLE WIN SIZE" }
 quote           = { text = "CENTER WINDOW", shift = "BALANCE WIN SPLIT" }
 return_or_enter = "TERMINAL"
-left_shift = { text = "LINE/WORD NAV", note = "+HJKL: HL=LINE, JK=WORD" }
+left_shift = { text = "LINE/WORD NAV", note = "+HJKL: HL=LINE, JK=WORD", top = "⇧⇧ TOGGLE CAPSLOCK" }
 z = "UNDO"
 x = "CUT"
 c = "COPY"
@@ -174,8 +183,8 @@ v = "PASTE"
 b = { text = "UNIVERSAL SIDEBAR", shift = "RIGHT SIDEBAR" }
 n = "NEW"
 m = "MENU ANYWHERE"
-slash       = "HELP"
-right_shift = "REMINDERS FAST ENTRY"
+slash       = { text = "SHOW OSD KEYBOARD", command = "OSD KEYS ONLY" }
+right_shift = { text = "REMINDERS FAST ENTRY", top = "⇧⇧ TOGGLE CAPSLOCK" }
 left_control = { text = "CURSOR MOVE", note = "+HJKL" }
 left_option  = { text = "WINDOW MOVE", note = "+HJKL" }
 left_command = { text = "COLUMN MOVE", note = "+HL, +JK: WIN MOVE" }

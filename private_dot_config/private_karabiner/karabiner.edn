@@ -881,8 +881,8 @@
                  [:u             [:omniwm-cli "switch-workspace prev"]]           ; jump left a workspace
                  [:i             [:omniwm-cli "switch-workspace next"]]           ; jump right a workspace
                  [:o             [:omniwm-cli "toggle-overview"]]                 ; ws overview
-                 [:!SSi          [:omniwm-cli "move-to-workspace up"]]            ; move left a workspace
-                 [:!SSo          [:omniwm-cli "move-to-workspace down"]]          ; move right a workspace
+                 [:!CCu          [:omniwm-cli "move-to-workspace up"]]            ; move window left a workspace (cmd = move)
+                 [:!CCi          [:omniwm-cli "move-to-workspace down"]]          ; move window right a workspace (cmd = move)
                  [:p             [:omniwm-swap-workspaces]]                       ; custom swap up/down ws
                  [:!CCp          [:omniwm-move-workspace]]]}                        ; move current ws to the other display (no swap)
                  ;;
@@ -931,9 +931,9 @@
         ;; which is unused, and we was the options map section for the :params in to
         ;; lengthen this particular sim timing just a tad.
 
-        {:des "FAST-LOCK: esc+ctrl = lock screen (cmd+ctrl+q)"
-         :rules [;; top-level, no layer
-                 [:!Tescape :!CTq]]}
+        {:des "FAST-LOCK: caps+esc = lock screen (cmd+ctrl+q)"
+         :rules [;; modal layer
+                 [:escape :!CTq :modal]]}
                  ;;
                  
 

@@ -524,6 +524,8 @@ local settings: OmniWMSettings = {
         updateChecksEnabled = true,
         workspaceAutoBackAndForth = false,
         workspaceSwitchWrapAround = true,
+        animationFeel = "lively",
+        workspaceSlideDirection = "horizontal",
     },
     gestures = {
         dwindleGroupDragAcrossDisplays = "group",
@@ -1654,6 +1656,7 @@ local settings: OmniWMSettings = {
         shrinkToFit = false,
         singleWindowFit = "container_primary_span",
         visibleContainerCount = 2,
+        picturesWhileSliding = false,
     },
     overview = {
         backdrop = {
